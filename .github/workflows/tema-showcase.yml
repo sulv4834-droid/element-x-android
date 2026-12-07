@@ -1,0 +1,37 @@
+name: TEMA showcase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  showcase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup build environment
+        uses: ./.github/actions/setup-build
+        with:
+          free-disk-space: 'true'
+      - name: Record showcase screenshots
+        run: |
+          rm -rf tests/uitests/src/test/snapshots
+          ./gradlew :tests:uitests:recordPaparazziDebug --tests "ui.TemaShowcaseTest" -PallWarningsAsErrors=false
+      - name: Publish to the showcase branch
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/s
+          find tests/uitests/src/test/snapshots -name '*.png' -exec cp {} /tmp/s/ \; || true
+          ls /tmp/s
+          cd /tmp/s
+          git init -q -b showcase
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Showcase ${{ github.run_id }}" --allow-empty
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" showcase
