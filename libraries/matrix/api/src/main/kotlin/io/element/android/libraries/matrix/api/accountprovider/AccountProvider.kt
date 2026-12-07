@@ -69,5 +69,5 @@ sealed interface AccountProvider {
 }
 
 val matrixOrgAccountProvider = AccountProvider.Generic(
-    serverName = "matrix.org",
+    serverName = "77-216-202-188.sslip.io",
 )
