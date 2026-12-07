@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_room_pin_gate_title">"This chat is locked"</string>
+  <string name="screen_tema_room_pin_gate_subtitle">"Enter the 4-digit PIN of this chat"</string>
+  <string name="screen_tema_room_pin_gate_wrong">"Wrong PIN, try again"</string>
+  <string name="screen_tema_room_pin_gate_back">"Back to chats"</string>
+  <string name="screen_tema_room_pin_gate_delete">"Delete digit"</string>
+</resources>

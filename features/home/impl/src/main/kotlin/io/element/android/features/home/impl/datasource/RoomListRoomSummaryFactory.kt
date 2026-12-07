@@ -25,12 +25,14 @@ import io.element.android.libraries.matrix.api.roomlist.RoomSummary
 import io.element.android.libraries.matrix.ui.model.dmUserStatus
 import io.element.android.libraries.matrix.ui.model.getAvatarData
 import io.element.android.libraries.matrix.ui.model.toInviteSender
+import io.element.android.libraries.preferences.api.store.RoomPinLockStore
 import kotlinx.collections.immutable.toImmutableList
 
 @Inject
 class RoomListRoomSummaryFactory(
     private val dateFormatter: DateFormatter,
     private val roomLatestEventFormatter: RoomLatestEventFormatter,
+    private val roomPinLockStore: RoomPinLockStore,
 ) {
     fun create(roomSummary: RoomSummary): RoomListRoomSummary {
         val roomInfo = roomSummary.info
@@ -48,7 +50,12 @@ class RoomListRoomSummaryFactory(
                 mode = DateFormatterMode.TimeOrDate,
                 useRelative = true,
             ),
-            latestEvent = computeLatestEvent(roomSummary.latestEvent, roomInfo.hasOnlyTwoMembers()),
+            // Never show the content of a chat locked with a PIN in the room list.
+            latestEvent = if (roomSummary.roomId.value in roomPinLockStore.lockedRoomIds.value) {
+                LatestEvent.None
+            } else {
+                computeLatestEvent(roomSummary.latestEvent, roomInfo.hasOnlyTwoMembers())
+            },
             avatarData = avatarData,
             userDefinedNotificationMode = roomInfo.userDefinedNotificationMode,
             hasRoomCall = roomInfo.hasRoomCall,

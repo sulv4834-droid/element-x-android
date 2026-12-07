@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_room_pin_title">"PIN-код на чат"</string>
+  <string name="screen_tema_room_pin_on">"Включён. Нажмите, чтобы снять PIN-код"</string>
+  <string name="screen_tema_room_pin_off">"Выключен. Спрашивать 4 цифры при открытии этого чата"</string>
+  <string name="screen_tema_room_pin_message">"Придумайте 4 цифры. Их будут спрашивать каждый раз, когда этот чат открывают на этом телефоне."</string>
+  <string name="screen_tema_room_pin_error">"Нужно ровно 4 цифры"</string>
+</resources>

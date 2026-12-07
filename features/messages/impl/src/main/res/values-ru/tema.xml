@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_room_pin_gate_title">"Чат закрыт PIN-кодом"</string>
+  <string name="screen_tema_room_pin_gate_subtitle">"Введите 4 цифры, чтобы открыть переписку"</string>
+  <string name="screen_tema_room_pin_gate_wrong">"Неверный PIN-код, попробуйте ещё раз"</string>
+  <string name="screen_tema_room_pin_gate_back">"Назад к чатам"</string>
+  <string name="screen_tema_room_pin_gate_delete">"Стереть цифру"</string>
+</resources>

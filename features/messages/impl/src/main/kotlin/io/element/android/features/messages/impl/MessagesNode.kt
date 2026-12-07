@@ -13,6 +13,13 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import io.element.android.features.messages.impl.pinlock.RoomPinGateView
+import io.element.android.libraries.preferences.api.store.RoomPinLockStore
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -105,6 +112,7 @@ class MessagesNode(
     private val eventContentValidationCache: EventContentValidationCache,
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val timelineController: TimelineController,
+    private val roomPinLockStore: RoomPinLockStore,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -268,6 +276,34 @@ class MessagesNode(
 
     @Composable
     override fun View(modifier: Modifier) {
+        val lockedRoomIds by remember { roomPinLockStore.lockedRoomIdsFlow() }.collectAsState(initial = null)
+        var isUnlocked by rememberSaveable { mutableStateOf(false) }
+        var showWrongPin by remember { mutableStateOf(false) }
+        val coroutineScope = rememberCoroutineScope()
+        val roomId = room.roomId.value
+        when {
+            // Wait until we know whether the room is locked, so that its content never flashes.
+            lockedRoomIds == null -> Box(modifier = modifier.fillMaxSize())
+            lockedRoomIds?.contains(roomId) == true && !isUnlocked -> RoomPinGateView(
+                showWrongPin = showWrongPin,
+                onPinEntered = { pin ->
+                    coroutineScope.launch {
+                        if (roomPinLockStore.checkPin(roomId, pin)) {
+                            isUnlocked = true
+                        } else {
+                            showWrongPin = true
+                        }
+                    }
+                },
+                onBackClick = ::navigateUp,
+                modifier = modifier,
+            )
+            else -> MessagesContent(modifier)
+        }
+    }
+
+    @Composable
+    private fun MessagesContent(modifier: Modifier) {
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
         val canUseOverlay = !isTalkbackActive() && !hasExternalKeyboard()

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_room_pin_title">"Chat PIN"</string>
+  <string name="screen_tema_room_pin_on">"On. Tap to remove the PIN"</string>
+  <string name="screen_tema_room_pin_off">"Off. Ask for a 4-digit PIN to open this chat"</string>
+  <string name="screen_tema_room_pin_message">"Choose 4 digits. They will be asked every time this chat is opened on this phone."</string>
+  <string name="screen_tema_room_pin_error">"Enter exactly 4 digits"</string>
+</resources>

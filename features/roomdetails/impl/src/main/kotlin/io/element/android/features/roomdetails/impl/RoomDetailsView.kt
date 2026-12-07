@@ -27,6 +27,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import io.element.android.libraries.designsystem.components.dialogs.TextFieldDialog
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,6 +125,9 @@ fun RoomDetailsView(
     onProfileClick: (UserId) -> Unit,
     onReportRoomClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isRoomPinSet: Boolean = false,
+    onSetRoomPin: (String) -> Unit = {},
+    onRemoveRoomPin: () -> Unit = {},
     leaveRoomView: @Composable () -> Unit,
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
@@ -236,6 +242,11 @@ fun RoomDetailsView(
                         ),
                     )
                 }
+                RoomPinItem(
+                    isRoomPinSet = isRoomPinSet,
+                    onSetRoomPin = onSetRoomPin,
+                    onRemoveRoomPin = onRemoveRoomPin,
+                )
             }
             // Room content
             PreferenceCategory {
@@ -952,4 +963,45 @@ private fun ContentToPreview(state: RoomDetailsState) {
         onReportRoomClick = {},
         leaveRoomView = {},
     )
+}
+
+@Composable
+private fun RoomPinItem(
+    isRoomPinSet: Boolean,
+    onSetRoomPin: (String) -> Unit,
+    onRemoveRoomPin: () -> Unit,
+) {
+    var showPinDialog by remember { mutableStateOf(false) }
+    ListItem(
+        content = { Text(text = stringResource(id = R.string.screen_tema_room_pin_title)) },
+        supportingContent = {
+            Text(
+                text = stringResource(
+                    id = if (isRoomPinSet) R.string.screen_tema_room_pin_on else R.string.screen_tema_room_pin_off
+                )
+            )
+        },
+        leadingContent = ListItemContent.Icon(
+            iconSource = IconSource.Vector(CompoundIcons.Lock())
+        ),
+        onClick = {
+            if (isRoomPinSet) onRemoveRoomPin() else showPinDialog = true
+        },
+    )
+    if (showPinDialog) {
+        TextFieldDialog(
+            title = stringResource(id = R.string.screen_tema_room_pin_title),
+            content = stringResource(id = R.string.screen_tema_room_pin_message),
+            value = "",
+            placeholder = "0000",
+            validation = { it != null && it.length == 4 && it.all(Char::isDigit) },
+            onValidationErrorMessage = stringResource(id = R.string.screen_tema_room_pin_error),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            onSubmit = {
+                showPinDialog = false
+                onSetRoomPin(it)
+            },
+            onDismissRequest = { showPinDialog = false },
+        )
+    }
 }
