@@ -15,4 +15,9 @@
   <string name="screen_tema_call_history_video">"видео"</string>
   <string name="screen_tema_block_screenshots_title">"Запрет скриншотов"</string>
   <string name="screen_tema_block_screenshots_subtitle">"Нельзя сделать скриншот или запись экрана, а в списке приложений превью скрыто"</string>
+  <string name="screen_tema_hidden_chats_title">"Скрытые чаты"</string>
+  <string name="screen_tema_hidden_chats_on">"Код задан. Введите его в поиске чатов, чтобы показать скрытые"</string>
+  <string name="screen_tema_hidden_chats_off">"Задайте секретный код, чтобы прятать чаты из списка"</string>
+  <string name="screen_tema_hidden_chats_message">"Придумайте секретный код, минимум 4 символа. Скрытые чаты появятся, только когда вы введёте его в поиске чатов, и снова спрячутся, когда приложение свернут. Оставьте пустым, чтобы убрать код."</string>
+  <string name="screen_tema_hidden_chats_error">"Минимум 4 символа"</string>
 </resources>

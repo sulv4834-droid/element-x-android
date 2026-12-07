@@ -40,8 +40,12 @@ fun LockScreenSettingsView(
     isDuressPinSet: Boolean = false,
     onSetDuressPin: (String) -> Unit = {},
     onRemoveDuressPin: () -> Unit = {},
+    isDecoyPinSet: Boolean = false,
+    onSetDecoyPin: (String) -> Unit = {},
+    onRemoveDecoyPin: () -> Unit = {},
 ) {
     var showDuressDialog by remember { mutableStateOf(false) }
+    var showDecoyDialog by remember { mutableStateOf(false) }
     PreferencePage(
         title = stringResource(id = io.element.android.libraries.ui.strings.R.string.common_screen_lock),
         onBackClick = onBackClick,
@@ -85,6 +89,25 @@ fun LockScreenSettingsView(
                     onClick = onRemoveDuressPin,
                 )
             }
+            PreferenceDivider()
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_tema_decoy_pin_title)) },
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            id = if (isDecoyPinSet) R.string.screen_tema_decoy_pin_on else R.string.screen_tema_decoy_pin_off
+                        )
+                    )
+                },
+                onClick = { showDecoyDialog = true },
+            )
+            if (isDecoyPinSet) {
+                ListItem(
+                    content = { Text(stringResource(id = R.string.screen_tema_decoy_pin_remove)) },
+                    style = ListItemStyle.Destructive,
+                    onClick = onRemoveDecoyPin,
+                )
+            }
             if (state.showToggleBiometric) {
                 PreferenceDivider()
                 PreferenceSwitch(
@@ -111,6 +134,22 @@ fun LockScreenSettingsView(
                 onSetDuressPin(it)
             },
             onDismissRequest = { showDuressDialog = false },
+        )
+    }
+    if (showDecoyDialog) {
+        TextFieldDialog(
+            title = stringResource(id = R.string.screen_tema_decoy_pin_title),
+            content = stringResource(id = R.string.screen_tema_decoy_pin_message),
+            value = "",
+            placeholder = "0000",
+            validation = { it != null && it.length == 4 && it.all(Char::isDigit) },
+            onValidationErrorMessage = stringResource(id = R.string.screen_tema_duress_pin_error),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            onSubmit = {
+                showDecoyDialog = false
+                onSetDecoyPin(it)
+            },
+            onDismissRequest = { showDecoyDialog = false },
         )
     }
     if (state.showRemovePinConfirmation) {

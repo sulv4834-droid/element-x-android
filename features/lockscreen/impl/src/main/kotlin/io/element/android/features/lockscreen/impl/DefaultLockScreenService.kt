@@ -20,6 +20,7 @@ import io.element.android.features.lockscreen.impl.pin.PinCodeManager
 import io.element.android.features.lockscreen.impl.storage.LockScreenStore
 import io.element.android.libraries.di.annotations.AppCoroutineScope
 import io.element.android.libraries.preferences.api.store.ScreenSecurityStore
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import io.element.android.libraries.sessionstorage.api.observer.SessionListener
 import io.element.android.libraries.sessionstorage.api.observer.SessionObserver
 import io.element.android.services.appnavstate.api.AppForegroundStateService
@@ -46,6 +47,7 @@ class DefaultLockScreenService(
     private val appForegroundStateService: AppForegroundStateService,
     private val biometricAuthenticatorManager: BiometricAuthenticatorManager,
     private val screenSecurityStore: ScreenSecurityStore,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) : LockScreenService {
     private val _lockState = MutableStateFlow<LockScreenLockState>(LockScreenLockState.Unlocked)
     override val lockState: StateFlow<LockScreenLockState> = _lockState
@@ -64,6 +66,7 @@ class DefaultLockScreenService(
         })
         biometricAuthenticatorManager.addCallback(object : DefaultBiometricUnlockCallback() {
             override fun onBiometricAuthenticationSuccess() {
+                hiddenRoomsStore.setDecoyMode(false)
                 _lockState.value = LockScreenLockState.Unlocked
                 coroutineScope.launch {
                     lockScreenStore.resetCounter()
@@ -99,6 +102,8 @@ class DefaultLockScreenService(
                 if (isInForeground) {
                     lockJob?.cancel()
                 } else {
+                    // The hidden chats are shown again only after typing the secret code again.
+                    hiddenRoomsStore.conceal()
                     lockJob = lockIfNeeded(gracePeriod = lockScreenConfig.gracePeriod)
                 }
             }

@@ -12,6 +12,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import io.element.android.libraries.preferences.api.store.RoomPinLockStore
 import io.element.android.libraries.preferences.api.store.DisappearingMessagesStore
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
@@ -52,6 +53,7 @@ class RoomDetailsNode(
     private val leaveRoomRenderer: LeaveRoomRenderer,
     private val roomPinLockStore: RoomPinLockStore,
     private val disappearingMessagesStore: DisappearingMessagesStore,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) : Node(buildContext, plugins = plugins), RoomDetailsNavigator {
     interface Callback : Plugin {
         fun navigateBack()
@@ -127,7 +129,12 @@ class RoomDetailsNode(
         val roomPinScope = rememberCoroutineScope()
         val lockedRoomIds by remember { roomPinLockStore.lockedRoomIdsFlow() }.collectAsState(initial = emptySet())
         val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
+        val hiddenRoomIds by remember { hiddenRoomsStore.hiddenRoomIdsFlow() }.collectAsState(initial = emptySet())
+        val hasHiddenChatsCode by remember { hiddenRoomsStore.hasSecretCodeFlow() }.collectAsState(initial = false)
         RoomDetailsView(
+            isRoomHidden = room.roomId.value in hiddenRoomIds,
+            canHideRoom = hasHiddenChatsCode,
+            onSetRoomHidden = { hidden -> roomPinScope.launch { hiddenRoomsStore.setHidden(room.roomId.value, hidden) } },
             disappearingLifetimeSeconds = disappearingTimers[room.roomId.value],
             onSetDisappearingLifetime = { lifetime -> roomPinScope.launch { disappearingMessagesStore.setTimer(room.roomId.value, lifetime) } },
             isRoomPinSet = room.roomId.value in lockedRoomIds,

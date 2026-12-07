@@ -6,4 +6,9 @@
   <string name="screen_tema_duress_pin_message">"Введите 4 цифры, которые отличаются от вашего PIN-кода. Если ввести этот код на экране блокировки, все чаты удалятся с телефона и вы выйдете из аккаунта."</string>
   <string name="screen_tema_duress_pin_error">"Нужно ровно 4 цифры"</string>
   <string name="screen_tema_duress_pin_remove">"Выключить тревожный PIN-код"</string>
+  <string name="screen_tema_decoy_pin_title">"Ложный PIN-код"</string>
+  <string name="screen_tema_decoy_pin_on">"Включён: открывает приложение, но скрытые чаты показать нельзя"</string>
+  <string name="screen_tema_decoy_pin_off">"Выключен. Второй код, который открывает приложение без скрытых чатов"</string>
+  <string name="screen_tema_decoy_pin_message">"Введите 4 цифры, которые отличаются от вашего PIN-кода. Этот код откроет приложение, но скрытые чаты останутся скрытыми и их нельзя будет показать."</string>
+  <string name="screen_tema_decoy_pin_remove">"Выключить ложный PIN-код"</string>
 </resources>

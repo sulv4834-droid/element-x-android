@@ -15,4 +15,9 @@
   <string name="screen_tema_call_history_video">"video"</string>
   <string name="screen_tema_block_screenshots_title">"Block screenshots"</string>
   <string name="screen_tema_block_screenshots_subtitle">"No screenshots or screen recordings of the app, and a blank preview in recent apps"</string>
+  <string name="screen_tema_hidden_chats_title">"Hidden chats"</string>
+  <string name="screen_tema_hidden_chats_on">"Code set. Type it in the chat search to show the hidden chats"</string>
+  <string name="screen_tema_hidden_chats_off">"Set a secret code to hide chats from the list"</string>
+  <string name="screen_tema_hidden_chats_message">"Choose a secret code of at least 4 characters. Hidden chats appear only after you type it in the chat search, until the app goes to the background. Leave empty to remove the code."</string>
+  <string name="screen_tema_hidden_chats_error">"At least 4 characters"</string>
 </resources>

@@ -11,4 +11,7 @@
   <string name="screen_tema_disappearing_hour">"1 час"</string>
   <string name="screen_tema_disappearing_day">"1 день"</string>
   <string name="screen_tema_disappearing_week">"1 неделю"</string>
+  <string name="screen_tema_hide_chat_title">"Скрыть чат"</string>
+  <string name="screen_tema_hide_chat_subtitle">"Убрать чат из списка, пока в поиске не введут секретный код"</string>
+  <string name="screen_tema_hide_chat_need_code">"Сначала задайте секретный код: Настройки → Скрытые чаты"</string>
 </resources>

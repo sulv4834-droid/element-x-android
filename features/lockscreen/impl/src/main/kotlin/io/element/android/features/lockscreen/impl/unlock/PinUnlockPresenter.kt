@@ -24,6 +24,8 @@ import io.element.android.features.lockscreen.impl.biometric.BiometricAuthentica
 import io.element.android.features.lockscreen.impl.pin.PinCodeManager
 import io.element.android.features.lockscreen.impl.pin.model.PinEntry
 import io.element.android.features.lockscreen.impl.wipe.DuressPinStore
+import io.element.android.features.lockscreen.impl.wipe.DecoyPinStore
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import io.element.android.features.lockscreen.api.EmergencyWipe
 import io.element.android.features.lockscreen.impl.unlock.keypad.PinKeypadModel
 import io.element.android.features.logout.api.LogoutUseCase
@@ -47,6 +49,8 @@ class PinUnlockPresenter(
     private val pinUnlockHelper: PinUnlockHelper,
     private val duressPinStore: DuressPinStore,
     private val emergencyWipe: EmergencyWipe,
+    private val decoyPinStore: DecoyPinStore,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) : Presenter<PinUnlockState> {
     @AssistedFactory
     interface Factory {
@@ -101,6 +105,14 @@ class PinUnlockPresenter(
                 if (!isVerified && duressPinStore.matches(pinEntry.toText())) {
                     emergencyWipe.wipe()
                     return@LaunchedEffect
+                }
+                if (!isVerified && decoyPinStore.matches(pinEntry.toText())) {
+                    hiddenRoomsStore.setDecoyMode(true)
+                    pinCodeManager.unlockWithDecoy()
+                    return@LaunchedEffect
+                }
+                if (isVerified) {
+                    hiddenRoomsStore.setDecoyMode(false)
                 }
                 if (!isVerified) {
                     pinEntryState.value = pinEntry.clear()

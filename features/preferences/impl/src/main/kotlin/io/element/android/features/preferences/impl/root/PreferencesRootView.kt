@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import io.element.android.libraries.designsystem.theme.components.ListItemStyle
 import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
+import io.element.android.libraries.designsystem.components.dialogs.TextFieldDialog
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,8 @@ fun PreferencesRootView(
     onOpenCallHistory: () -> Unit = {},
     isScreenshotBlocked: Boolean = false,
     onScreenshotBlockedChange: (Boolean) -> Unit = {},
+    hasHiddenChatsCode: Boolean = false,
+    onSetHiddenChatsCode: (String?) -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
@@ -152,6 +155,10 @@ fun PreferencesRootView(
                 icon = CompoundIcons.VisibilityOff(),
                 isChecked = isScreenshotBlocked,
                 onCheckedChange = onScreenshotBlockedChange,
+            )
+            HiddenChatsCodeItem(
+                hasCode = hasHiddenChatsCode,
+                onSetCode = onSetHiddenChatsCode,
             )
             // 'App settings' section
             AppSettingsSection(
@@ -409,6 +416,37 @@ private fun EmergencyWipeItem(onConfirm: () -> Unit) {
                 onConfirm()
             },
             onDismiss = { showConfirmation = false },
+        )
+    }
+}
+
+@Composable
+private fun HiddenChatsCodeItem(
+    hasCode: Boolean,
+    onSetCode: (String?) -> Unit,
+) {
+    var showDialog by remember { mutableStateOf(false) }
+    ListItem(
+        content = { Text(stringResource(id = R.string.screen_tema_hidden_chats_title)) },
+        supportingContent = {
+            Text(stringResource(id = if (hasCode) R.string.screen_tema_hidden_chats_on else R.string.screen_tema_hidden_chats_off))
+        },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VisibilityOff())),
+        onClick = { showDialog = true },
+    )
+    if (showDialog) {
+        TextFieldDialog(
+            title = stringResource(id = R.string.screen_tema_hidden_chats_title),
+            content = stringResource(id = R.string.screen_tema_hidden_chats_message),
+            value = "",
+            placeholder = null,
+            validation = { it == null || it.isEmpty() || it.trim().length >= 4 },
+            onValidationErrorMessage = stringResource(id = R.string.screen_tema_hidden_chats_error),
+            onSubmit = {
+                showDialog = false
+                onSetCode(it.ifBlank { null })
+            },
+            onDismissRequest = { showDialog = false },
         )
     }
 }

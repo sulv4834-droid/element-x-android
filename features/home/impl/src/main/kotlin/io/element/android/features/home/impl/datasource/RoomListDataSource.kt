@@ -33,6 +33,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
@@ -60,6 +62,7 @@ class RoomListDataSource(
     private val sessionCoroutineScope: CoroutineScope,
     private val dateTimeObserver: DateTimeObserver,
     private val analyticsService: AnalyticsService,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) {
     init {
         observeNotificationSettings()
@@ -79,7 +82,10 @@ class RoomListDataSource(
         old?.roomId == new?.roomId
     }
 
-    val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> = _roomSummariesFlow
+    val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> =
+        combine(_roomSummariesFlow, hiddenRoomsStore.roomIdsToHide) { summaries, roomIdsToHide ->
+            if (roomIdsToHide.isEmpty()) summaries else summaries.filterNot { it.roomId.value in roomIdsToHide }.toImmutableList()
+        }
 
     val loadingState = roomList.loadingState
 

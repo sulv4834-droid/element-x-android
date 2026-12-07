@@ -23,6 +23,8 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -34,6 +36,7 @@ class RoomListSearchDataSource(
     roomListService: RoomListService,
     coroutineDispatchers: CoroutineDispatchers,
     roomSummaryFactory: RoomListRoomSummaryFactory,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) {
     @AssistedFactory
     interface Factory {
@@ -48,12 +51,12 @@ class RoomListSearchDataSource(
 
     val loadingState = roomList.loadingState
 
-    val roomSummaries: Flow<ImmutableList<RoomListRoomSummary>> = roomList.summaries
-        .map { roomSummaries ->
-            roomSummaries
-                .map(roomSummaryFactory::create)
-                .toImmutableList()
-        }
+    val roomSummaries: Flow<ImmutableList<RoomListRoomSummary>> = combine(roomList.summaries, hiddenRoomsStore.roomIdsToHide) { roomSummaries, roomIdsToHide ->
+        roomSummaries
+            .filterNot { it.roomId.value in roomIdsToHide }
+            .map(roomSummaryFactory::create)
+            .toImmutableList()
+    }
         .flowOn(coroutineDispatchers.computation)
 
     suspend fun updateVisibleRange(visibleRange: IntRange) {
@@ -61,6 +64,8 @@ class RoomListSearchDataSource(
     }
 
     suspend fun setSearchQuery(searchQuery: String, additionalFilters: RoomListFilter?) = coroutineScope {
+        // Typing the secret code in the search reveals the hidden chats.
+        if (searchQuery.isNotBlank()) hiddenRoomsStore.tryReveal(searchQuery)
         val filter = if (searchQuery.isBlank()) {
             RoomListFilter.None
         } else {

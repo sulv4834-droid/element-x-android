@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import io.element.android.features.lockscreen.impl.wipe.DuressPinStore
+import io.element.android.features.lockscreen.impl.wipe.DecoyPinStore
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.modality.BuildContext
@@ -32,6 +33,7 @@ class LockScreenSettingsNode(
     @Assisted plugins: List<Plugin>,
     private val presenter: LockScreenSettingsPresenter,
     private val duressPinStore: DuressPinStore,
+    private val decoyPinStore: DecoyPinStore,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : Plugin {
         fun navigateToSetupPin()
@@ -43,9 +45,13 @@ class LockScreenSettingsNode(
     override fun View(modifier: Modifier) {
         val state = presenter.present()
         val isDuressPinSet by remember { duressPinStore.isSetFlow() }.collectAsState(initial = false)
+        val isDecoyPinSet by remember { decoyPinStore.isSetFlow() }.collectAsState(initial = false)
         val coroutineScope = rememberCoroutineScope()
         LockScreenSettingsView(
             state = state,
+            isDecoyPinSet = isDecoyPinSet,
+            onSetDecoyPin = { pin -> coroutineScope.launch { decoyPinStore.set(pin) } },
+            onRemoveDecoyPin = { coroutineScope.launch { decoyPinStore.clear() } },
             isDuressPinSet = isDuressPinSet,
             onSetDuressPin = { pin -> coroutineScope.launch { duressPinStore.set(pin) } },
             onRemoveDuressPin = { coroutineScope.launch { duressPinStore.clear() } },

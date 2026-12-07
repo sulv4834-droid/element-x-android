@@ -11,4 +11,7 @@
   <string name="screen_tema_disappearing_hour">"1 hour"</string>
   <string name="screen_tema_disappearing_day">"1 day"</string>
   <string name="screen_tema_disappearing_week">"1 week"</string>
+  <string name="screen_tema_hide_chat_title">"Hide chat"</string>
+  <string name="screen_tema_hide_chat_subtitle">"Remove this chat from the list until the secret code is typed in the search"</string>
+  <string name="screen_tema_hide_chat_need_code">"First set a secret code in Settings, Hidden chats"</string>
 </resources>

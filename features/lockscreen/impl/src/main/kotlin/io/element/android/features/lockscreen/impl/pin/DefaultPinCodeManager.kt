@@ -94,6 +94,11 @@ class DefaultPinCodeManager(
         }
     }
 
+    override suspend fun unlockWithDecoy() {
+        lockScreenStore.resetCounter()
+        callbacks.forEach { it.onPinCodeVerified() }
+    }
+
     override suspend fun deletePinCode() {
         lockScreenStore.deleteEncryptedPinCode()
         lockScreenStore.resetCounter()

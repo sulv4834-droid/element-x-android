@@ -75,4 +75,9 @@ interface PinCodeManager {
      * @return the number of remaining attempts before the pin code is blocked.
      */
     suspend fun getRemainingPinCodeAttemptsNumber(): Int
+
+    /**
+     * Unlock the app as if the PIN had been verified, for the decoy PIN.
+     */
+    suspend fun unlockWithDecoy() {}
 }

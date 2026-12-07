@@ -132,6 +132,9 @@ fun RoomDetailsView(
     onRemoveRoomPin: () -> Unit = {},
     disappearingLifetimeSeconds: Long? = null,
     onSetDisappearingLifetime: (Long?) -> Unit = {},
+    isRoomHidden: Boolean = false,
+    canHideRoom: Boolean = false,
+    onSetRoomHidden: (Boolean) -> Unit = {},
     leaveRoomView: @Composable () -> Unit,
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
@@ -254,6 +257,16 @@ fun RoomDetailsView(
                 DisappearingMessagesItem(
                     lifetimeSeconds = disappearingLifetimeSeconds,
                     onSetLifetime = onSetDisappearingLifetime,
+                )
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.screen_tema_hide_chat_title),
+                    subtitle = stringResource(
+                        id = if (canHideRoom || isRoomHidden) R.string.screen_tema_hide_chat_subtitle else R.string.screen_tema_hide_chat_need_code
+                    ),
+                    icon = CompoundIcons.VisibilityOff(),
+                    isChecked = isRoomHidden,
+                    enabled = canHideRoom || isRoomHidden,
+                    onCheckedChange = onSetRoomHidden,
                 )
             }
             // Room content

@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import io.element.android.libraries.preferences.api.store.ScreenSecurityStore
+import io.element.android.libraries.preferences.api.store.HiddenRoomsStore
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.modality.BuildContext
@@ -42,6 +43,7 @@ class PreferencesRootNode(
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val emergencyWipe: EmergencyWipe,
     private val screenSecurityStore: ScreenSecurityStore,
+    private val hiddenRoomsStore: HiddenRoomsStore,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : PreferencesAccountCallback, Plugin {
         fun navigateToAddAccount()
@@ -77,6 +79,7 @@ class PreferencesRootNode(
     override fun View(modifier: Modifier) {
         val state = presenter.present()
         val isScreenshotBlocked by remember { screenSecurityStore.isScreenshotBlockedFlow() }.collectAsState(initial = false)
+        val hasHiddenChatsCode by remember { hiddenRoomsStore.hasSecretCodeFlow() }.collectAsState(initial = false)
         val coroutineScope = rememberCoroutineScope()
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
@@ -109,6 +112,8 @@ class PreferencesRootNode(
             onOpenCallHistory = callback::navigateToCallHistory,
             isScreenshotBlocked = isScreenshotBlocked,
             onScreenshotBlockedChange = { blocked -> coroutineScope.launch { screenSecurityStore.setScreenshotBlocked(blocked) } },
+            hasHiddenChatsCode = hasHiddenChatsCode,
+            onSetHiddenChatsCode = { code -> coroutineScope.launch { hiddenRoomsStore.setSecretCode(code) } },
         )
     }
 }
