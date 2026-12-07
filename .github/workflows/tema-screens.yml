@@ -36,13 +36,14 @@ jobs:
             python3 tools/tema/shoot.py kg.tema.app.debug
       - name: Publish screenshots to the screenshots branch
         if: always()
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/s && cp -r out/* /tmp/s/ || true
+          mkdir -p /tmp/s && cp -r out/* /tmp/s/
+          cd /tmp/s
+          git init -q -b screenshots
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan screenshots
-          git rm -rfq . > /dev/null
-          cp -r /tmp/s/* . || true
           git add -A
-          git commit -m "Screenshots ${{ github.run_id }}"
-          git push -f origin screenshots
+          git commit -qm "Screenshots ${{ github.run_id }}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" screenshots
