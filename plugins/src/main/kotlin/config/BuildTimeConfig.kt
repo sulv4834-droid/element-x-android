@@ -9,8 +9,8 @@
 package config
 
 object BuildTimeConfig {
-    const val APPLICATION_ID = "kg.syrdash.app"
-    const val APPLICATION_NAME = "Syrdash"
+    const val APPLICATION_ID = "kg.tema.app"
+    const val APPLICATION_NAME = "TEMA"
     val METADATA_HOST_REVERSED: String? = null
     val OAUTH_CLIENT_URL_PATH: String? = "apps/android"
     val URL_WEBSITE: String? = null
