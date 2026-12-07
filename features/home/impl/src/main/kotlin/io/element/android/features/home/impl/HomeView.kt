@@ -26,6 +26,7 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -242,6 +243,7 @@ private fun HomeScaffold(
                         val lazyListStateTarget = when (item) {
                             HomeNavigationBarItem.Chats -> roomsLazyListState
                             HomeNavigationBarItem.Spaces -> spacesLazyListState
+                            HomeNavigationBarItem.Calls -> roomsLazyListState
                         }
                         coroutineScope.launch {
                             if (lazyListStateTarget.firstVisibleItemIndex > 10) {
@@ -262,6 +264,9 @@ private fun HomeScaffold(
                         }
                         HomeNavigationBarItem.Spaces -> {
                             HomeFloatingActionButton(onCreateSpaceClick, CommonStrings.action_create_space)
+                        }
+                        HomeNavigationBarItem.Calls -> {
+                            HomeFloatingActionButton(onStartChatClick, CommonStrings.action_create_room)
                         }
                     }
                 },
@@ -325,12 +330,25 @@ private fun HomeScaffold(
                             onExploreClick = {},
                         )
                     }
+                    HomeNavigationBarItem.Calls -> {
+                        LocalHomeCallsContent.current(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(outerPadding)
+                                .consumeWindowInsets(outerPadding)
+                        )
+                    }
                 }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     )
 }
+
+/**
+ * The content of the calls tab, provided by the node so that this view stays stateless.
+ */
+val LocalHomeCallsContent = staticCompositionLocalOf<@Composable (Modifier) -> Unit> { {} }
 
 @Composable
 private fun HomeFloatingActionButton(

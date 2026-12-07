@@ -10,6 +10,12 @@ package io.element.android.features.preferences.impl.callhistory
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,26 +65,49 @@ fun CallHistoryView(
         onBackClick = onBackClick,
         modifier = modifier,
     ) {
-        if (entries.isEmpty()) {
-            Text(
-                text = stringResource(R.string.screen_tema_call_history_empty),
-                style = ElementTheme.typography.fontBodyLgRegular,
-                color = ElementTheme.colors.textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp, vertical = 64.dp),
-            )
-        } else {
-            entries.forEach { entry -> CallHistoryItem(entry) }
-            HorizontalDivider()
-            ListItem(
-                content = { Text(stringResource(R.string.screen_tema_call_history_clear)) },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Delete())),
-                style = ListItemStyle.Destructive,
-                onClick = onClearClick,
-            )
-        }
+        CallHistoryEntries(entries = entries, onClearClick = onClearClick)
+    }
+}
+
+/**
+ * The call history as a standalone scrollable list, for instance for a tab of the home screen.
+ */
+@Composable
+fun CallHistoryList(
+    entries: List<CallHistoryEntry>,
+    onClearClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+        CallHistoryEntries(entries = entries, onClearClick = onClearClick)
+        Spacer(modifier = Modifier.height(96.dp))
+    }
+}
+
+@Composable
+private fun ColumnScope.CallHistoryEntries(
+    entries: List<CallHistoryEntry>,
+    onClearClick: () -> Unit,
+) {
+    if (entries.isEmpty()) {
+        Text(
+            text = stringResource(R.string.screen_tema_call_history_empty),
+            style = ElementTheme.typography.fontBodyLgRegular,
+            color = ElementTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 32.dp, vertical = 64.dp),
+        )
+    } else {
+        entries.forEach { entry -> CallHistoryItem(entry) }
+        HorizontalDivider()
+        ListItem(
+            content = { Text(stringResource(R.string.screen_tema_call_history_clear)) },
+            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Delete())),
+            style = ListItemStyle.Destructive,
+            onClick = onClearClick,
+        )
     }
 }
 

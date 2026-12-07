@@ -135,6 +135,7 @@ fun HomeTopBar(
                         }
                     }
                     HomeNavigationBarItem.Spaces -> null
+                    HomeNavigationBarItem.Calls -> stringResource(selectedNavigationItem.labelRes)
                 }
                 if (displayTitle != null) {
                     val style = when (spaceFiltersState) {

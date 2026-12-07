@@ -12,6 +12,9 @@ import android.app.Activity
 import android.os.Parcelable
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import io.element.android.libraries.preferences.api.store.CallHistoryStore
+import io.element.android.features.preferences.impl.callhistory.CallHistoryList
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +90,7 @@ class HomeFlowNode(
     private val changeRoomMemberRolesEntryPoint: ChangeRoomMemberRolesEntryPoint,
     private val leaveRoomRenderer: LeaveRoomRenderer,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
+    private val callHistoryStore: CallHistoryStore,
 ) : BaseFlowNode<HomeFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = NavTarget.Root,
@@ -217,37 +221,48 @@ class HomeFlowNode(
                 loadingJoinedRoomJob.value = AsyncData.Loading(job)
             }
 
-            HomeView(
-                homeState = state,
-                onRoomClick = ::navigateToRoom,
-                onSettingsClick = callback::navigateToSettings,
-                onAddAccountClick = callback::navigateToAddAccount,
-                onSwitchToAccount = callback::navigateToSession,
-                onStartChatClick = callback::navigateToCreateRoom,
-                onCreateSpaceClick = callback::navigateToCreateSpace,
-                onSetUpRecoveryClick = callback::navigateToSetUpRecovery,
-                onConfirmRecoveryKeyClick = callback::navigateToEnterRecoveryKey,
-                onRoomSettingsClick = callback::navigateToRoomSettings,
-                onMenuActionClick = { onMenuActionClick(activity, it) },
-                onReportRoomClick = ::navigateToReportRoom,
-                onDeclineInviteAndBlockUser = ::navigateToDeclineInviteAndBlockUser,
-                modifier = modifier,
-                acceptDeclineInviteView = {
-                    acceptDeclineInviteView.Render(
-                        state = state.roomListState.acceptDeclineInviteState,
-                        onAcceptInviteSuccess = { navigateToRoom(roomId = it, eventId = null) },
-                        onDeclineInviteSuccess = { },
-                        modifier = Modifier
+            CompositionLocalProvider(
+                LocalHomeCallsContent provides { modifier ->
+                    val callHistory by remember { callHistoryStore.entriesFlow() }.collectAsState(initial = emptyList())
+                    CallHistoryList(
+                        entries = callHistory,
+                        onClearClick = { sessionCoroutineScope.launch { callHistoryStore.clear() } },
+                        modifier = modifier,
                     )
                 },
-                leaveRoomView = {
-                    leaveRoomRenderer.Render(
-                        state = state.roomListState.leaveRoomState,
-                        onSelectNewOwners = ::navigateToSelectNewOwnersWhenLeavingRoom,
-                        modifier = Modifier
-                    )
-                }
-            )
+            ) {
+                HomeView(
+                    homeState = state,
+                    onRoomClick = ::navigateToRoom,
+                    onSettingsClick = callback::navigateToSettings,
+                    onAddAccountClick = callback::navigateToAddAccount,
+                    onSwitchToAccount = callback::navigateToSession,
+                    onStartChatClick = callback::navigateToCreateRoom,
+                    onCreateSpaceClick = callback::navigateToCreateSpace,
+                    onSetUpRecoveryClick = callback::navigateToSetUpRecovery,
+                    onConfirmRecoveryKeyClick = callback::navigateToEnterRecoveryKey,
+                    onRoomSettingsClick = callback::navigateToRoomSettings,
+                    onMenuActionClick = { onMenuActionClick(activity, it) },
+                    onReportRoomClick = ::navigateToReportRoom,
+                    onDeclineInviteAndBlockUser = ::navigateToDeclineInviteAndBlockUser,
+                    modifier = modifier,
+                    acceptDeclineInviteView = {
+                        acceptDeclineInviteView.Render(
+                            state = state.roomListState.acceptDeclineInviteState,
+                            onAcceptInviteSuccess = { navigateToRoom(roomId = it, eventId = null) },
+                            onDeclineInviteSuccess = { },
+                            modifier = Modifier
+                        )
+                    },
+                    leaveRoomView = {
+                        leaveRoomRenderer.Render(
+                            state = state.roomListState.leaveRoomState,
+                            onSelectNewOwners = ::navigateToSelectNewOwnersWhenLeavingRoom,
+                            modifier = Modifier
+                        )
+                    }
+                )
+            }
         }
     }
 
