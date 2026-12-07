@@ -5,4 +5,10 @@
   <string name="screen_tema_room_pin_off">"Выключен. Спрашивать 4 цифры при открытии этого чата"</string>
   <string name="screen_tema_room_pin_message">"Придумайте 4 цифры. Их будут спрашивать каждый раз, когда этот чат открывают на этом телефоне."</string>
   <string name="screen_tema_room_pin_error">"Нужно ровно 4 цифры"</string>
+  <string name="screen_tema_disappearing_title">"Исчезающие сообщения"</string>
+  <string name="screen_tema_disappearing_subtitle">"Сообщения, которые вы отправляете с этого телефона в этот чат, удаляются у всех через:"</string>
+  <string name="screen_tema_disappearing_off">"Выключено"</string>
+  <string name="screen_tema_disappearing_hour">"1 час"</string>
+  <string name="screen_tema_disappearing_day">"1 день"</string>
+  <string name="screen_tema_disappearing_week">"1 неделю"</string>
 </resources>

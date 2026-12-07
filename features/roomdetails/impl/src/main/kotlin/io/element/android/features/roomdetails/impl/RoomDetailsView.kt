@@ -27,6 +27,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import io.element.android.libraries.designsystem.components.dialogs.ListOption
+import io.element.android.libraries.designsystem.components.dialogs.SingleSelectionDialog
 import io.element.android.libraries.designsystem.components.dialogs.TextFieldDialog
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -128,6 +130,8 @@ fun RoomDetailsView(
     isRoomPinSet: Boolean = false,
     onSetRoomPin: (String) -> Unit = {},
     onRemoveRoomPin: () -> Unit = {},
+    disappearingLifetimeSeconds: Long? = null,
+    onSetDisappearingLifetime: (Long?) -> Unit = {},
     leaveRoomView: @Composable () -> Unit,
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
@@ -246,6 +250,10 @@ fun RoomDetailsView(
                     isRoomPinSet = isRoomPinSet,
                     onSetRoomPin = onSetRoomPin,
                     onRemoveRoomPin = onRemoveRoomPin,
+                )
+                DisappearingMessagesItem(
+                    lifetimeSeconds = disappearingLifetimeSeconds,
+                    onSetLifetime = onSetDisappearingLifetime,
                 )
             }
             // Room content
@@ -1002,6 +1010,44 @@ private fun RoomPinItem(
                 onSetRoomPin(it)
             },
             onDismissRequest = { showPinDialog = false },
+        )
+    }
+}
+
+private val disappearingLifetimes = listOf<Long?>(null, 3_600L, 86_400L, 604_800L)
+
+@Composable
+private fun DisappearingMessagesItem(
+    lifetimeSeconds: Long?,
+    onSetLifetime: (Long?) -> Unit,
+) {
+    var showDialog by remember { mutableStateOf(false) }
+    val labels = listOf(
+        stringResource(id = R.string.screen_tema_disappearing_off),
+        stringResource(id = R.string.screen_tema_disappearing_hour),
+        stringResource(id = R.string.screen_tema_disappearing_day),
+        stringResource(id = R.string.screen_tema_disappearing_week),
+    )
+    val selectedIndex = disappearingLifetimes.indexOf(lifetimeSeconds).takeIf { it >= 0 } ?: 0
+    ListItem(
+        content = { Text(text = stringResource(id = R.string.screen_tema_disappearing_title)) },
+        supportingContent = { Text(text = labels[selectedIndex]) },
+        leadingContent = ListItemContent.Icon(
+            iconSource = IconSource.Vector(CompoundIcons.Time())
+        ),
+        onClick = { showDialog = true },
+    )
+    if (showDialog) {
+        SingleSelectionDialog(
+            title = stringResource(id = R.string.screen_tema_disappearing_title),
+            subtitle = stringResource(id = R.string.screen_tema_disappearing_subtitle),
+            options = labels.map { ListOption(title = it) }.toImmutableList(),
+            initialSelection = selectedIndex,
+            onSelectOption = { index ->
+                showDialog = false
+                onSetLifetime(disappearingLifetimes[index])
+            },
+            onDismissRequest = { showDialog = false },
         )
     }
 }

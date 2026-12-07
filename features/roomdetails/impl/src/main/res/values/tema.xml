@@ -5,4 +5,10 @@
   <string name="screen_tema_room_pin_off">"Off. Ask for a 4-digit PIN to open this chat"</string>
   <string name="screen_tema_room_pin_message">"Choose 4 digits. They will be asked every time this chat is opened on this phone."</string>
   <string name="screen_tema_room_pin_error">"Enter exactly 4 digits"</string>
+  <string name="screen_tema_disappearing_title">"Disappearing messages"</string>
+  <string name="screen_tema_disappearing_subtitle">"Messages you send from this phone in this chat are deleted for everyone after:"</string>
+  <string name="screen_tema_disappearing_off">"Off"</string>
+  <string name="screen_tema_disappearing_hour">"1 hour"</string>
+  <string name="screen_tema_disappearing_day">"1 day"</string>
+  <string name="screen_tema_disappearing_week">"1 week"</string>
 </resources>
