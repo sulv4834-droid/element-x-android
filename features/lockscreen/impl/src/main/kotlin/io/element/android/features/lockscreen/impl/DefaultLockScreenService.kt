@@ -19,6 +19,7 @@ import io.element.android.features.lockscreen.impl.pin.DefaultPinCodeManagerCall
 import io.element.android.features.lockscreen.impl.pin.PinCodeManager
 import io.element.android.features.lockscreen.impl.storage.LockScreenStore
 import io.element.android.libraries.di.annotations.AppCoroutineScope
+import io.element.android.libraries.preferences.api.store.ScreenSecurityStore
 import io.element.android.libraries.sessionstorage.api.observer.SessionListener
 import io.element.android.libraries.sessionstorage.api.observer.SessionObserver
 import io.element.android.services.appnavstate.api.AppForegroundStateService
@@ -44,6 +45,7 @@ class DefaultLockScreenService(
     private val sessionObserver: SessionObserver,
     private val appForegroundStateService: AppForegroundStateService,
     private val biometricAuthenticatorManager: BiometricAuthenticatorManager,
+    private val screenSecurityStore: ScreenSecurityStore,
 ) : LockScreenService {
     private val _lockState = MutableStateFlow<LockScreenLockState>(LockScreenLockState.Unlocked)
     override val lockState: StateFlow<LockScreenLockState> = _lockState
@@ -102,6 +104,8 @@ class DefaultLockScreenService(
             }
         }
     }
+
+    override fun isScreenshotBlocked(): Flow<Boolean> = screenSecurityStore.isScreenshotBlockedFlow()
 
     override fun isPinSetup(): Flow<Boolean> {
         return pinCodeManager.hasPinCode()

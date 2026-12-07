@@ -13,6 +13,8 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -37,6 +39,11 @@ interface LockScreenService {
      * @return true if the pin is setup, false otherwise.
      */
     fun isPinSetup(): Flow<Boolean>
+
+    /**
+     * Whether screenshots and screen recordings of the app must be blocked.
+     */
+    fun isScreenshotBlocked(): Flow<Boolean> = flowOf(false)
 }
 
 /**
@@ -44,19 +51,19 @@ interface LockScreenService {
  * @param activity the activity to set the flag on.
  */
 fun LockScreenService.handleSecureFlag(activity: ComponentActivity) {
-    isPinSetup()
-        .onEach { isPinSetup ->
+    combine(isPinSetup(), isScreenshotBlocked()) { isPinSetup, isScreenshotBlocked -> isPinSetup to isScreenshotBlocked }
+        .onEach { (isPinSetup, isScreenshotBlocked) ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                activity.setRecentsScreenshotEnabled(!isPinSetup)
+                activity.setRecentsScreenshotEnabled(!isPinSetup && !isScreenshotBlocked)
+            }
+            val useSecureFlag = isScreenshotBlocked || (isPinSetup && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            if (useSecureFlag) {
+                activity.window.setFlags(
+                    WindowManager.LayoutParams.FLAG_SECURE,
+                    WindowManager.LayoutParams.FLAG_SECURE
+                )
             } else {
-                if (isPinSetup) {
-                    activity.window.setFlags(
-                        WindowManager.LayoutParams.FLAG_SECURE,
-                        WindowManager.LayoutParams.FLAG_SECURE
-                    )
-                } else {
-                    activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
+                activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
         }
         .launchIn(activity.lifecycleScope)

@@ -13,4 +13,6 @@
   <string name="screen_tema_call_history_missed">"Missed"</string>
   <string name="screen_tema_call_history_audio">"audio"</string>
   <string name="screen_tema_call_history_video">"video"</string>
+  <string name="screen_tema_block_screenshots_title">"Block screenshots"</string>
+  <string name="screen_tema_block_screenshots_subtitle">"No screenshots or screen recordings of the app, and a blank preview in recent apps"</string>
 </resources>

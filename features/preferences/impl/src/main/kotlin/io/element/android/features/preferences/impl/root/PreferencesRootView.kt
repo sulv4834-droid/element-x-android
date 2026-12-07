@@ -44,6 +44,7 @@ import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.components.preferences.PreferenceCategory
 import io.element.android.libraries.designsystem.components.preferences.PreferenceDropdown
 import io.element.android.libraries.designsystem.components.preferences.PreferencePage
+import io.element.android.libraries.designsystem.components.preferences.PreferenceSwitch
 import io.element.android.libraries.designsystem.preview.ElementPreviewDark
 import io.element.android.libraries.designsystem.preview.ElementPreviewLight
 import io.element.android.libraries.designsystem.preview.PreviewWithLargeHeight
@@ -90,6 +91,8 @@ fun PreferencesRootView(
     modifier: Modifier = Modifier,
     onEmergencyWipeClick: () -> Unit = {},
     onOpenCallHistory: () -> Unit = {},
+    isScreenshotBlocked: Boolean = false,
+    onScreenshotBlockedChange: (Boolean) -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
@@ -142,6 +145,13 @@ fun PreferencesRootView(
                 content = { Text(stringResource(id = R.string.screen_tema_call_history_title)) },
                 leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VoiceCall())),
                 onClick = onOpenCallHistory,
+            )
+            PreferenceSwitch(
+                title = stringResource(id = R.string.screen_tema_block_screenshots_title),
+                subtitle = stringResource(id = R.string.screen_tema_block_screenshots_subtitle),
+                icon = CompoundIcons.VisibilityOff(),
+                isChecked = isScreenshotBlocked,
+                onCheckedChange = onScreenshotBlockedChange,
             )
             // 'App settings' section
             AppSettingsSection(

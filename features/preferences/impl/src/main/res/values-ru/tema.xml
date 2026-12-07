@@ -13,4 +13,6 @@
   <string name="screen_tema_call_history_missed">"Пропущенный"</string>
   <string name="screen_tema_call_history_audio">"аудио"</string>
   <string name="screen_tema_call_history_video">"видео"</string>
+  <string name="screen_tema_block_screenshots_title">"Запрет скриншотов"</string>
+  <string name="screen_tema_block_screenshots_subtitle">"Нельзя сделать скриншот или запись экрана, а в списке приложений превью скрыто"</string>
 </resources>

@@ -11,6 +11,12 @@ package io.element.android.features.preferences.impl.root
 import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import io.element.android.libraries.preferences.api.store.ScreenSecurityStore
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
@@ -35,6 +41,7 @@ class PreferencesRootNode(
     private val presenter: PreferencesRootPresenter,
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val emergencyWipe: EmergencyWipe,
+    private val screenSecurityStore: ScreenSecurityStore,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : PreferencesAccountCallback, Plugin {
         fun navigateToAddAccount()
@@ -69,6 +76,8 @@ class PreferencesRootNode(
     @Composable
     override fun View(modifier: Modifier) {
         val state = presenter.present()
+        val isScreenshotBlocked by remember { screenSecurityStore.isScreenshotBlockedFlow() }.collectAsState(initial = false)
+        val coroutineScope = rememberCoroutineScope()
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
 
@@ -98,6 +107,8 @@ class PreferencesRootNode(
             onDeactivateClick = callback::startAccountDeactivationFlow,
             onEmergencyWipeClick = emergencyWipe::wipe,
             onOpenCallHistory = callback::navigateToCallHistory,
+            isScreenshotBlocked = isScreenshotBlocked,
+            onScreenshotBlockedChange = { blocked -> coroutineScope.launch { screenSecurityStore.setScreenshotBlocked(blocked) } },
         )
     }
 }
