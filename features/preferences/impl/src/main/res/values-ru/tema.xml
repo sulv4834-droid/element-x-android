@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_wipe_title">"Экстренная очистка"</string>
+  <string name="screen_tema_wipe_subtitle">"Удалить все чаты с этого телефона разом"</string>
+  <string name="screen_tema_wipe_message">"Все чаты, ключи и аккаунты будут удалены с этого телефона, и вы выйдете из аккаунта. Отменить нельзя."</string>
+  <string name="screen_tema_wipe_action">"Удалить всё"</string>
+</resources>

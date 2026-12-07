@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_duress_pin_title">"Тревожный PIN-код"</string>
+  <string name="screen_tema_duress_pin_on">"Включён: если ввести его вместо обычного кода, всё удалится"</string>
+  <string name="screen_tema_duress_pin_off">"Выключен. Второй код, который при вводе стирает все чаты"</string>
+  <string name="screen_tema_duress_pin_message">"Введите 4 цифры, которые отличаются от вашего PIN-кода. Если ввести этот код на экране блокировки, все чаты удалятся с телефона и вы выйдете из аккаунта."</string>
+  <string name="screen_tema_duress_pin_error">"Нужно ровно 4 цифры"</string>
+  <string name="screen_tema_duress_pin_remove">"Выключить тревожный PIN-код"</string>
+</resources>

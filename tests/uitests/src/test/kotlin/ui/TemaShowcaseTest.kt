@@ -30,6 +30,7 @@ private val showcaseScanner = PreviewScanner(
     "io.element.android.features.messages",
     "io.element.android.features.preferences",
     "io.element.android.features.roomdetails",
+    "io.element.android.features.lockscreen",
 )
 
 private val showcaseMethods = mapOf(
@@ -37,6 +38,7 @@ private val showcaseMethods = mapOf(
     "MessagesViewPreview" to 3,
     "PreferencesRootViewDarkPreview" to 1,
     "RoomDetailsDarkPreview" to 1,
+    "LockScreenSettingsViewPreview" to 1,
 )
 
 object TemaShowcasePreviewProvider : TestParameterValuesProvider() {

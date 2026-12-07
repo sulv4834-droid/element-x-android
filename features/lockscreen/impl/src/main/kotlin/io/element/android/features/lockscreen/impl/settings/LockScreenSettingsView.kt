@@ -8,7 +8,14 @@
 
 package io.element.android.features.lockscreen.impl.settings
 
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import io.element.android.libraries.designsystem.components.dialogs.TextFieldDialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -30,7 +37,11 @@ fun LockScreenSettingsView(
     onChangePinClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isDuressPinSet: Boolean = false,
+    onSetDuressPin: (String) -> Unit = {},
+    onRemoveDuressPin: () -> Unit = {},
 ) {
+    var showDuressDialog by remember { mutableStateOf(false) }
     PreferencePage(
         title = stringResource(id = io.element.android.libraries.ui.strings.R.string.common_screen_lock),
         onBackClick = onBackClick,
@@ -55,6 +66,25 @@ fun LockScreenSettingsView(
                     }
                 )
             }
+            PreferenceDivider()
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_tema_duress_pin_title)) },
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            id = if (isDuressPinSet) R.string.screen_tema_duress_pin_on else R.string.screen_tema_duress_pin_off
+                        )
+                    )
+                },
+                onClick = { showDuressDialog = true },
+            )
+            if (isDuressPinSet) {
+                ListItem(
+                    content = { Text(stringResource(id = R.string.screen_tema_duress_pin_remove)) },
+                    style = ListItemStyle.Destructive,
+                    onClick = onRemoveDuressPin,
+                )
+            }
             if (state.showToggleBiometric) {
                 PreferenceDivider()
                 PreferenceSwitch(
@@ -66,6 +96,22 @@ fun LockScreenSettingsView(
                 )
             }
         }
+    }
+    if (showDuressDialog) {
+        TextFieldDialog(
+            title = stringResource(id = R.string.screen_tema_duress_pin_title),
+            content = stringResource(id = R.string.screen_tema_duress_pin_message),
+            value = "",
+            placeholder = "0000",
+            validation = { it != null && it.length == 4 && it.all(Char::isDigit) },
+            onValidationErrorMessage = stringResource(id = R.string.screen_tema_duress_pin_error),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            onSubmit = {
+                showDuressDialog = false
+                onSetDuressPin(it)
+            },
+            onDismissRequest = { showDuressDialog = false },
+        )
     }
     if (state.showRemovePinConfirmation) {
         ConfirmationDialog(

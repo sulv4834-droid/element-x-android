@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_wipe_title">"Emergency wipe"</string>
+  <string name="screen_tema_wipe_subtitle">"Delete all chats from this phone at once"</string>
+  <string name="screen_tema_wipe_message">"All chats, keys and accounts will be deleted from this phone and you will be signed out. This cannot be undone."</string>
+  <string name="screen_tema_wipe_action">"Wipe everything"</string>
+</resources>

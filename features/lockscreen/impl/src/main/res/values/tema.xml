@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_duress_pin_title">"Duress PIN"</string>
+  <string name="screen_tema_duress_pin_on">"On: entering it instead of your PIN wipes the app"</string>
+  <string name="screen_tema_duress_pin_off">"Off. A second PIN that wipes all chats when entered"</string>
+  <string name="screen_tema_duress_pin_message">"Enter 4 digits that differ from your PIN. If this code is entered on the lock screen, all chats are deleted from this phone and you are signed out."</string>
+  <string name="screen_tema_duress_pin_error">"Enter exactly 4 digits"</string>
+  <string name="screen_tema_duress_pin_remove">"Turn off duress PIN"</string>
+</resources>

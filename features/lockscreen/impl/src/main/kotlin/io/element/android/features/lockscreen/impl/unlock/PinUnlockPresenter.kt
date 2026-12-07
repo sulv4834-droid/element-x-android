@@ -23,6 +23,8 @@ import io.element.android.features.lockscreen.impl.biometric.BiometricAuthentica
 import io.element.android.features.lockscreen.impl.biometric.BiometricAuthenticatorManager
 import io.element.android.features.lockscreen.impl.pin.PinCodeManager
 import io.element.android.features.lockscreen.impl.pin.model.PinEntry
+import io.element.android.features.lockscreen.impl.wipe.DuressPinStore
+import io.element.android.features.lockscreen.api.EmergencyWipe
 import io.element.android.features.lockscreen.impl.unlock.keypad.PinKeypadModel
 import io.element.android.features.logout.api.LogoutUseCase
 import io.element.android.libraries.architecture.AsyncAction
@@ -43,6 +45,8 @@ class PinUnlockPresenter(
     @AppCoroutineScope
     private val coroutineScope: CoroutineScope,
     private val pinUnlockHelper: PinUnlockHelper,
+    private val duressPinStore: DuressPinStore,
+    private val emergencyWipe: EmergencyWipe,
 ) : Presenter<PinUnlockState> {
     @AssistedFactory
     interface Factory {
@@ -94,6 +98,10 @@ class PinUnlockPresenter(
         LaunchedEffect(pinEntry) {
             if (pinEntry.isComplete()) {
                 val isVerified = pinCodeManager.verifyPinCode(pinEntry.toText())
+                if (!isVerified && duressPinStore.matches(pinEntry.toText())) {
+                    emergencyWipe.wipe()
+                    return@LaunchedEffect
+                }
                 if (!isVerified) {
                     pinEntryState.value = pinEntry.clear()
                     showWrongPinTitle = true

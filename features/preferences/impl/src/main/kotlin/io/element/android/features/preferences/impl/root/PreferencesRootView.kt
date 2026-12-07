@@ -17,6 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import io.element.android.libraries.designsystem.theme.components.ListItemStyle
+import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -82,6 +88,7 @@ fun PreferencesRootView(
     onSignOutClick: () -> Unit,
     onDeactivateClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onEmergencyWipeClick: () -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
@@ -129,6 +136,7 @@ fun PreferencesRootView(
                 onSignOutClick = onSignOutClick,
                 onDeactivateClick = onDeactivateClick,
             )
+            EmergencyWipeItem(onConfirm = onEmergencyWipeClick)
             // 'App settings' section
             AppSettingsSection(
                 state = state,
@@ -362,4 +370,29 @@ private fun ContentToPreview(state: PreferencesRootState) {
         onSignOutClick = {},
         onDeactivateClick = {},
     )
+}
+
+@Composable
+private fun EmergencyWipeItem(onConfirm: () -> Unit) {
+    var showConfirmation by remember { mutableStateOf(false) }
+    ListItem(
+        content = { Text(stringResource(id = R.string.screen_tema_wipe_title)) },
+        supportingContent = { Text(stringResource(id = R.string.screen_tema_wipe_subtitle)) },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Delete())),
+        style = ListItemStyle.Destructive,
+        onClick = { showConfirmation = true },
+    )
+    if (showConfirmation) {
+        ConfirmationDialog(
+            title = stringResource(id = R.string.screen_tema_wipe_title),
+            content = stringResource(id = R.string.screen_tema_wipe_message),
+            submitText = stringResource(id = R.string.screen_tema_wipe_action),
+            destructiveSubmit = true,
+            onSubmitClick = {
+                showConfirmation = false
+                onConfirm()
+            },
+            onDismiss = { showConfirmation = false },
+        )
+    }
 }

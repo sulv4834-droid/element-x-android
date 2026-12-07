@@ -9,6 +9,12 @@
 package io.element.android.features.lockscreen.impl.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import io.element.android.features.lockscreen.impl.wipe.DuressPinStore
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
@@ -25,6 +31,7 @@ class LockScreenSettingsNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     private val presenter: LockScreenSettingsPresenter,
+    private val duressPinStore: DuressPinStore,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : Plugin {
         fun navigateToSetupPin()
@@ -35,8 +42,13 @@ class LockScreenSettingsNode(
     @Composable
     override fun View(modifier: Modifier) {
         val state = presenter.present()
+        val isDuressPinSet by remember { duressPinStore.isSetFlow() }.collectAsState(initial = false)
+        val coroutineScope = rememberCoroutineScope()
         LockScreenSettingsView(
             state = state,
+            isDuressPinSet = isDuressPinSet,
+            onSetDuressPin = { pin -> coroutineScope.launch { duressPinStore.set(pin) } },
+            onRemoveDuressPin = { coroutineScope.launch { duressPinStore.clear() } },
             onBackClick = this::navigateUp,
             onChangePinClick = callback::navigateToSetupPin,
             modifier = modifier,
