@@ -54,7 +54,7 @@ private fun isSystemThemeDark(): Boolean {
 
 fun Flow<String?>.mapToTheme(allowBlackTheme: Boolean): Flow<Theme> = map {
     when (it) {
-        null -> Theme.System
+        null -> Theme.Dark
         else -> Theme.valueOf(it)
     }.coerceBlackTheme(allowBlackTheme)
 }

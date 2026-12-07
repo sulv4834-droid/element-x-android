@@ -44,6 +44,13 @@ def tap(xml, labels):
 
 
 adb("shell", "cmd", "locale", "set-app-locales", PKG, "--locales", "ru-RU")
+adb("shell", "input", "keyevent", "KEYCODE_HOME")
+time.sleep(3)
+adb("shell", "input", "swipe", "540", "2000", "540", "600", "300")
+time.sleep(3)
+shot("00-apps")
+adb("shell", "input", "keyevent", "KEYCODE_HOME")
+time.sleep(2)
 adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 time.sleep(25)
 xml = shot("01-welcome")

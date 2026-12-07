@@ -66,7 +66,7 @@ fun ElementThemeApp(
     }.collectAsState(initial = false)
     val theme by remember(isBlackThemeAllowed) {
         appPreferencesStore.getThemeFlow().mapToTheme(allowBlackTheme = isBlackThemeAllowed)
-    }.collectAsState(initial = Theme.System)
+    }.collectAsState(initial = Theme.Dark)
     LaunchedEffect(theme) {
         AppCompatDelegate.setDefaultNightMode(
             when (theme) {
