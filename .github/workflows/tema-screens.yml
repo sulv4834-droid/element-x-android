@@ -1,0 +1,48 @@
+name: TEMA screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup build environment
+        uses: ./.github/actions/setup-build
+        with:
+          free-disk-space: 'true'
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleGplayDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run emulator and take screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/gplay/debug/*-universal-debug.apk
+            python3 tools/tema/shoot.py kg.tema.app.debug
+      - name: Publish screenshots to the screenshots branch
+        if: always()
+        run: |
+          mkdir -p /tmp/s && cp -r out/* /tmp/s/ || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rfq . > /dev/null
+          cp -r /tmp/s/* . || true
+          git add -A
+          git commit -m "Screenshots ${{ github.run_id }}"
+          git push -f origin screenshots
