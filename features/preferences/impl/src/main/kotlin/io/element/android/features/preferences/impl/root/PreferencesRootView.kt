@@ -89,6 +89,7 @@ fun PreferencesRootView(
     onDeactivateClick: () -> Unit,
     modifier: Modifier = Modifier,
     onEmergencyWipeClick: () -> Unit = {},
+    onOpenCallHistory: () -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
@@ -137,6 +138,11 @@ fun PreferencesRootView(
                 onDeactivateClick = onDeactivateClick,
             )
             EmergencyWipeItem(onConfirm = onEmergencyWipeClick)
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_tema_call_history_title)) },
+                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VoiceCall())),
+                onClick = onOpenCallHistory,
+            )
             // 'App settings' section
             AppSettingsSection(
                 state = state,

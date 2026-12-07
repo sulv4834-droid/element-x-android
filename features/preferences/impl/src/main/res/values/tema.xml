@@ -4,4 +4,13 @@
   <string name="screen_tema_wipe_subtitle">"Delete all chats from this phone at once"</string>
   <string name="screen_tema_wipe_message">"All chats, keys and accounts will be deleted from this phone and you will be signed out. This cannot be undone."</string>
   <string name="screen_tema_wipe_action">"Wipe everything"</string>
+  <string name="screen_tema_call_history_title">"Call history"</string>
+  <string name="screen_tema_call_history_empty">"No calls yet. Calls made and received on this phone appear here."</string>
+  <string name="screen_tema_call_history_clear">"Clear call history"</string>
+  <string name="screen_tema_call_history_outgoing">"Outgoing"</string>
+  <string name="screen_tema_call_history_incoming">"Incoming"</string>
+  <string name="screen_tema_call_history_declined">"Declined"</string>
+  <string name="screen_tema_call_history_missed">"Missed"</string>
+  <string name="screen_tema_call_history_audio">"audio"</string>
+  <string name="screen_tema_call_history_video">"video"</string>
 </resources>

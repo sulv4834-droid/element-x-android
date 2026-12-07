@@ -31,6 +31,7 @@ import io.element.android.features.preferences.impl.blockedusers.BlockedUsersNod
 import io.element.android.features.preferences.impl.developer.DeveloperSettingsNode
 import io.element.android.features.preferences.impl.labs.LabsNode
 import io.element.android.features.preferences.impl.location.LocationSettingsNode
+import io.element.android.features.preferences.impl.callhistory.CallHistoryNode
 import io.element.android.features.preferences.impl.media.MediaSettingsNode
 import io.element.android.features.preferences.impl.messagetextsize.MessageTextSizeNode
 import io.element.android.features.preferences.impl.moderation.ModerationAndSafetyNode
@@ -93,6 +94,9 @@ class PreferencesFlowNode(
 
         @Parcelize
         data object LocationSettings : NavTarget
+
+        @Parcelize
+        data object CallHistory : NavTarget
 
         @Parcelize
         data object Labs : NavTarget
@@ -186,6 +190,10 @@ class PreferencesFlowNode(
                         backstack.push(NavTarget.Labs)
                     }
 
+                    override fun navigateToCallHistory() {
+                        backstack.push(NavTarget.CallHistory)
+                    }
+
                     override fun navigateToBugReport() {
                         callback.navigateToBugReport()
                     }
@@ -258,6 +266,9 @@ class PreferencesFlowNode(
             }
             NavTarget.LocationSettings -> {
                 createNode<LocationSettingsNode>(buildContext)
+            }
+            NavTarget.CallHistory -> {
+                createNode<CallHistoryNode>(buildContext)
             }
             NavTarget.About -> {
                 val callback = object : AboutNode.Callback {

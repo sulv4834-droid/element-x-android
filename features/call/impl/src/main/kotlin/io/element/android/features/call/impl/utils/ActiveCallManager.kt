@@ -9,6 +9,8 @@
 package io.element.android.features.call.impl.utils
 
 import android.annotation.SuppressLint
+import io.element.android.libraries.preferences.api.store.CallHistoryEntry
+import io.element.android.libraries.preferences.api.store.CallHistoryStore
 import android.content.Context
 import android.os.PowerManager
 import androidx.annotation.VisibleForTesting
@@ -106,6 +108,7 @@ class DefaultActiveCallManager(
     private val appForegroundStateService: AppForegroundStateService,
     private val imageLoaderHolder: ImageLoaderHolder,
     private val systemClock: SystemClock,
+    private val callHistoryStore: CallHistoryStore,
 ) : ActiveCallManager, RingingCallTracker {
     /**
      * The two [RingingCallTracker] entry points are the existing methods under the names a caller
@@ -197,6 +200,7 @@ class DefaultActiveCallManager(
         val previousActiveCall = activeCall.value ?: return@withLock
         val notificationData = (previousActiveCall.callState as? CallState.Ringing)?.notificationData ?: return@withLock
         activeCall.value = null
+        logCall(notificationData, CallHistoryEntry.Kind.Missed)
         if (activeWakeLock?.isHeld == true) {
             Timber.tag(tag).d("Releasing partial wakelock after timeout")
             activeWakeLock.release()
@@ -235,7 +239,13 @@ class DefaultActiveCallManager(
             Timber.tag(tag).w("Call type $callData does not match the active call type, ignoring")
             return@withLock
         }
+        if (currentActiveCall.callState is CallState.InCall) {
+            coroutineScope.launch {
+                callHistoryStore.finishLastCall(callData.roomId.value, systemClock.epochMillis())
+            }
+        }
         if (currentActiveCall.callState is CallState.Ringing) {
+            logCall(currentActiveCall.callState.notificationData, CallHistoryEntry.Kind.Declined)
             // Decline the call
             val ringingNotificationData = currentActiveCall.callState.notificationData
             matrixClientProvider.getOrRestore(ringingNotificationData.sessionId).getOrNull()
@@ -265,10 +275,43 @@ class DefaultActiveCallManager(
         }
         timedOutCallJob?.cancel()
 
+        val previousCall = activeCall.value
+        val ringingData = (previousCall?.callState as? CallState.Ringing)?.notificationData?.takeIf { it.roomId == callData.roomId }
+        if (ringingData != null) {
+            logCall(ringingData, CallHistoryEntry.Kind.Answered)
+        } else if (previousCall?.callState !is CallState.InCall || previousCall?.callData != callData) {
+            coroutineScope.launch {
+                val roomName = matrixClientProvider.getOrNull(callData.sessionId)?.getRoom(callData.roomId)?.use { it.info().name }
+                callHistoryStore.add(
+                    CallHistoryEntry(
+                        roomId = callData.roomId.value,
+                        roomName = roomName,
+                        kind = CallHistoryEntry.Kind.Outgoing,
+                        isAudioOnly = callData.isAudioCall,
+                        startedAtMillis = systemClock.epochMillis(),
+                    )
+                )
+            }
+        }
+
         activeCall.value = ActiveCall(
             callData = callData,
             callState = CallState.InCall,
         )
+    }
+
+    private fun logCall(notificationData: CallNotificationData, kind: CallHistoryEntry.Kind) {
+        coroutineScope.launch {
+            callHistoryStore.add(
+                CallHistoryEntry(
+                    roomId = notificationData.roomId.value,
+                    roomName = notificationData.roomName ?: notificationData.senderName,
+                    kind = kind,
+                    isAudioOnly = notificationData.audioOnly,
+                    startedAtMillis = if (kind == CallHistoryEntry.Kind.Answered) systemClock.epochMillis() else notificationData.timestamp,
+                )
+            )
+        }
     }
 
     @SuppressLint("MissingPermission")

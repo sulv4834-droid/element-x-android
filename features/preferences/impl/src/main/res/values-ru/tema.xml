@@ -4,4 +4,13 @@
   <string name="screen_tema_wipe_subtitle">"Удалить все чаты с этого телефона разом"</string>
   <string name="screen_tema_wipe_message">"Все чаты, ключи и аккаунты будут удалены с этого телефона, и вы выйдете из аккаунта. Отменить нельзя."</string>
   <string name="screen_tema_wipe_action">"Удалить всё"</string>
+  <string name="screen_tema_call_history_title">"История звонков"</string>
+  <string name="screen_tema_call_history_empty">"Звонков пока нет. Здесь появятся звонки, сделанные и принятые на этом телефоне."</string>
+  <string name="screen_tema_call_history_clear">"Очистить историю звонков"</string>
+  <string name="screen_tema_call_history_outgoing">"Исходящий"</string>
+  <string name="screen_tema_call_history_incoming">"Входящий"</string>
+  <string name="screen_tema_call_history_declined">"Отклонённый"</string>
+  <string name="screen_tema_call_history_missed">"Пропущенный"</string>
+  <string name="screen_tema_call_history_audio">"аудио"</string>
+  <string name="screen_tema_call_history_video">"видео"</string>
 </resources>

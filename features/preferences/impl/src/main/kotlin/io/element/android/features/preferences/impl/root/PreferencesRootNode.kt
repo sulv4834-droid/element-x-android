@@ -47,6 +47,7 @@ class PreferencesRootNode(
         fun navigateToMediaSettings()
         fun navigateToLocationSettings()
         fun navigateToLabs()
+        fun navigateToCallHistory()
     }
 
     private val callback: Callback = callback()
@@ -96,6 +97,7 @@ class PreferencesRootNode(
             onSignOutClick = callback::startSignOutFlow,
             onDeactivateClick = callback::startAccountDeactivationFlow,
             onEmergencyWipeClick = emergencyWipe::wipe,
+            onOpenCallHistory = callback::navigateToCallHistory,
         )
     }
 }
