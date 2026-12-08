@@ -44,7 +44,7 @@
     <string name="screen_tema_attach_stickers">Стикеры</string>
     <string name="screen_tema_attach_hidden">Скрытый</string>
     <string name="screen_tema_attach_later">Позже</string>
-    <string name="screen_tema_attach_highlights">Выделенные</string>
+    <string name="screen_tema_attach_highlights">Важное</string>
     <string name="screen_tema_attach_notes">Заметки</string>
     <string name="screen_tema_attach_format">Формат</string>
 </resources>
