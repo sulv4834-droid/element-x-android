@@ -64,18 +64,9 @@ fun MessagesReactionButton(
     content: MessagesReactionsButtonContent,
     modifier: Modifier = Modifier,
 ) {
-    // TEMA: soft pills; your own reaction is tinted with the accent.
-    val buttonColor = if (content.isHighlighted) {
-        ElementTheme.colors.bgAccentSubtle
-    } else {
-        Color(0xFF23232F)
-    }
-
-    val borderColor = if (content.isHighlighted) {
-        ElementTheme.colors.borderAccentSubtle
-    } else {
-        Color(0xFF2E2E3C)
-    }
+    // TEMA: a reaction is just the emoji, without a pill, a background or an outline.
+    val buttonColor = Color.Transparent
+    val borderColor = Color.Transparent
 
     val a11yText = when (content) {
         is MessagesReactionsButtonContent.Icon -> stringResource(id = R.string.screen_room_timeline_add_reaction)
@@ -95,7 +86,7 @@ fun MessagesReactionButton(
             .background(Color.Transparent)
             // Outer border, same colour as background
             .border(
-                BorderStroke(2.dp, ElementTheme.colors.bgCanvasDefault),
+                BorderStroke(0.dp, Color.Transparent),
                 shape = RoundedCornerShape(percent = 50)
             )
             .padding(vertical = 2.dp, horizontal = 2.dp)
@@ -119,7 +110,7 @@ fun MessagesReactionButton(
             // Inner border, to highlight when selected
             .border(BorderStroke(1.dp, borderColor), innerShape)
             .background(buttonColor, innerShape)
-            .padding(vertical = 3.dp, horizontal = 8.dp)
+            .padding(vertical = 1.dp, horizontal = 2.dp)
             .clearAndSetSemantics {
                 contentDescription = a11yText
             },
@@ -188,8 +179,8 @@ private fun ReactionContent(
         Text(
             text = reaction.displayKey,
             style = ElementTheme.typography.fontBodyMdRegular.copy(
-                fontSize = 17.sp,
-                lineHeight = REACTION_EMOJI_LINE_HEIGHT,
+                fontSize = 20.sp,
+                lineHeight = 24.sp,
             ),
         )
     }
