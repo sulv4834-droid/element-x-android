@@ -50,8 +50,10 @@
     <string name="screen_tema_highlight_orange">Оранжевый</string>
     <string name="screen_tema_highlight_removed">Выделение снято</string>
     <string name="screen_tema_attach_title">Добавить в чат</string>
-    <string name="screen_tema_attach_photo">Прикрепить фото или видео</string>
+    <string name="screen_tema_attach_photo">Прикрепить фото или файл</string>
     <string name="screen_tema_hidden_mode_title">Скрытое сообщение</string>
     <string name="screen_tema_hidden_mode_subtitle">Заметки прямо в чате: собеседник этих сообщений не видит</string>
     <string name="screen_tema_hidden_note_label">Видите только вы</string>
+    <string name="screen_tema_attach_camera_short">Камера</string>
+    <string name="screen_tema_attach_location_short">Место</string>
 </resources>

@@ -50,8 +50,10 @@
     <string name="screen_tema_highlight_orange">Orange</string>
     <string name="screen_tema_highlight_removed">Highlight removed</string>
     <string name="screen_tema_attach_title">Add to chat</string>
-    <string name="screen_tema_attach_photo">Attach photo or video</string>
+    <string name="screen_tema_attach_photo">Attach photo or file</string>
     <string name="screen_tema_hidden_mode_title">Hidden message</string>
     <string name="screen_tema_hidden_mode_subtitle">Notes right in the chat: the other person does not see these messages</string>
     <string name="screen_tema_hidden_note_label">Only you see this</string>
+    <string name="screen_tema_attach_camera_short">Camera</string>
+    <string name="screen_tema_attach_location_short">Place</string>
 </resources>

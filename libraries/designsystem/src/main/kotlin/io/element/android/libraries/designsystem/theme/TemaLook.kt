@@ -27,8 +27,8 @@ data class TemaWallpaper(val name: String, val colors: List<Color>?)
  */
 object TemaLook {
     private const val PREFS = "tema_look"
-    private const val KEY_ACCENT = "accent"
-    private const val KEY_WALLPAPER = "wallpaper"
+    private const val KEY_ACCENT = "accent_v2"
+    private const val KEY_WALLPAPER = "wallpaper_v2"
 
     val accents = listOf(
         TemaAccent("Лайм", Color(0xFFC6F432), Color(0xFF364A00), Color(0xFF1B2400)),

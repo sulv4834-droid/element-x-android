@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl.messagecomposer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -130,6 +131,7 @@ private fun AttachmentSourcePickerMenu(
 ) {
     val extras = LocalTemaComposerExtras.current
     var expanded by remember { mutableStateOf<String?>(null) }
+    var expanded2 by remember { mutableStateOf<String?>(null) }
     fun dismissThen(action: () -> Unit) {
         state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
         action()
@@ -148,19 +150,52 @@ private fun AttachmentSourcePickerMenu(
             color = ElementTheme.colors.textSecondary,
             modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp),
         )
-        MenuRow(CompoundIcons.Attachment(), R.string.screen_tema_attach_photo) {
-            state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
+        MenuRow(CompoundIcons.Attachment(), R.string.screen_tema_attach_photo, expanded = expanded == "attach") {
+            expanded = if (expanded == "attach") null else "attach"
         }
-        MenuRow(CompoundIcons.TakePhoto(), R.string.screen_tema_attach_camera) {
-            state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera)
-        }
-        MenuRow(CompoundIcons.Document(), R.string.screen_tema_attach_file) {
-            state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles)
-        }
-        if (state.canShareLocation) {
-            MenuRow(CompoundIcons.LocationPin(), R.string.screen_tema_attach_location) {
-                state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
-                onSendLocationClick()
+        if (expanded == "attach") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                AttachChip(CompoundIcons.Image(), R.string.screen_tema_attach_gallery) {
+                    state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery)
+                }
+                AttachChip(CompoundIcons.TakePhoto(), R.string.screen_tema_attach_camera_short) {
+                    state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera)
+                }
+                AttachChip(CompoundIcons.Document(), R.string.screen_tema_attach_file) {
+                    state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles)
+                }
+                if (state.canShareLocation) {
+                    AttachChip(CompoundIcons.LocationPin(), R.string.screen_tema_attach_location_short) {
+                        state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
+                        onSendLocationClick()
+                    }
+                }
+                AttachChip(CompoundIcons.Sticker(), R.string.screen_tema_attach_stickers, selected = expanded2 == "stickers") {
+                    expanded2 = if (expanded2 == "stickers") null else "stickers"
+                }
+            }
+            if (expanded2 == "stickers") {
+                FlowRow(modifier = Modifier.padding(start = 12.dp, end = 8.dp)) {
+                    TEMA_STICKERS.forEach { sticker ->
+                        Text(
+                            text = sticker,
+                            style = TextStyle(fontSize = 30.sp),
+                            modifier = Modifier
+                                .size(50.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    extras.onSendSticker(sticker)
+                                    state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+                                }
+                                .wrapContentSize(Alignment.Center),
+                        )
+                    }
+                }
             }
         }
         MenuRow(CompoundIcons.Polls(), R.string.screen_tema_attach_poll) {
@@ -196,27 +231,6 @@ private fun AttachmentSourcePickerMenu(
                         color = ElementTheme.colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-        MenuRow(CompoundIcons.Sticker(), R.string.screen_tema_attach_stickers) {
-            expanded = if (expanded == "stickers") null else "stickers"
-        }
-        if (expanded == "stickers") {
-            FlowRow(modifier = Modifier.padding(start = 40.dp, end = 8.dp)) {
-                TEMA_STICKERS.forEach { sticker ->
-                    Text(
-                        text = sticker,
-                        style = TextStyle(fontSize = 30.sp),
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                extras.onSendSticker(sticker)
-                                state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                            }
-                            .wrapContentSize(Alignment.Center),
                     )
                 }
             }
@@ -260,7 +274,40 @@ private fun AttachmentSourcePickerMenu(
 }
 
 @Composable
-private fun MenuRow(icon: ImageVector, labelRes: Int, onClick: () -> Unit) {
+private fun AttachChip(icon: ImageVector, labelRes: Int, selected: Boolean = false, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(if (selected) ElementTheme.colors.bgAccentRest else ElementTheme.colors.bgSubtleSecondary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) Color.White else ElementTheme.colors.iconPrimary,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(labelRes),
+            style = ElementTheme.typography.fontBodyXsMedium,
+            color = ElementTheme.colors.textSecondary,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun MenuRow(icon: ImageVector, labelRes: Int, expanded: Boolean = false, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -280,7 +327,15 @@ private fun MenuRow(icon: ImageVector, labelRes: Int, onClick: () -> Unit) {
             text = stringResource(labelRes),
             style = ElementTheme.typography.fontBodyLgRegular,
             color = ElementTheme.colors.textPrimary,
+            modifier = Modifier.weight(1f),
         )
+        if (expanded) {
+            Icon(
+                imageVector = CompoundIcons.ChevronUp(),
+                contentDescription = null,
+                tint = ElementTheme.colors.iconSecondary,
+            )
+        }
     }
 }
 
