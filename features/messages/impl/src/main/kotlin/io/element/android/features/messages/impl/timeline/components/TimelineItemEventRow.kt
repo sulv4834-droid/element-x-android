@@ -1352,7 +1352,7 @@ internal fun ThreadSummaryViewPreview() {
 @Composable
 internal fun TemaHighlightedRowsPreview() = ElementPreview {
     CompositionLocalProvider(
-        LocalTemaHighlights provides mapOf("\$tema1" to 0, "\$tema3" to 2),
+        LocalTemaHighlights provides mapOf("\$tema1" to 5, "\$tema3" to 5),
     ) {
         Column {
             ATimelineItemEventRow(

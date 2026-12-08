@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
+import io.element.android.features.messages.impl.tema.TemaHiddenMode
 import android.Manifest
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -524,6 +525,12 @@ class MessageComposerPresenter(
     ) = launch {
         val message = currentComposerMessage(markdownTextEditorState, richTextEditorState, withMentions = true)
         val capturedMode = messageComposerContext.composerMode
+        // TEMA: in hidden-message mode the text becomes a private note and is not sent.
+        if (TemaHiddenMode.enabled.value && capturedMode is MessageComposerMode.Normal && message.markdown.isNotBlank()) {
+            TemaHiddenMode.notes.tryEmit(message.markdown.toString())
+            resetComposer(markdownTextEditorState, richTextEditorState, fromEdit = false)
+            return@launch
+        }
 
         val slashCommand = if (capturedMode is MessageComposerMode.Normal) {
             slashCommandService.parse(

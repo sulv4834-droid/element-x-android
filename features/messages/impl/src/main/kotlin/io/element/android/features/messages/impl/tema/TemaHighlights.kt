@@ -38,6 +38,8 @@ import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.preferences.api.store.MessageHighlight
 import kotlinx.coroutines.flow.MutableStateFlow
 
+const val TEMA_DEFAULT_HIGHLIGHT = 5
+
 /** A request, from the long-press menu, to highlight a message. */
 data class TemaHighlightRequest(val eventId: String, val preview: String)
 
@@ -61,6 +63,8 @@ val TEMA_HIGHLIGHT_COLORS = listOf(
     Color(0xFF60A5FA),
     Color(0xFFF87171),
     Color(0xFFC084FC),
+    // Orange glow, the default of the long-press action, as in the prototype.
+    Color(0xFFFF9F43),
 )
 
 private val colorNames = listOf(
@@ -69,6 +73,7 @@ private val colorNames = listOf(
     R.string.screen_tema_highlight_blue,
     R.string.screen_tema_highlight_red,
     R.string.screen_tema_highlight_purple,
+    R.string.screen_tema_highlight_orange,
 )
 
 fun highlightColor(index: Int): Color = TEMA_HIGHLIGHT_COLORS[index.coerceIn(TEMA_HIGHLIGHT_COLORS.indices)]

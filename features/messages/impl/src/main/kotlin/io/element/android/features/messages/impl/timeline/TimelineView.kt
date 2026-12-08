@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline
 
+import io.element.android.features.messages.impl.tema.temaDoodles
+import io.element.android.features.messages.impl.tema.LocalTemaInlineNotes
+import io.element.android.features.messages.impl.tema.TemaNoteBubble
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -240,7 +243,7 @@ fun TimelineView(
         }
         ProvideTimelineEventRendererConfig(composeLocalTimelineEventRendererConfig) {
         val temaWallpaper = io.element.android.libraries.designsystem.theme.TemaLook.wallpaperBrush()
-        Box(if (temaWallpaper != null && !ElementTheme.isLightTheme) modifier.background(temaWallpaper) else modifier) {
+        Box(if (temaWallpaper != null && !ElementTheme.isLightTheme) modifier.background(temaWallpaper).temaDoodles() else modifier) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -255,6 +258,13 @@ fun TimelineView(
                         PaddingValues(top = 64.dp, bottom = if (state.hasTypingNotificationItem()) 0.dp else TIMELINE_BOTTOM_PADDING)
                     ).extendedAbove(timelineItemResizes),
             ) {
+                // TEMA: private notes sit at the bottom of the chat, below the newest message.
+                val temaNotes = LocalTemaInlineNotes.current
+                temaNotes.notes.sortedByDescending { it.createdAtMillis }.forEach { note ->
+                    item(key = "tema-note-" + note.id, contentType = "tema-note") {
+                        TemaNoteBubble(note = note, onClick = { temaNotes.onNoteClick(note) })
+                    }
+                }
                 itemsIndexed(
                     items = state.timelineItems,
                     contentType = { _, timelineItem -> timelineItem.contentType() },

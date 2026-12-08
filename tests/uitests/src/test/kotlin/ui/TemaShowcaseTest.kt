@@ -43,6 +43,7 @@ private val showcaseMethods = mapOf(
     "CallHistoryViewPreview" to 1,
     "TemaHighlightedRowsPreview" to 1,
     "TemaAttachmentMenuPreview" to 1,
+    "ActionListViewContentPreview" to 3,
 )
 
 object TemaShowcasePreviewProvider : TestParameterValuesProvider() {

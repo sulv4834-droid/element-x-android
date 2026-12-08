@@ -23,7 +23,11 @@ import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
-import io.element.android.features.messages.impl.tema.HighlightColorDialog
+import androidx.compose.runtime.DisposableEffect
+import io.element.android.features.messages.impl.tema.LocalTemaInlineNotes
+import io.element.android.features.messages.impl.tema.TemaHiddenMode
+import io.element.android.features.messages.impl.tema.TemaInlineNotes
+import io.element.android.features.messages.impl.tema.TEMA_DEFAULT_HIGHLIGHT
 import io.element.android.features.messages.impl.tema.HighlightsListDialog
 import io.element.android.features.messages.impl.tema.LocalTemaHighlights
 import io.element.android.features.messages.impl.tema.TemaHighlightRequests
@@ -334,6 +338,7 @@ class MessagesNode(
         var showSchedule by remember { mutableStateOf(false) }
         var showNotes by remember { mutableStateOf(false) }
         var showHighlights by remember { mutableStateOf(false) }
+        val hiddenModeEnabled by TemaHiddenMode.enabled.collectAsState()
         val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         val highlightRequest by TemaHighlightRequests.request.collectAsState()
         val toolsScope = rememberCoroutineScope()
@@ -342,6 +347,8 @@ class MessagesNode(
             onScheduleClick = { showSchedule = true },
             onNoteClick = { showNotes = true },
             onHighlightsClick = { showHighlights = true },
+            hiddenModeEnabled = hiddenModeEnabled,
+            onHiddenModeChange = { TemaHiddenMode.enabled.value = it },
             onSendSticker = { sticker ->
                 sessionCoroutineScope.launch {
                     room.liveTimeline.sendMessage(body = sticker, htmlBody = null, intentionalMentions = emptyList())
@@ -378,6 +385,14 @@ class MessagesNode(
                 onDismiss = { showSchedule = false },
             )
         }
+        LaunchedEffect(Unit) {
+            TemaHiddenMode.notes.collect { text ->
+                chatToolsStore.addNote(room.roomId.value, text, System.currentTimeMillis())
+            }
+        }
+        DisposableEffect(Unit) {
+            onDispose { TemaHiddenMode.enabled.value = false }
+        }
         if (showNotes) {
             PrivateNotesDialog(
                 notes = notes,
@@ -391,28 +406,22 @@ class MessagesNode(
             LocalEventContentValidationState provides eventContentValidationCache,
             LocalTemaComposerExtras provides temaExtras,
             LocalTemaHighlights provides highlights.associate { it.eventId to it.colorIndex },
+            LocalTemaInlineNotes provides TemaInlineNotes(notes = notes, onNoteClick = { showNotes = true }),
         ) {
             val state = presenter.present()
-            highlightRequest?.let { request ->
+            LaunchedEffect(highlightRequest) {
+                val request = highlightRequest ?: return@LaunchedEffect
+                TemaHighlightRequests.request.value = null
                 val existing = highlights.firstOrNull { it.eventId == request.eventId }
-                HighlightColorDialog(
-                    preview = request.preview,
-                    isHighlighted = existing != null,
-                    onPick = { colorIndex ->
-                        TemaHighlightRequests.request.value = null
-                        toolsScope.launch {
-                            chatToolsStore.setHighlight(
-                                room.roomId.value,
-                                MessageHighlight(request.eventId, colorIndex, request.preview, existing?.createdAtMillis ?: System.currentTimeMillis()),
-                            )
-                        }
-                    },
-                    onRemove = {
-                        TemaHighlightRequests.request.value = null
-                        toolsScope.launch { chatToolsStore.removeHighlight(room.roomId.value, request.eventId) }
-                    },
-                    onDismiss = { TemaHighlightRequests.request.value = null },
-                )
+                if (existing != null) {
+                    chatToolsStore.removeHighlight(room.roomId.value, request.eventId)
+                    Toast.makeText(context, context.getString(R.string.screen_tema_highlight_removed), Toast.LENGTH_SHORT).show()
+                } else {
+                    chatToolsStore.setHighlight(
+                        room.roomId.value,
+                        MessageHighlight(request.eventId, TEMA_DEFAULT_HIGHLIGHT, request.preview, System.currentTimeMillis()),
+                    )
+                }
             }
             if (showHighlights) {
                 HighlightsListDialog(
