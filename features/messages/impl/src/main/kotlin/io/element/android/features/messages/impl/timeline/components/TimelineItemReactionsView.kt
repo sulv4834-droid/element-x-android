@@ -99,19 +99,8 @@ private fun TimelineItemReactionsView(
                     onLongClick = {}
                 )
             },
-            addMoreButton = if (userCanSendReaction) {
-                {
-                    CompositionLocalProvider(LocalLayoutDirection provides currentLayout) {
-                        MessagesReactionButton(
-                            content = MessagesReactionsButtonContent.Icon(CompoundDrawables.ic_compound_reaction_add),
-                            onClick = onMoreReactionsClick,
-                            onLongClick = {}
-                        )
-                    }
-                }
-            } else {
-                null
-            },
+            // TEMA: no separate add-reaction button, reactions are added from the message menu.
+            addMoreButton = null,
             reactions = {
                 reactions.forEach { reaction ->
                     CompositionLocalProvider(LocalLayoutDirection provides currentLayout) {

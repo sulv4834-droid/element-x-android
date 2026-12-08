@@ -64,16 +64,17 @@ fun MessagesReactionButton(
     content: MessagesReactionsButtonContent,
     modifier: Modifier = Modifier,
 ) {
+    // TEMA: soft pills; your own reaction is tinted with the accent.
     val buttonColor = if (content.isHighlighted) {
-        ElementTheme.colors.bgSubtlePrimary
+        ElementTheme.colors.bgAccentSubtle
     } else {
-        ElementTheme.colors.bgSubtleSecondary
+        Color(0xFF23232F)
     }
 
     val borderColor = if (content.isHighlighted) {
-        ElementTheme.colors.borderInteractivePrimary
+        ElementTheme.colors.borderAccentSubtle
     } else {
-        buttonColor
+        Color(0xFF2E2E3C)
     }
 
     val a11yText = when (content) {
@@ -88,14 +89,14 @@ fun MessagesReactionButton(
         }
     }
 
-    val innerShape = RoundedCornerShape(corner = CornerSize(12.dp))
+    val innerShape = RoundedCornerShape(percent = 50)
     Surface(
         modifier = modifier
             .background(Color.Transparent)
             // Outer border, same colour as background
             .border(
                 BorderStroke(2.dp, ElementTheme.colors.bgCanvasDefault),
-                shape = RoundedCornerShape(corner = CornerSize(14.dp))
+                shape = RoundedCornerShape(percent = 50)
             )
             .padding(vertical = 2.dp, horizontal = 2.dp)
             // Clip click indicator inside the outer border
@@ -118,7 +119,7 @@ fun MessagesReactionButton(
             // Inner border, to highlight when selected
             .border(BorderStroke(1.dp, borderColor), innerShape)
             .background(buttonColor, innerShape)
-            .padding(vertical = 4.dp, horizontal = 10.dp)
+            .padding(vertical = 3.dp, horizontal = 8.dp)
             .clearAndSetSemantics {
                 contentDescription = a11yText
             },
@@ -187,17 +188,20 @@ private fun ReactionContent(
         Text(
             text = reaction.displayKey,
             style = ElementTheme.typography.fontBodyMdRegular.copy(
-                fontSize = 15.sp,
+                fontSize = 17.sp,
                 lineHeight = REACTION_EMOJI_LINE_HEIGHT,
             ),
         )
     }
-    Spacer(modifier = Modifier.width(4.dp))
-    Text(
-        text = reaction.count.toString(),
-        color = if (reaction.isHighlighted) ElementTheme.colors.textPrimary else ElementTheme.colors.textSecondary,
-        style = ElementTheme.typography.fontBodyMdRegular,
-    )
+    // TEMA: a single reaction shows only the emoji, like the prototype.
+    if (reaction.count > 1) {
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = reaction.count.toString(),
+            color = if (reaction.isHighlighted) ElementTheme.colors.textActionAccent else ElementTheme.colors.textSecondary,
+            style = ElementTheme.typography.fontBodySmMedium,
+        )
+    }
 }
 
 @PreviewsDayNight
