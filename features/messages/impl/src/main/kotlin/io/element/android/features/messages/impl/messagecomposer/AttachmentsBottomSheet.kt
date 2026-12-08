@@ -175,27 +175,6 @@ private fun AttachmentSourcePickerMenu(
                         onSendLocationClick()
                     }
                 }
-                AttachChip(CompoundIcons.Sticker(), R.string.screen_tema_attach_stickers, selected = expanded2 == "stickers") {
-                    expanded2 = if (expanded2 == "stickers") null else "stickers"
-                }
-            }
-            if (expanded2 == "stickers") {
-                FlowRow(modifier = Modifier.padding(start = 12.dp, end = 8.dp)) {
-                    TEMA_STICKERS.forEach { sticker ->
-                        Text(
-                            text = sticker,
-                            style = TextStyle(fontSize = 30.sp),
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    extras.onSendSticker(sticker)
-                                    state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                                }
-                                .wrapContentSize(Alignment.Center),
-                        )
-                    }
-                }
             }
         }
         MenuRow(CompoundIcons.Polls(), R.string.screen_tema_attach_poll) {

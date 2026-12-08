@@ -56,4 +56,6 @@
     <string name="screen_tema_hidden_note_label">Only you see this</string>
     <string name="screen_tema_attach_camera_short">Camera</string>
     <string name="screen_tema_attach_location_short">Place</string>
+    <string name="screen_tema_select_text_title">Select text: hold a word, then drag the handles</string>
+    <string name="screen_tema_select_text_copy_all">Copy all</string>
 </resources>

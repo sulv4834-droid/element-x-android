@@ -56,4 +56,6 @@
     <string name="screen_tema_hidden_note_label">Видите только вы</string>
     <string name="screen_tema_attach_camera_short">Камера</string>
     <string name="screen_tema_attach_location_short">Место</string>
+    <string name="screen_tema_select_text_title">Выделите текст: зажмите слово и потяните за края</string>
+    <string name="screen_tema_select_text_copy_all">Копировать всё</string>
 </resources>

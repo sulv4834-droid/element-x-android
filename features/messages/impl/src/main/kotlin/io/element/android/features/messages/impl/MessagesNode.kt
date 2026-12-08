@@ -23,6 +23,8 @@ import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
+import io.element.android.features.messages.impl.tema.TemaTextSelection
+import io.element.android.features.messages.impl.tema.TemaTextSelectionSheet
 import androidx.compose.runtime.DisposableEffect
 import io.element.android.features.messages.impl.tema.LocalTemaInlineNotes
 import io.element.android.features.messages.impl.tema.TemaHiddenMode
@@ -392,6 +394,10 @@ class MessagesNode(
         }
         DisposableEffect(Unit) {
             onDispose { TemaHiddenMode.enabled.value = false }
+        }
+        val textToSelect by TemaTextSelection.request.collectAsState()
+        textToSelect?.let { text ->
+            TemaTextSelectionSheet(text = text, onDismiss = { TemaTextSelection.request.value = null })
         }
         if (showNotes) {
             PrivateNotesDialog(

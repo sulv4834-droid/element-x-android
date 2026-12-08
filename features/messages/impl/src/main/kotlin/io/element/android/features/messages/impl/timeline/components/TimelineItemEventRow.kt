@@ -8,6 +8,8 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import io.element.android.features.messages.impl.tema.TemaTextSelection
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.tema.LocalTemaHighlights
 import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
 import io.element.android.features.messages.impl.tema.highlightColor
@@ -100,7 +102,6 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
@@ -615,8 +616,11 @@ private fun TimelineItemEventRowContent(
             modifier = Modifier.layoutId(EventRowLayoutId.Message),
             state = bubbleState,
             interactionSource = interactionSource,
-            onClick = onContentClick,
-            onLongClick = onLongClick,
+            // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
+            onClick = (event.content as? TimelineItemTextBasedContent)?.let { onLongClick } ?: onContentClick,
+            onLongClick = (event.content as? TimelineItemTextBasedContent)?.let { textContent ->
+                { TemaTextSelection.request.value = textContent.plainText }
+            } ?: onLongClick,
             customBackgroundColor = dangerousContentBubbleColor,
             borderColor = borderColor,
         ) {
