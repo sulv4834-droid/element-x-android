@@ -106,9 +106,10 @@ fun MessageEventBubble(
                 onDrawWithContent {
                     // TEMA: a highlighted message glows around its bubble.
                     updatedGlow?.let { glow ->
-                        drawOutline(outline, glow.copy(alpha = 0.18f), style = Stroke(width = 14.dp.toPx()))
-                        drawOutline(outline, glow.copy(alpha = 0.35f), style = Stroke(width = 8.dp.toPx()))
-                        drawOutline(outline, glow.copy(alpha = 0.7f), style = Stroke(width = 4.dp.toPx()))
+                        // Many thin, faint strokes stack into a soft glow that fades out from the edge.
+                        for (step in 8 downTo 1) {
+                            drawOutline(outline, glow.copy(alpha = 0.07f), style = Stroke(width = (step * 2.5f).dp.toPx()))
+                        }
                     }
                     // Draw the contents in a layer to be able to clip them with the same outline
                     // For some reason, doing this clipping outside a layer messes up with the touch events
@@ -125,7 +126,7 @@ fun MessageEventBubble(
 
                         // Draw border color, if any
                         updatedBorderColor?.let { drawOutline(outline, it, style = Stroke(width = 1.dp.toPx())) }
-                        updatedGlow?.let { drawOutline(outline, it, style = Stroke(width = 3.dp.toPx())) }
+                        updatedGlow?.let { drawOutline(outline, it.copy(alpha = 0.9f), style = Stroke(width = 2.dp.toPx())) }
 
                         // And then clip the top start corner if needed to make room for the avatar
                         if (cutTopStart) {
