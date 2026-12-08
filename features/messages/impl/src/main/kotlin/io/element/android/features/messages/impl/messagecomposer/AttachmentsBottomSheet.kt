@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -133,19 +136,19 @@ private fun AttachmentSourcePickerMenu(
     }
     val tiles = buildList {
         add(AttachTile(CompoundIcons.Image(), tint = Color(0xFF4FA3FF), labelRes = R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
-        add(AttachTile(CompoundIcons.TakePhoto(), tint = Color(0xFFF5F5F7), labelRes = R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
-        add(AttachTile(CompoundIcons.VideoCall(), tint = Color(0xFFFF5C7A), labelRes = R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
-        add(AttachTile(CompoundIcons.Attachment(), tint = Color(0xFF5B8DEF), labelRes = R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
+        add(AttachTile(CompoundIcons.TakePhotoSolid(), tint = Color(0xFF8B5CF6), labelRes = R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
+        add(AttachTile(CompoundIcons.VideoCallSolid(), tint = Color(0xFFFF5C7A), labelRes = R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
+        add(AttachTile(CompoundIcons.Attachment(), tint = Color(0xFF7B61FF), labelRes = R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
         if (state.canShareLocation) {
             add(
-                AttachTile(CompoundIcons.LocationPin(), tint = Color(0xFF3DDC97), labelRes = R.string.screen_tema_attach_location) {
+                AttachTile(CompoundIcons.LocationPinSolid(), tint = Color(0xFF3DDC97), labelRes = R.string.screen_tema_attach_location) {
                     state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
                     onSendLocationClick()
                 }
             )
         }
         add(
-            AttachTile(CompoundIcons.Polls(), tint = Color(0xFFFFC23D), labelRes = R.string.screen_tema_attach_poll) {
+            AttachTile(CompoundIcons.Polls(), tint = Color(0xFFFF9F1C), labelRes = R.string.screen_tema_attach_poll) {
                 state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
                 onCreatePollClick()
             }
@@ -159,10 +162,10 @@ private fun AttachmentSourcePickerMenu(
             }
         )
         add(AttachTile(CompoundIcons.Time(), tint = Color(0xFFFF5E57), labelRes = R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
-        add(AttachTile(CompoundIcons.Favourite(), tint = Color(0xFFFFD43B), labelRes = R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
-        add(AttachTile(CompoundIcons.Lock(), tint = Color(0xFFFF9F43), labelRes = R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
+        add(AttachTile(CompoundIcons.FavouriteSolid(), tint = Color(0xFFF5B400), labelRes = R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
+        add(AttachTile(CompoundIcons.LockSolid(), tint = Color(0xFFFF9F43), labelRes = R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
         if (enableTextFormatting) {
-            add(AttachTile(CompoundIcons.TextFormatting(), tint = Color(0xFFC9C9D6), labelRes = R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
+            add(AttachTile(CompoundIcons.TextFormatting(), tint = Color(0xFF8E8EA0), labelRes = R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
         }
     }
     Column(
@@ -227,16 +230,21 @@ private fun AttachTileView(tile: AttachTile, modifier: Modifier = Modifier) {
     ) {
         Box(
             modifier = Modifier
-                .size(60.dp)
+                .size(58.dp)
                 .clip(CircleShape)
-                .background(if (tile.selected) ElementTheme.colors.bgAccentRest else Color(0xFF262633)),
+                .background(
+                    Brush.linearGradient(
+                        listOf(lerp(tile.tint, Color.White, 0.28f), tile.tint, lerp(tile.tint, Color.Black, 0.18f)),
+                    )
+                )
+                .then(if (tile.selected) Modifier.border(3.dp, Color.White, CircleShape) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = tile.icon,
                 contentDescription = null,
-                tint = if (tile.selected) Color.White else tile.tint,
-                modifier = Modifier.size(28.dp),
+                tint = Color.White,
+                modifier = Modifier.size(26.dp),
             )
         }
         Spacer(Modifier.height(8.dp))
