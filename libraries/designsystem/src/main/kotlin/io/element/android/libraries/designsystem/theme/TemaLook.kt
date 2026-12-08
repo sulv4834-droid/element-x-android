@@ -31,8 +31,7 @@ object TemaLook {
     private const val KEY_WALLPAPER = "wallpaper"
 
     val accents = listOf(
-        // Lime is the default compound palette of TEMA, nothing to override.
-        TemaAccent("Лайм", null, null, null),
+        TemaAccent("Лайм", Color(0xFFC6F432), Color(0xFF364A00), Color(0xFF1B2400)),
         TemaAccent("Фиолетовый", Color(0xFF8B5CF6), Color(0xFF6D3FE0), Color(0xFF231A3D)),
         TemaAccent("Синий", Color(0xFF60A5FA), Color(0xFF1E3A6E), Color(0xFF15233D)),
         TemaAccent("Оранжевый", Color(0xFFFB923C), Color(0xFF6E3410), Color(0xFF3A2112)),
@@ -79,7 +78,7 @@ object TemaLook {
     val accent: TemaAccent get() = accents[accentIndex]
 
     /** Bubbles of the other people: a neutral graphite, as in the prototype. */
-    val otherBubble: Color get() = if (accent.strong == null) Color(0xFF2A2D36) else Color(0xFF23232F)
+    val otherBubble: Color get() = if (accent.strong == null) Color(0xFF23232F) else Color(0xFF23232F)
 
     fun wallpaperBrush(): Brush? = wallpapers[wallpaperIndex].colors?.let { Brush.verticalGradient(it) }
 
