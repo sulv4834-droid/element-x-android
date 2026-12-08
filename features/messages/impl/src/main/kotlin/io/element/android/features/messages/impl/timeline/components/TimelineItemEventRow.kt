@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import androidx.compose.ui.layout.layout
+import io.element.android.features.messages.impl.utils.containsOnlyEmojis
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.tema.LocalTemaHighlights
@@ -102,7 +105,6 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStateContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemStickerContent
-import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVideoContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent
@@ -621,7 +623,10 @@ private fun TimelineItemEventRowContent(
             onLongClick = (event.content as? TimelineItemTextBasedContent)?.let { textContent ->
                 { TemaTextSelection.request.value = textContent.plainText }
             } ?: onLongClick,
-            customBackgroundColor = dangerousContentBubbleColor,
+            // TEMA: a message of only emoji is a sticker, drawn without a bubble.
+            customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
+                (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true
+            },
             borderColor = borderColor,
         ) {
             MessageEventBubbleContent(
@@ -661,15 +666,23 @@ private fun TimelineItemEventRowContent(
                 modifier = Modifier
                     .layoutId(EventRowLayoutId.Reactions)
                     .zIndex(1f)
+                    // TEMA: reactions sit on the lower edge of the bubble, as in the prototype.
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        val overlap = 12.dp.roundToPx()
+                        layout(placeable.width, (placeable.height - overlap).coerceAtLeast(0)) {
+                            placeable.place(0, -overlap)
+                        }
+                    }
                     .padding(
                         // Note: the reactions are aligned to the start for other's message and to the end for mine
                         // In design we want a offset of 6.dp compare to the bubble, so start is 22.dp (16 + 6)
                         start = when {
                             event.isMine -> 22.dp
-                            timelineRoomInfo.isDm -> 22.dp
-                            else -> 22.dp + BUBBLE_INCOMING_OFFSET
+                            timelineRoomInfo.isDm -> 30.dp
+                            else -> 30.dp + BUBBLE_INCOMING_OFFSET
                         },
-                        end = 16.dp
+                        end = 26.dp
                     )
             )
         }
@@ -1380,6 +1393,14 @@ internal fun TemaHighlightedRowsPreview() = ElementPreview {
                     eventId = EventId("\$tema3"),
                     isMine = false,
                     content = aTimelineItemTextContent(body = "Важное: встреча завтра в 10:00"),
+                    groupPosition = TimelineItemGroupPosition.First,
+                ),
+            )
+            ATimelineItemEventRow(
+                event = aTimelineItemEvent(
+                    eventId = EventId("\$tema4"),
+                    isMine = true,
+                    content = aTimelineItemTextContent(body = "😂", formattedBody = "😂"),
                     groupPosition = TimelineItemGroupPosition.First,
                 ),
             )

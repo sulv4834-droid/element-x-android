@@ -107,8 +107,9 @@ fun MessageEventBubble(
                     // TEMA: a highlighted message glows around its bubble.
                     updatedGlow?.let { glow ->
                         // Many thin, faint strokes stack into a soft glow that fades out from the edge.
-                        for (step in 12 downTo 1) {
-                            drawOutline(outline, glow.copy(alpha = 0.06f), style = Stroke(width = (step * 3f).dp.toPx()))
+                        // Soft warm halo close to the bubble, like the iPhone version.
+                        for (step in 8 downTo 1) {
+                            drawOutline(outline, glow.copy(alpha = 0.05f), style = Stroke(width = (step * 2.5f).dp.toPx()))
                         }
                     }
                     // Draw the contents in a layer to be able to clip them with the same outline
@@ -126,6 +127,7 @@ fun MessageEventBubble(
 
                         // Draw border color, if any
                         updatedBorderColor?.let { drawOutline(outline, it, style = Stroke(width = 1.dp.toPx())) }
+                        updatedGlow?.let { drawOutline(outline, it.copy(alpha = 0.45f), style = Stroke(width = 1.5.dp.toPx())) }
 
                         // And then clip the top start corner if needed to make room for the avatar
                         if (cutTopStart) {
