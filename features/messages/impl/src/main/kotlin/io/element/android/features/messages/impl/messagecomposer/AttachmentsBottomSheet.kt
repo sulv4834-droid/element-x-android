@@ -28,6 +28,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.R
+import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
+import io.element.android.features.messages.impl.tema.TEMA_STICKERS
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.remember
+import io.element.android.compound.theme.ElementTheme
 import io.element.android.libraries.androidutils.ui.hideKeyboard
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.preview.ElementPreview
@@ -140,6 +153,7 @@ private fun AttachmentSourcePickerMenu(
             leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Polls())),
             content = { Text(stringResource(R.string.screen_room_attachment_source_poll)) },
         )
+        TemaComposerTools(state)
         if (enableTextFormatting) {
             ListItem(
                 onClick = { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) },
@@ -148,6 +162,74 @@ private fun AttachmentSourcePickerMenu(
             )
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TemaComposerTools(state: MessageComposerState) {
+    val extras = LocalTemaComposerExtras.current
+    var expanded by remember { mutableStateOf<String?>(null) }
+    ListItem(
+        onClick = { expanded = if (expanded == "quick") null else "quick" },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Reply())),
+        content = { Text(stringResource(R.string.screen_tema_quick_replies)) },
+    )
+    if (expanded == "quick") {
+        extras.quickReplies.forEach { reply ->
+            ListItem(
+                onClick = {
+                    state.eventSink(MessageComposerEvent.InsertEmoji(reply.text))
+                    state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+                },
+                content = {
+                    Text(
+                        text = "/" + reply.key + " — " + reply.text,
+                        style = ElementTheme.typography.fontBodyMdRegular,
+                        color = ElementTheme.colors.textSecondary,
+                        modifier = Modifier.padding(start = 40.dp),
+                    )
+                },
+            )
+        }
+    }
+    ListItem(
+        onClick = { expanded = if (expanded == "stickers") null else "stickers" },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Sticker())),
+        content = { Text(stringResource(R.string.screen_tema_stickers)) },
+    )
+    if (expanded == "stickers") {
+        FlowRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            TEMA_STICKERS.forEach { sticker ->
+                Text(
+                    text = sticker,
+                    fontSize = 34.sp,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clickable {
+                            extras.onSendSticker(sticker)
+                            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+                        }
+                        .wrapContentSize(Alignment.Center),
+                )
+            }
+        }
+    }
+    ListItem(
+        onClick = {
+            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+            extras.onScheduleClick()
+        },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Time())),
+        content = { Text(stringResource(R.string.screen_tema_schedule_title)) },
+    )
+    ListItem(
+        onClick = {
+            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+            extras.onNoteClick()
+        },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Lock())),
+        content = { Text(stringResource(R.string.screen_tema_notes_title)) },
+    )
 }
 
 @PreviewsDayNight

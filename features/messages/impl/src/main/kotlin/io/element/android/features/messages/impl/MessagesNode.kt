@@ -15,6 +15,14 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import io.element.android.features.messages.impl.pinlock.RoomPinGateView
 import io.element.android.libraries.preferences.api.store.RoomPinLockStore
+import io.element.android.libraries.preferences.api.store.ChatToolsStore
+import io.element.android.libraries.preferences.api.store.ScheduledMessage
+import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
+import io.element.android.features.messages.impl.tema.PrivateNotesDialog
+import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
+import io.element.android.features.messages.impl.tema.TemaComposerExtras
+import android.widget.Toast
+import java.util.UUID
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.rememberCoroutineScope
@@ -113,6 +121,7 @@ class MessagesNode(
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val timelineController: TimelineController,
     private val roomPinLockStore: RoomPinLockStore,
+    private val chatToolsStore: ChatToolsStore,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -307,9 +316,55 @@ class MessagesNode(
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
         val canUseOverlay = !isTalkbackActive() && !hasExternalKeyboard()
+        val quickReplies by remember { chatToolsStore.quickRepliesFlow() }.collectAsState(initial = emptyList())
+        val notes by remember { chatToolsStore.notesFlow(room.roomId.value) }.collectAsState(initial = emptyList())
+        var showSchedule by remember { mutableStateOf(false) }
+        var showNotes by remember { mutableStateOf(false) }
+        val toolsScope = rememberCoroutineScope()
+        val temaExtras = TemaComposerExtras(
+            quickReplies = quickReplies,
+            onScheduleClick = { showSchedule = true },
+            onNoteClick = { showNotes = true },
+            onSendSticker = { sticker ->
+                sessionCoroutineScope.launch {
+                    room.liveTimeline.sendMessage(body = sticker, htmlBody = null, intentionalMentions = emptyList())
+                }
+            },
+        )
+        if (showSchedule) {
+            ScheduleMessageDialogs(
+                onSchedule = { text, atMillis, onlyMe ->
+                    showSchedule = false
+                    toolsScope.launch {
+                        chatToolsStore.addScheduled(
+                            ScheduledMessage(
+                                id = UUID.randomUUID().toString(),
+                                sessionId = room.sessionId.value,
+                                roomId = room.roomId.value,
+                                roomName = room.info().name,
+                                text = text,
+                                atMillis = atMillis,
+                                onlyMe = onlyMe,
+                            )
+                        )
+                        Toast.makeText(context, context.getString(R.string.screen_tema_schedule_done), Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onDismiss = { showSchedule = false },
+            )
+        }
+        if (showNotes) {
+            PrivateNotesDialog(
+                notes = notes,
+                onAddNote = { text -> toolsScope.launch { chatToolsStore.addNote(room.roomId.value, text, System.currentTimeMillis()) } },
+                onDeleteNote = { note -> toolsScope.launch { chatToolsStore.removeNote(room.roomId.value, note.id) } },
+                onDismiss = { showNotes = false },
+            )
+        }
         CompositionLocalProvider(
             LocalTimelineItemPresenterFactories provides timelineItemPresenterFactories,
             LocalEventContentValidationState provides eventContentValidationCache,
+            LocalTemaComposerExtras provides temaExtras,
         ) {
             val state = presenter.present()
 

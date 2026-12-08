@@ -5,4 +5,20 @@
   <string name="screen_tema_room_pin_gate_wrong">"Wrong PIN, try again"</string>
   <string name="screen_tema_room_pin_gate_back">"Back to chats"</string>
   <string name="screen_tema_room_pin_gate_delete">"Delete digit"</string>
+    <string name="screen_tema_quick_replies">Quick replies «/»</string>
+    <string name="screen_tema_stickers">Stickers</string>
+    <string name="screen_tema_schedule_title">Scheduled message / reminder</string>
+    <string name="screen_tema_schedule_text_hint">Text of the message or reminder</string>
+    <string name="screen_tema_schedule_when">When?</string>
+    <string name="screen_tema_schedule_send_10min">Send to chat in 10 minutes</string>
+    <string name="screen_tema_schedule_send_1h">Send to chat in 1 hour</string>
+    <string name="screen_tema_schedule_send_tomorrow">Send to chat tomorrow at 9:00</string>
+    <string name="screen_tema_schedule_remind_1min">Remind me in 1 minute</string>
+    <string name="screen_tema_schedule_remind_1h">Remind me in 1 hour</string>
+    <string name="screen_tema_schedule_remind_tomorrow">Remind me tomorrow at 9:00</string>
+    <string name="screen_tema_schedule_done">Scheduled</string>
+    <string name="screen_tema_notes_title">Notes for myself</string>
+    <string name="screen_tema_notes_hint">Only you can see these notes. They stay on this phone and are never sent.</string>
+    <string name="screen_tema_notes_add">Add note</string>
+    <string name="screen_tema_notes_delete">Delete note</string>
 </resources>

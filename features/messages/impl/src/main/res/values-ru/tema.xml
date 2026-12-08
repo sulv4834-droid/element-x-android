@@ -5,4 +5,20 @@
   <string name="screen_tema_room_pin_gate_wrong">"Неверный PIN-код, попробуйте ещё раз"</string>
   <string name="screen_tema_room_pin_gate_back">"Назад к чатам"</string>
   <string name="screen_tema_room_pin_gate_delete">"Стереть цифру"</string>
+    <string name="screen_tema_quick_replies">Быстрые ответы «/»</string>
+    <string name="screen_tema_stickers">Стикеры</string>
+    <string name="screen_tema_schedule_title">Отложенное сообщение / напоминание</string>
+    <string name="screen_tema_schedule_text_hint">Текст сообщения или напоминания</string>
+    <string name="screen_tema_schedule_when">Когда?</string>
+    <string name="screen_tema_schedule_send_10min">Отправить в чат через 10 минут</string>
+    <string name="screen_tema_schedule_send_1h">Отправить в чат через 1 час</string>
+    <string name="screen_tema_schedule_send_tomorrow">Отправить в чат завтра в 9:00</string>
+    <string name="screen_tema_schedule_remind_1min">Напомнить мне через 1 минуту</string>
+    <string name="screen_tema_schedule_remind_1h">Напомнить мне через 1 час</string>
+    <string name="screen_tema_schedule_remind_tomorrow">Напомнить мне завтра в 9:00</string>
+    <string name="screen_tema_schedule_done">Запланировано</string>
+    <string name="screen_tema_notes_title">Заметки для себя</string>
+    <string name="screen_tema_notes_hint">Эти заметки видите только вы. Они хранятся на телефоне и никуда не отправляются.</string>
+    <string name="screen_tema_notes_add">Добавить заметку</string>
+    <string name="screen_tema_notes_delete">Удалить заметку</string>
 </resources>

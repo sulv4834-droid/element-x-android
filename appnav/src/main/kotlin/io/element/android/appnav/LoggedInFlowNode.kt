@@ -158,6 +158,7 @@ class LoggedInFlowNode(
     private val activeLiveLocationShareManager: ActiveLiveLocationShareManager,
     private val locationService: LocationService,
     private val disappearingMessagesEnforcer: DisappearingMessagesEnforcer,
+    private val scheduledMessagesEnforcer: ScheduledMessagesEnforcer,
     loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
 ) : BaseFlowNode<LoggedInFlowNode.NavTarget>(
     backstack = BackStack(
@@ -207,6 +208,7 @@ class LoggedInFlowNode(
             onCreate = {
                 analyticsRoomListStateWatcher.start()
                 disappearingMessagesEnforcer.start(sessionCoroutineScope)
+                scheduledMessagesEnforcer.start(sessionCoroutineScope)
                 appNavigationStateService.onNavigateToSession(id, matrixClient.sessionId)
                 loggedInFlowProcessor.observeEvents(sessionCoroutineScope)
                 mediaPreviewConfigMigration()
@@ -239,6 +241,7 @@ class LoggedInFlowNode(
                 loggedInFlowProcessor.stopObserving()
                 analyticsRoomListStateWatcher.stop()
                 disappearingMessagesEnforcer.stop()
+                scheduledMessagesEnforcer.stop()
             }
         )
         setupSendingQueue()
