@@ -8,6 +8,8 @@
 
 package io.element.android.features.messages.impl
 
+import io.element.android.features.messages.impl.tema.TemaHighlightRequest
+import io.element.android.features.messages.impl.tema.TemaHighlightRequests
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -447,6 +449,13 @@ class MessagesPresenter(
             TimelineItemAction.EndPoll -> handleEndPollAction(targetEvent, timelineState)
             TimelineItemAction.Pin -> handlePinAction(targetEvent)
             TimelineItemAction.Unpin -> handleUnpinAction(targetEvent)
+            TimelineItemAction.Highlight -> {
+                val eventId = targetEvent.eventId ?: return@launch
+                val preview = (targetEvent.content as? TimelineItemTextBasedContent)?.body
+                    ?: targetEvent.content.captionOrNull()
+                    ?: ""
+                TemaHighlightRequests.request.value = TemaHighlightRequest(eventId.value, preview.take(140))
+            }
             TimelineItemAction.ViewInTimeline -> Unit
             TimelineItemAction.RetrySending -> handleRetrySending(targetEvent)
             TimelineItemAction.AbortSending -> handleActionAbortSend(targetEvent)

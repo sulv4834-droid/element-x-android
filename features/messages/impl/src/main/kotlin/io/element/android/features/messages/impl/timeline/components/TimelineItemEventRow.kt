@@ -8,6 +8,8 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import io.element.android.features.messages.impl.tema.LocalTemaHighlights
+import io.element.android.features.messages.impl.tema.temaHighlight
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -263,9 +265,11 @@ fun TimelineItemEventRow(
         onSwipeToReply = onSwipeToReply,
     )
 
+    val temaHighlightIndex = event.eventId?.let { LocalTemaHighlights.current[it.value] }
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .temaHighlight(temaHighlightIndex)
             .semantics { customActions = accessibilityActions }
     ) {
         if (event.groupPosition.isNew()) {

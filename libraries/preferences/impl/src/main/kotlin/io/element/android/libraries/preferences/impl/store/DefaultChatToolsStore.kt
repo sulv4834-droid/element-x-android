@@ -17,6 +17,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import io.element.android.libraries.preferences.api.store.ChatToolsStore
 import io.element.android.libraries.preferences.api.store.PreferenceDataStoreFactory
+import io.element.android.libraries.preferences.api.store.MessageHighlight
 import io.element.android.libraries.preferences.api.store.PrivateNote
 import io.element.android.libraries.preferences.api.store.QuickReply
 import io.element.android.libraries.preferences.api.store.ScheduledMessage
@@ -121,6 +122,30 @@ class DefaultChatToolsStore(
     private fun decodeNotes(prefs: Preferences, roomId: String): List<PrivateNote> =
         decode(prefs[notesKey(roomId)]).mapNotNull { f ->
             if (f.size != 3) null else PrivateNote(f[0], f[1], f[2].toLongOrNull() ?: 0L)
+        }
+
+    private fun highlightsKey(roomId: String) = stringPreferencesKey("highlights_$roomId")
+
+    override fun highlightsFlow(roomId: String): Flow<List<MessageHighlight>> = store.data.map { prefs -> decodeHighlights(prefs, roomId) }
+
+    override suspend fun setHighlight(roomId: String, highlight: MessageHighlight) {
+        editHighlights(roomId) { list -> list.filterNot { it.eventId == highlight.eventId } + highlight }
+    }
+
+    override suspend fun removeHighlight(roomId: String, eventId: String) {
+        editHighlights(roomId) { list -> list.filterNot { it.eventId == eventId } }
+    }
+
+    private suspend fun editHighlights(roomId: String, transform: (List<MessageHighlight>) -> List<MessageHighlight>) {
+        store.edit { prefs ->
+            val list = transform(decodeHighlights(prefs, roomId))
+            prefs[highlightsKey(roomId)] = encode(list.map { listOf(it.eventId, it.colorIndex.toString(), it.preview, it.createdAtMillis.toString()) })
+        }
+    }
+
+    private fun decodeHighlights(prefs: Preferences, roomId: String): List<MessageHighlight> =
+        decode(prefs[highlightsKey(roomId)]).mapNotNull { f ->
+            if (f.size != 4) null else MessageHighlight(f[0], f[1].toIntOrNull() ?: 0, f[2], f[3].toLongOrNull() ?: 0L)
         }
 
     private fun decodeQuick(value: String?): List<QuickReply> =

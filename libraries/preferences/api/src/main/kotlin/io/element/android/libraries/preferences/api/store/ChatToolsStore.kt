@@ -25,6 +25,10 @@ interface ChatToolsStore {
     fun notesFlow(roomId: String): Flow<List<PrivateNote>>
     suspend fun addNote(roomId: String, text: String, createdAtMillis: Long)
     suspend fun removeNote(roomId: String, id: String)
+
+    fun highlightsFlow(roomId: String): Flow<List<MessageHighlight>>
+    suspend fun setHighlight(roomId: String, highlight: MessageHighlight)
+    suspend fun removeHighlight(roomId: String, eventId: String)
 }
 
 data class QuickReply(val key: String, val text: String)
@@ -41,3 +45,6 @@ data class ScheduledMessage(
 )
 
 data class PrivateNote(val id: String, val text: String, val createdAtMillis: Long)
+
+/** A message the user marked with a color. Only stored on this phone. */
+data class MessageHighlight(val eventId: String, val colorIndex: Int, val preview: String, val createdAtMillis: Long)

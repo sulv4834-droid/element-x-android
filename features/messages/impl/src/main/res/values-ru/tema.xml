@@ -23,4 +23,15 @@
     <string name="screen_tema_notes_delete">Удалить заметку</string>
     <string name="screen_tema_hidden_text">Скрытый текст (видно по нажатию)</string>
     <string name="screen_tema_spoiler_title">Скрытый текст</string>
+    <string name="screen_tema_highlight_action">Выделить</string>
+    <string name="screen_tema_highlight_remove">Снять выделение</string>
+    <string name="screen_tema_highlight_cancel">Закрыть</string>
+    <string name="screen_tema_highlight_yellow">Жёлтый</string>
+    <string name="screen_tema_highlight_green">Зелёный</string>
+    <string name="screen_tema_highlight_blue">Синий</string>
+    <string name="screen_tema_highlight_red">Красный</string>
+    <string name="screen_tema_highlight_purple">Фиолетовый</string>
+    <string name="screen_tema_highlights_title">Выделенные сообщения</string>
+    <string name="screen_tema_highlights_hint">Выделения видите только вы. Нажмите на сообщение, чтобы перейти к нему.</string>
+    <string name="screen_tema_highlights_empty">Пока ничего не выделено. Зажмите сообщение и выберите «Выделить».</string>
 </resources>

@@ -233,6 +233,9 @@ class DefaultActionListPresenter(
                     add(TimelineItemAction.Pin)
                 }
             }
+            if (timelineItem.isRemote && timelineMode !is Timeline.Mode.Thread) {
+                add(TimelineItemAction.Highlight)
+            }
             if (timelineItem.content.canBeCopied()) {
                 add(TimelineItemAction.CopyText)
             } else if (timelineItem.content.captionOrNull().isNullOrBlank().not()) {

@@ -233,6 +233,14 @@ private fun TemaComposerTools(state: MessageComposerState) {
     ListItem(
         onClick = {
             state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+            extras.onHighlightsClick()
+        },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Favourite())),
+        content = { Text(stringResource(R.string.screen_tema_highlights_title)) },
+    )
+    ListItem(
+        onClick = {
+            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
             extras.onNoteClick()
         },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Lock())),

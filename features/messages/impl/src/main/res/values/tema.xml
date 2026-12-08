@@ -23,4 +23,15 @@
     <string name="screen_tema_notes_delete">Delete note</string>
     <string name="screen_tema_hidden_text">Hidden text (tap to show)</string>
     <string name="screen_tema_spoiler_title">Hidden text</string>
+    <string name="screen_tema_highlight_action">Highlight</string>
+    <string name="screen_tema_highlight_remove">Remove highlight</string>
+    <string name="screen_tema_highlight_cancel">Close</string>
+    <string name="screen_tema_highlight_yellow">Yellow</string>
+    <string name="screen_tema_highlight_green">Green</string>
+    <string name="screen_tema_highlight_blue">Blue</string>
+    <string name="screen_tema_highlight_red">Red</string>
+    <string name="screen_tema_highlight_purple">Purple</string>
+    <string name="screen_tema_highlights_title">Highlighted messages</string>
+    <string name="screen_tema_highlights_hint">Only you can see highlights. Tap a message to jump to it.</string>
+    <string name="screen_tema_highlights_empty">No highlights yet. Long-press a message and tap «Highlight».</string>
 </resources>

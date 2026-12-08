@@ -47,6 +47,7 @@ data class TemaComposerExtras(
     val onScheduleClick: () -> Unit = {},
     val onNoteClick: () -> Unit = {},
     val onSendSticker: (String) -> Unit = {},
+    val onHighlightsClick: () -> Unit = {},
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }

@@ -23,6 +23,11 @@ import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
+import io.element.android.features.messages.impl.tema.HighlightColorDialog
+import io.element.android.features.messages.impl.tema.HighlightsListDialog
+import io.element.android.features.messages.impl.tema.LocalTemaHighlights
+import io.element.android.features.messages.impl.tema.TemaHighlightRequests
+import io.element.android.libraries.preferences.api.store.MessageHighlight
 import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
@@ -328,11 +333,15 @@ class MessagesNode(
         val notes by remember { chatToolsStore.notesFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         var showSchedule by remember { mutableStateOf(false) }
         var showNotes by remember { mutableStateOf(false) }
+        var showHighlights by remember { mutableStateOf(false) }
+        val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
+        val highlightRequest by TemaHighlightRequests.request.collectAsState()
         val toolsScope = rememberCoroutineScope()
         val temaExtras = TemaComposerExtras(
             quickReplies = quickReplies,
             onScheduleClick = { showSchedule = true },
             onNoteClick = { showNotes = true },
+            onHighlightsClick = { showHighlights = true },
             onSendSticker = { sticker ->
                 sessionCoroutineScope.launch {
                     room.liveTimeline.sendMessage(body = sticker, htmlBody = null, intentionalMentions = emptyList())
@@ -381,8 +390,41 @@ class MessagesNode(
             LocalTimelineItemPresenterFactories provides timelineItemPresenterFactories,
             LocalEventContentValidationState provides eventContentValidationCache,
             LocalTemaComposerExtras provides temaExtras,
+            LocalTemaHighlights provides highlights.associate { it.eventId to it.colorIndex },
         ) {
             val state = presenter.present()
+            highlightRequest?.let { request ->
+                val existing = highlights.firstOrNull { it.eventId == request.eventId }
+                HighlightColorDialog(
+                    preview = request.preview,
+                    isHighlighted = existing != null,
+                    onPick = { colorIndex ->
+                        TemaHighlightRequests.request.value = null
+                        toolsScope.launch {
+                            chatToolsStore.setHighlight(
+                                room.roomId.value,
+                                MessageHighlight(request.eventId, colorIndex, request.preview, existing?.createdAtMillis ?: System.currentTimeMillis()),
+                            )
+                        }
+                    },
+                    onRemove = {
+                        TemaHighlightRequests.request.value = null
+                        toolsScope.launch { chatToolsStore.removeHighlight(room.roomId.value, request.eventId) }
+                    },
+                    onDismiss = { TemaHighlightRequests.request.value = null },
+                )
+            }
+            if (showHighlights) {
+                HighlightsListDialog(
+                    highlights = highlights,
+                    onOpen = { highlight ->
+                        showHighlights = false
+                        state.timelineState.eventSink(TimelineEvent.FocusOnEvent(EventId(highlight.eventId)))
+                    },
+                    onRemove = { highlight -> toolsScope.launch { chatToolsStore.removeHighlight(room.roomId.value, highlight.eventId) } },
+                    onDismiss = { showHighlights = false },
+                )
+            }
 
             BackHandler {
                 state.eventSink(MessagesEvent.MarkAsFullyReadAndExit)
