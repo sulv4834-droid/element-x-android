@@ -127,7 +127,7 @@ fun MessageEventBubble(
 
                         // Draw border color, if any
                         updatedBorderColor?.let { drawOutline(outline, it, style = Stroke(width = 1.dp.toPx())) }
-                        updatedGlow?.let { drawOutline(outline, it.copy(alpha = 0.45f), style = Stroke(width = 1.5.dp.toPx())) }
+                        updatedGlow?.let { drawOutline(outline, it.copy(alpha = 0.3f), style = Stroke(width = 1.dp.toPx())) }
 
                         // And then clip the top start corner if needed to make room for the avatar
                         if (cutTopStart) {

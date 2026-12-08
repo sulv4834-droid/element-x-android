@@ -666,23 +666,16 @@ private fun TimelineItemEventRowContent(
                 modifier = Modifier
                     .layoutId(EventRowLayoutId.Reactions)
                     .zIndex(1f)
-                    // TEMA: reactions sit on the lower edge of the bubble, as in the prototype.
-                    .layout { measurable, constraints ->
-                        val placeable = measurable.measure(constraints)
-                        val overlap = 6.dp.roundToPx()
-                        layout(placeable.width, (placeable.height - overlap).coerceAtLeast(0)) {
-                            placeable.place(0, -overlap)
-                        }
-                    }
+                    .padding(top = 2.dp)
                     .padding(
                         // Note: the reactions are aligned to the start for other's message and to the end for mine
                         // In design we want a offset of 6.dp compare to the bubble, so start is 22.dp (16 + 6)
                         start = when {
-                            event.isMine -> 22.dp
-                            timelineRoomInfo.isDm -> 30.dp
-                            else -> 30.dp + BUBBLE_INCOMING_OFFSET
+                            event.isMine -> 16.dp
+                            timelineRoomInfo.isDm -> 18.dp
+                            else -> 18.dp + BUBBLE_INCOMING_OFFSET
                         },
-                        end = 26.dp
+                        end = 18.dp
                     )
             )
         }

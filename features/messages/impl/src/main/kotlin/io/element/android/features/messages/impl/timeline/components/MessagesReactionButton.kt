@@ -179,8 +179,8 @@ private fun ReactionContent(
         Text(
             text = reaction.displayKey,
             style = ElementTheme.typography.fontBodyMdRegular.copy(
-                fontSize = 20.sp,
-                lineHeight = 24.sp,
+                fontSize = 17.sp,
+                lineHeight = 20.sp,
             ),
         )
     }
