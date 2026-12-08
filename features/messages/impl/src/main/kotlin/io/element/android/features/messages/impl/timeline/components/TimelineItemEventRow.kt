@@ -669,7 +669,7 @@ private fun TimelineItemEventRowContent(
                     // TEMA: reactions sit on the lower edge of the bubble, as in the prototype.
                     .layout { measurable, constraints ->
                         val placeable = measurable.measure(constraints)
-                        val overlap = 12.dp.roundToPx()
+                        val overlap = 6.dp.roundToPx()
                         layout(placeable.width, (placeable.height - overlap).coerceAtLeast(0)) {
                             placeable.place(0, -overlap)
                         }
