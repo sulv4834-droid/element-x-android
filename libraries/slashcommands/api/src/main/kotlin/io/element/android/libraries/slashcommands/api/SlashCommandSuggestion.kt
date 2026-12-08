@@ -11,4 +11,6 @@ data class SlashCommandSuggestion(
     val command: String,
     val parameters: String?,
     val description: String,
+    /** TEMA: for a quick reply, the text that replaces the command in the composer. */
+    val replacement: String? = null,
 )

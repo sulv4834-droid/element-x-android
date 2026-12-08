@@ -131,8 +131,9 @@ class MarkdownTextEditorState(
             }
             is ResolvedSuggestion.Command -> {
                 // Just insert the command text
-                text.update("${resolvedSuggestion.command.command} ", true)
-                val length = resolvedSuggestion.command.command.length + 1
+                val inserted = resolvedSuggestion.command.replacement ?: "${resolvedSuggestion.command.command} "
+                text.update(inserted, true)
+                val length = inserted.length
                 selection = IntRange(length, length)
             }
         }

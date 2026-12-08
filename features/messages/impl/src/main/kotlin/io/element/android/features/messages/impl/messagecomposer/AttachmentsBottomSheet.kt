@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -131,38 +132,37 @@ private fun AttachmentSourcePickerMenu(
         action()
     }
     val tiles = buildList {
-        add(AttachTile(CompoundIcons.TakePhoto(), R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
-        add(AttachTile(CompoundIcons.VideoCall(), R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
-        add(AttachTile(CompoundIcons.Image(), R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
-        add(AttachTile(CompoundIcons.Attachment(), R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
+        add(AttachTile(CompoundIcons.Image(), tint = Color(0xFF4FA3FF), labelRes = R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
+        add(AttachTile(CompoundIcons.TakePhoto(), tint = Color(0xFFF5F5F7), labelRes = R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
+        add(AttachTile(CompoundIcons.VideoCall(), tint = Color(0xFFFF5C7A), labelRes = R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
+        add(AttachTile(CompoundIcons.Attachment(), tint = Color(0xFF5B8DEF), labelRes = R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
         if (state.canShareLocation) {
             add(
-                AttachTile(CompoundIcons.LocationPin(), R.string.screen_tema_attach_location) {
+                AttachTile(CompoundIcons.LocationPin(), tint = Color(0xFF3DDC97), labelRes = R.string.screen_tema_attach_location) {
                     state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
                     onSendLocationClick()
                 }
             )
         }
         add(
-            AttachTile(CompoundIcons.Polls(), R.string.screen_tema_attach_poll) {
+            AttachTile(CompoundIcons.Polls(), tint = Color(0xFFFFC23D), labelRes = R.string.screen_tema_attach_poll) {
                 state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
                 onCreatePollClick()
             }
         )
-        add(AttachTile(CompoundIcons.Reply(), R.string.screen_tema_attach_quick, selected = expanded == "quick") { expanded = if (expanded == "quick") null else "quick" })
-        add(AttachTile(CompoundIcons.Sticker(), R.string.screen_tema_attach_stickers, selected = expanded == "stickers") {
+        add(AttachTile(CompoundIcons.Sticker(), tint = Color(0xFFFF7AD9), labelRes = R.string.screen_tema_attach_stickers, selected = expanded == "stickers") {
             expanded = if (expanded == "stickers") null else "stickers"
         })
         add(
-            AttachTile(CompoundIcons.VisibilityOff(), R.string.screen_tema_attach_hidden) {
+            AttachTile(CompoundIcons.VisibilityOff(), tint = Color(0xFFB18CFF), labelRes = R.string.screen_tema_attach_hidden) {
                 dismissThen { state.eventSink(MessageComposerEvent.InsertEmoji("/spoiler ")) }
             }
         )
-        add(AttachTile(CompoundIcons.Time(), R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
-        add(AttachTile(CompoundIcons.Favourite(), R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
-        add(AttachTile(CompoundIcons.Lock(), R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
+        add(AttachTile(CompoundIcons.Time(), tint = Color(0xFFFF5E57), labelRes = R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
+        add(AttachTile(CompoundIcons.Favourite(), tint = Color(0xFFFFD43B), labelRes = R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
+        add(AttachTile(CompoundIcons.Lock(), tint = Color(0xFFFF9F43), labelRes = R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
         if (enableTextFormatting) {
-            add(AttachTile(CompoundIcons.TextFormatting(), R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
+            add(AttachTile(CompoundIcons.TextFormatting(), tint = Color(0xFFC9C9D6), labelRes = R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
         }
     }
     Column(
@@ -181,39 +181,6 @@ private fun AttachmentSourcePickerMenu(
             }
         }
         when (expanded) {
-            "quick" -> Column(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(ElementTheme.colors.bgSubtleSecondary)
-            ) {
-                extras.quickReplies.forEach { reply ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                state.eventSink(MessageComposerEvent.InsertEmoji(reply.text))
-                                state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                            }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "/" + reply.key,
-                            style = ElementTheme.typography.fontBodyMdMedium,
-                            color = ElementTheme.colors.textActionAccent,
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = reply.text,
-                            style = ElementTheme.typography.fontBodyMdRegular,
-                            color = ElementTheme.colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
             "stickers" -> FlowRow(
                 modifier = Modifier
                     .padding(top = 8.dp)
@@ -244,6 +211,7 @@ private fun AttachmentSourcePickerMenu(
 private class AttachTile(
     val icon: ImageVector,
     val labelRes: Int,
+    val tint: Color = Color.White,
     val selected: Boolean = false,
     val onClick: () -> Unit,
 )
@@ -252,29 +220,29 @@ private class AttachTile(
 private fun AttachTileView(tile: AttachTile, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = tile.onClick)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (tile.selected) ElementTheme.colors.bgAccentRest else ElementTheme.colors.bgAccentSubtle),
+                .size(60.dp)
+                .clip(CircleShape)
+                .background(if (tile.selected) ElementTheme.colors.bgAccentRest else Color(0xFF262633)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = tile.icon,
                 contentDescription = null,
-                tint = if (tile.selected) Color.White else ElementTheme.colors.iconAccentPrimary,
-                modifier = Modifier.size(24.dp),
+                tint = if (tile.selected) Color.White else tile.tint,
+                modifier = Modifier.size(28.dp),
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(tile.labelRes),
-            style = ElementTheme.typography.fontBodySmMedium,
+            style = ElementTheme.typography.fontBodyMdRegular,
             color = ElementTheme.colors.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

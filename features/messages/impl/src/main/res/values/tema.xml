@@ -36,8 +36,8 @@
     <string name="screen_tema_highlights_empty">No highlights yet. Long-press a message and tap «Highlight».</string>
     <string name="screen_tema_attach_camera">Camera</string>
     <string name="screen_tema_attach_video">Video</string>
-    <string name="screen_tema_attach_gallery">Gallery</string>
-    <string name="screen_tema_attach_file">File</string>
+    <string name="screen_tema_attach_gallery">Photo</string>
+    <string name="screen_tema_attach_file">Document</string>
     <string name="screen_tema_attach_location">Location</string>
     <string name="screen_tema_attach_poll">Poll</string>
     <string name="screen_tema_attach_quick">Replies «/»</string>

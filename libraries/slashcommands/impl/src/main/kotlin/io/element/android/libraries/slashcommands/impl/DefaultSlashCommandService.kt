@@ -18,6 +18,7 @@ import io.element.android.libraries.slashcommands.api.SlashCommand
 import io.element.android.libraries.slashcommands.api.SlashCommandService
 import io.element.android.libraries.slashcommands.api.SlashCommandSuggestion
 import io.element.android.services.toolbox.api.strings.StringProvider
+import io.element.android.libraries.preferences.api.store.ChatToolsStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
@@ -30,6 +31,7 @@ class DefaultSlashCommandService(
     private val appPreferencesStore: AppPreferencesStore,
     private val featureFlagService: FeatureFlagService,
     private val capabilitiesProvider: HomeserverCapabilitiesProvider,
+    private val chatToolsStore: ChatToolsStore? = null,
 ) : SlashCommandService {
     override suspend fun getSuggestions(
         text: String,
@@ -37,7 +39,11 @@ class DefaultSlashCommandService(
     ): List<SlashCommandSuggestion> {
         if (!featureFlagService.isFeatureEnabled(FeatureFlags.SlashCommand)) return emptyList()
         val isDeveloperModeEnabled = appPreferencesStore.isDeveloperModeEnabledFlow().first()
-        return Command.entries
+        // TEMA: quick replies come first, so that typing "/" shows them.
+        val quickReplies = chatToolsStore?.quickRepliesFlow()?.first().orEmpty()
+            .filter { it.key.startsWith(text, ignoreCase = true) }
+            .map { SlashCommandSuggestion(command = "/" + it.key, parameters = null, description = it.text, replacement = it.text) }
+        return quickReplies + Command.entries
             .asSequence()
             .filter { it.startsWith(text) }
             .filter { !isInThread || it.isAllowedInThread }

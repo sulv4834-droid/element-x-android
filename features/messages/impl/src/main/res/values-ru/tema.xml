@@ -36,8 +36,8 @@
     <string name="screen_tema_highlights_empty">Пока ничего не выделено. Зажмите сообщение и выберите «Выделить».</string>
     <string name="screen_tema_attach_camera">Камера</string>
     <string name="screen_tema_attach_video">Видео</string>
-    <string name="screen_tema_attach_gallery">Галерея</string>
-    <string name="screen_tema_attach_file">Файл</string>
+    <string name="screen_tema_attach_gallery">Фото</string>
+    <string name="screen_tema_attach_file">Документ</string>
     <string name="screen_tema_attach_location">Место</string>
     <string name="screen_tema_attach_poll">Опрос</string>
     <string name="screen_tema_attach_quick">Ответы «/»</string>

@@ -410,7 +410,7 @@ class MessageComposerPresenter(
                                     richTextEditorState.insertMentionAtSuggestion(text = text, link = link)
                                 }
                                 is ResolvedSuggestion.Command -> {
-                                    richTextEditorState.replaceSuggestion(suggestion.command.command)
+                                    richTextEditorState.replaceSuggestion(suggestion.command.replacement ?: suggestion.command.command)
                                 }
                             }
                         } else if (markdownTextEditorState.currentSuggestion != null) {
