@@ -33,7 +33,7 @@ object TemaLook {
     val accents = listOf(
         // Lime is the default compound palette of TEMA, nothing to override.
         TemaAccent("Лайм", null, null, null),
-        TemaAccent("Фиолетовый", Color(0xFFA78BFA), Color(0xFF3F2A78), Color(0xFF231A3D)),
+        TemaAccent("Фиолетовый", Color(0xFF8B5CF6), Color(0xFF6D3FE0), Color(0xFF231A3D)),
         TemaAccent("Синий", Color(0xFF60A5FA), Color(0xFF1E3A6E), Color(0xFF15233D)),
         TemaAccent("Оранжевый", Color(0xFFFB923C), Color(0xFF6E3410), Color(0xFF3A2112)),
         TemaAccent("Розовый", Color(0xFFF472B6), Color(0xFF6E1F48), Color(0xFF3A1729)),
@@ -42,6 +42,7 @@ object TemaLook {
 
     val wallpapers = listOf(
         TemaWallpaper("Без обоев", null),
+        TemaWallpaper("TEMA", listOf(Color(0xFF1A1426), Color(0xFF14141C), Color(0xFF0B0B10))),
         TemaWallpaper("Ночь", listOf(Color(0xFF0B0D14), Color(0xFF1B1F3A))),
         TemaWallpaper("Закат", listOf(Color(0xFF1A0F1F), Color(0xFF3A1A2A), Color(0xFF4A2A1A))),
         TemaWallpaper("Океан", listOf(Color(0xFF061A24), Color(0xFF0B2E3D))),
@@ -49,9 +50,9 @@ object TemaLook {
         TemaWallpaper("Аврора", listOf(Color(0xFF0B0D14), Color(0xFF17304A), Color(0xFF2A1A4A))),
     )
 
-    var accentIndex by mutableIntStateOf(0)
+    var accentIndex by mutableIntStateOf(1)
         private set
-    var wallpaperIndex by mutableIntStateOf(0)
+    var wallpaperIndex by mutableIntStateOf(1)
         private set
 
     private var loaded = false
@@ -60,8 +61,9 @@ object TemaLook {
         if (loaded) return
         loaded = true
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        accentIndex = prefs.getInt(KEY_ACCENT, 0).coerceIn(accents.indices)
-        wallpaperIndex = prefs.getInt(KEY_WALLPAPER, 0).coerceIn(wallpapers.indices)
+        // Purple and the TEMA wallpaper are the defaults, like in the prototype.
+        accentIndex = prefs.getInt(KEY_ACCENT, 1).coerceIn(accents.indices)
+        wallpaperIndex = prefs.getInt(KEY_WALLPAPER, 1).coerceIn(wallpapers.indices)
     }
 
     fun setAccent(context: Context, index: Int) {
@@ -75,6 +77,9 @@ object TemaLook {
     }
 
     val accent: TemaAccent get() = accents[accentIndex]
+
+    /** Bubbles of the other people: a neutral graphite, as in the prototype. */
+    val otherBubble: Color get() = if (accent.strong == null) Color(0xFF2A2D36) else Color(0xFF23232F)
 
     fun wallpaperBrush(): Brush? = wallpapers[wallpaperIndex].colors?.let { Brush.verticalGradient(it) }
 

@@ -55,6 +55,10 @@ private fun isSystemThemeDark(): Boolean {
 fun Flow<String?>.mapToTheme(allowBlackTheme: Boolean): Flow<Theme> = map {
     when (it) {
         null -> Theme.Dark
-        else -> Theme.valueOf(it)
+        // TEMA is always dark, like its prototype: light and system themes fall back to dark.
+        else -> when (val theme = Theme.valueOf(it)) {
+            Theme.Black -> theme
+            else -> Theme.Dark
+        }
     }.coerceBlackTheme(allowBlackTheme)
 }
