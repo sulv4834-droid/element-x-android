@@ -135,37 +135,37 @@ private fun AttachmentSourcePickerMenu(
         action()
     }
     val tiles = buildList {
-        add(AttachTile(CompoundIcons.Image(), tint = Color(0xFF4FA3FF), labelRes = R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
-        add(AttachTile(CompoundIcons.TakePhotoSolid(), tint = Color(0xFF8B5CF6), labelRes = R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
-        add(AttachTile(CompoundIcons.VideoCallSolid(), tint = Color(0xFFFF5C7A), labelRes = R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
-        add(AttachTile(CompoundIcons.Attachment(), tint = Color(0xFF7B61FF), labelRes = R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
+        add(AttachTile(CompoundIcons.Image(), tint = Color(0xFF7DB8FF), labelRes = R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
+        add(AttachTile(CompoundIcons.TakePhotoSolid(), tint = Color(0xFFB79CFF), labelRes = R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
+        add(AttachTile(CompoundIcons.VideoCallSolid(), tint = Color(0xFFFF8FA3), labelRes = R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
+        add(AttachTile(CompoundIcons.Attachment(), tint = Color(0xFF9AA6FF), labelRes = R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
         if (state.canShareLocation) {
             add(
-                AttachTile(CompoundIcons.LocationPinSolid(), tint = Color(0xFF3DDC97), labelRes = R.string.screen_tema_attach_location) {
+                AttachTile(CompoundIcons.LocationPinSolid(), tint = Color(0xFF6EE7B7), labelRes = R.string.screen_tema_attach_location) {
                     state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
                     onSendLocationClick()
                 }
             )
         }
         add(
-            AttachTile(CompoundIcons.Polls(), tint = Color(0xFFFF9F1C), labelRes = R.string.screen_tema_attach_poll) {
+            AttachTile(CompoundIcons.Polls(), tint = Color(0xFFFFC078), labelRes = R.string.screen_tema_attach_poll) {
                 state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
                 onCreatePollClick()
             }
         )
-        add(AttachTile(CompoundIcons.Sticker(), tint = Color(0xFFFF7AD9), labelRes = R.string.screen_tema_attach_stickers, selected = expanded == "stickers") {
+        add(AttachTile(CompoundIcons.Sticker(), tint = Color(0xFFF9A8D4), labelRes = R.string.screen_tema_attach_stickers, selected = expanded == "stickers") {
             expanded = if (expanded == "stickers") null else "stickers"
         })
         add(
-            AttachTile(CompoundIcons.VisibilityOff(), tint = Color(0xFFB18CFF), labelRes = R.string.screen_tema_attach_hidden) {
+            AttachTile(CompoundIcons.VisibilityOff(), tint = Color(0xFFC4B5FD), labelRes = R.string.screen_tema_attach_hidden) {
                 dismissThen { state.eventSink(MessageComposerEvent.InsertEmoji("/spoiler ")) }
             }
         )
-        add(AttachTile(CompoundIcons.Time(), tint = Color(0xFFFF5E57), labelRes = R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
-        add(AttachTile(CompoundIcons.FavouriteSolid(), tint = Color(0xFFF5B400), labelRes = R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
-        add(AttachTile(CompoundIcons.LockSolid(), tint = Color(0xFFFF9F43), labelRes = R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
+        add(AttachTile(CompoundIcons.Time(), tint = Color(0xFFFCA5A5), labelRes = R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
+        add(AttachTile(CompoundIcons.FavouriteSolid(), tint = Color(0xFFFDE68A), labelRes = R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
+        add(AttachTile(CompoundIcons.LockSolid(), tint = Color(0xFFFDBA8C), labelRes = R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
         if (enableTextFormatting) {
-            add(AttachTile(CompoundIcons.TextFormatting(), tint = Color(0xFF8E8EA0), labelRes = R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
+            add(AttachTile(CompoundIcons.TextFormatting(), tint = Color(0xFFCBD5E1), labelRes = R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
         }
     }
     Column(
@@ -230,28 +230,25 @@ private fun AttachTileView(tile: AttachTile, modifier: Modifier = Modifier) {
     ) {
         Box(
             modifier = Modifier
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(lerp(tile.tint, Color.White, 0.28f), tile.tint, lerp(tile.tint, Color.Black, 0.18f)),
-                    )
-                )
-                .then(if (tile.selected) Modifier.border(3.dp, Color.White, CircleShape) else Modifier),
+                .size(56.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF181822))
+                .background(tile.tint.copy(alpha = if (tile.selected) 0.30f else 0.12f))
+                .border(1.dp, tile.tint.copy(alpha = if (tile.selected) 0.6f else 0.22f), RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = tile.icon,
                 contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(26.dp),
+                tint = tile.tint,
+                modifier = Modifier.size(24.dp),
             )
         }
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(tile.labelRes),
-            style = ElementTheme.typography.fontBodyMdRegular,
-            color = ElementTheme.colors.textPrimary,
+            style = ElementTheme.typography.fontBodySmMedium,
+            color = ElementTheme.colors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
