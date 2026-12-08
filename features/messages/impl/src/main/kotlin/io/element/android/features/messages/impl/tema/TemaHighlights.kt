@@ -46,6 +46,12 @@ object TemaHighlightRequests {
     val request = MutableStateFlow<TemaHighlightRequest?>(null)
 }
 
+/** Glow color around the bubble of a highlighted message, null when it is not highlighted. */
+val LocalTemaBubbleGlow = staticCompositionLocalOf<Color?> { null }
+
+/** True inside the colored bubble of an own message, where secondary content is drawn in white. */
+val LocalTemaMineBubble = staticCompositionLocalOf { false }
+
 /** Highlighted messages of the current room: event id to color index. */
 val LocalTemaHighlights = staticCompositionLocalOf<Map<String, Int>> { emptyMap() }
 

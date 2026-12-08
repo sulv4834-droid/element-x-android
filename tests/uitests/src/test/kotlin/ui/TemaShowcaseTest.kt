@@ -41,6 +41,8 @@ private val showcaseMethods = mapOf(
     "LockScreenSettingsViewPreview" to 1,
     "RoomPinGateViewPreview" to 1,
     "CallHistoryViewPreview" to 1,
+    "TemaHighlightedRowsPreview" to 1,
+    "TemaAttachmentMenuPreview" to 1,
 )
 
 object TemaShowcasePreviewProvider : TestParameterValuesProvider() {

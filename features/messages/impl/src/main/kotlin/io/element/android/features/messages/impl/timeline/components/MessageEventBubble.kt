@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
+import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -92,6 +95,8 @@ fun MessageEventBubble(
     val yOffsetPx = -(NEGATIVE_MARGIN_FOR_BUBBLE + avatarRadius).toPx()
 
     val updatedBorderColor by rememberUpdatedState(borderColor)
+    val temaGlow = LocalTemaBubbleGlow.current
+    val updatedGlow by rememberUpdatedState(temaGlow)
     BoxWithConstraints(
         modifier = modifier
             .drawWithCache {
@@ -99,6 +104,12 @@ fun MessageEventBubble(
                 val outline = bubbleShape.createOutline(size, layoutDirection, this)
 
                 onDrawWithContent {
+                    // TEMA: a highlighted message glows around its bubble.
+                    updatedGlow?.let { glow ->
+                        drawOutline(outline, glow.copy(alpha = 0.18f), style = Stroke(width = 14.dp.toPx()))
+                        drawOutline(outline, glow.copy(alpha = 0.35f), style = Stroke(width = 8.dp.toPx()))
+                        drawOutline(outline, glow.copy(alpha = 0.7f), style = Stroke(width = 4.dp.toPx()))
+                    }
                     // Draw the contents in a layer to be able to clip them with the same outline
                     // For some reason, doing this clipping outside a layer messes up with the touch events
                     drawInLayer(
@@ -114,6 +125,7 @@ fun MessageEventBubble(
 
                         // Draw border color, if any
                         updatedBorderColor?.let { drawOutline(outline, it, style = Stroke(width = 1.dp.toPx())) }
+                        updatedGlow?.let { drawOutline(outline, it, style = Stroke(width = 3.dp.toPx())) }
 
                         // And then clip the top start corner if needed to make room for the avatar
                         if (cutTopStart) {
@@ -144,8 +156,11 @@ fun MessageEventBubble(
                         .toDp()
                 )
                 .then(clickableModifier),
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalTemaMineBubble provides (state.isMine && customBackgroundColor == null)) {
+                content()
+            }
+        }
     }
 }
 

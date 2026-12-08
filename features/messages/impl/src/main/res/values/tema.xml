@@ -34,4 +34,17 @@
     <string name="screen_tema_highlights_title">Highlighted messages</string>
     <string name="screen_tema_highlights_hint">Only you can see highlights. Tap a message to jump to it.</string>
     <string name="screen_tema_highlights_empty">No highlights yet. Long-press a message and tap «Highlight».</string>
+    <string name="screen_tema_attach_camera">Camera</string>
+    <string name="screen_tema_attach_video">Video</string>
+    <string name="screen_tema_attach_gallery">Gallery</string>
+    <string name="screen_tema_attach_file">File</string>
+    <string name="screen_tema_attach_location">Location</string>
+    <string name="screen_tema_attach_poll">Poll</string>
+    <string name="screen_tema_attach_quick">Replies «/»</string>
+    <string name="screen_tema_attach_stickers">Stickers</string>
+    <string name="screen_tema_attach_hidden">Hidden</string>
+    <string name="screen_tema_attach_later">Later</string>
+    <string name="screen_tema_attach_highlights">Starred</string>
+    <string name="screen_tema_attach_notes">Notes</string>
+    <string name="screen_tema_attach_format">Format</string>
 </resources>

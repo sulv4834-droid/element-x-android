@@ -8,6 +8,20 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import io.element.android.libraries.designsystem.theme.components.Icon
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.imePadding
@@ -102,6 +116,7 @@ internal fun AttachmentsBottomSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AttachmentSourcePickerMenu(
     state: MessageComposerState,
@@ -109,149 +124,182 @@ private fun AttachmentSourcePickerMenu(
     onCreatePollClick: () -> Unit,
     enableTextFormatting: Boolean,
 ) {
+    val extras = LocalTemaComposerExtras.current
+    var expanded by remember { mutableStateOf<String?>(null) }
+    fun dismissThen(action: () -> Unit) {
+        state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+        action()
+    }
+    val tiles = buildList {
+        add(AttachTile(CompoundIcons.TakePhoto(), R.string.screen_tema_attach_camera) { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) })
+        add(AttachTile(CompoundIcons.VideoCall(), R.string.screen_tema_attach_video) { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) })
+        add(AttachTile(CompoundIcons.Image(), R.string.screen_tema_attach_gallery) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) })
+        add(AttachTile(CompoundIcons.Attachment(), R.string.screen_tema_attach_file) { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) })
+        if (state.canShareLocation) {
+            add(
+                AttachTile(CompoundIcons.LocationPin(), R.string.screen_tema_attach_location) {
+                    state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
+                    onSendLocationClick()
+                }
+            )
+        }
+        add(
+            AttachTile(CompoundIcons.Polls(), R.string.screen_tema_attach_poll) {
+                state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
+                onCreatePollClick()
+            }
+        )
+        add(AttachTile(CompoundIcons.Reply(), R.string.screen_tema_attach_quick, selected = expanded == "quick") { expanded = if (expanded == "quick") null else "quick" })
+        add(AttachTile(CompoundIcons.Sticker(), R.string.screen_tema_attach_stickers, selected = expanded == "stickers") {
+            expanded = if (expanded == "stickers") null else "stickers"
+        })
+        add(
+            AttachTile(CompoundIcons.VisibilityOff(), R.string.screen_tema_attach_hidden) {
+                dismissThen { state.eventSink(MessageComposerEvent.InsertEmoji("/spoiler ")) }
+            }
+        )
+        add(AttachTile(CompoundIcons.Time(), R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) })
+        add(AttachTile(CompoundIcons.Favourite(), R.string.screen_tema_attach_highlights) { dismissThen(extras.onHighlightsClick) })
+        add(AttachTile(CompoundIcons.Lock(), R.string.screen_tema_attach_notes) { dismissThen(extras.onNoteClick) })
+        if (enableTextFormatting) {
+            add(AttachTile(CompoundIcons.TextFormatting(), R.string.screen_tema_attach_format) { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) })
+        }
+    }
     Column(
         modifier = Modifier
             .navigationBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        ListItem(
-            onClick = { state.eventSink(MessageComposerEvent.PickAttachmentSource.PhotoFromCamera) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.TakePhoto())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_camera_photo)) },
-        )
-        ListItem(
-            onClick = { state.eventSink(MessageComposerEvent.PickAttachmentSource.VideoFromCamera) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VideoCall())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_camera_video)) },
-        )
-        ListItem(
-            onClick = { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromGallery) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Image())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_gallery)) },
-        )
-        ListItem(
-            onClick = { state.eventSink(MessageComposerEvent.PickAttachmentSource.FromFiles) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Attachment())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_files)) },
-        )
-        if (state.canShareLocation) {
-            ListItem(
-                onClick = {
-                    state.eventSink(MessageComposerEvent.PickAttachmentSource.Location)
-                    onSendLocationClick()
-                },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.LocationPin())),
-                content = { Text(stringResource(R.string.screen_room_attachment_source_location)) },
-            )
+        tiles.chunked(4).forEach { rowTiles ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                rowTiles.forEach { tile ->
+                    AttachTileView(tile, modifier = Modifier.weight(1f))
+                }
+                repeat(4 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
-        ListItem(
-            onClick = {
-                state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
-                onCreatePollClick()
-            },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Polls())),
-            content = { Text(stringResource(R.string.screen_room_attachment_source_poll)) },
-        )
-        TemaComposerTools(state)
-        if (enableTextFormatting) {
-            ListItem(
-                onClick = { state.eventSink(MessageComposerEvent.ToggleTextFormatting(enabled = true)) },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.TextFormatting())),
-                content = { Text(stringResource(R.string.screen_room_attachment_text_formatting)) },
-            )
+        when (expanded) {
+            "quick" -> Column(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(ElementTheme.colors.bgSubtleSecondary)
+            ) {
+                extras.quickReplies.forEach { reply ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                state.eventSink(MessageComposerEvent.InsertEmoji(reply.text))
+                                state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+                            }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "/" + reply.key,
+                            style = ElementTheme.typography.fontBodyMdMedium,
+                            color = ElementTheme.colors.textActionAccent,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = reply.text,
+                            style = ElementTheme.typography.fontBodyMdRegular,
+                            color = ElementTheme.colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            "stickers" -> FlowRow(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(ElementTheme.colors.bgSubtleSecondary)
+                    .padding(6.dp)
+            ) {
+                TEMA_STICKERS.forEach { sticker ->
+                    Text(
+                        text = sticker,
+                        style = TextStyle(fontSize = 30.sp),
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                extras.onSendSticker(sticker)
+                                state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+                            }
+                            .wrapContentSize(Alignment.Center),
+                    )
+                }
+            }
         }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+private class AttachTile(
+    val icon: ImageVector,
+    val labelRes: Int,
+    val selected: Boolean = false,
+    val onClick: () -> Unit,
+)
+
 @Composable
-private fun TemaComposerTools(state: MessageComposerState) {
-    val extras = LocalTemaComposerExtras.current
-    var expanded by remember { mutableStateOf<String?>(null) }
-    ListItem(
-        onClick = { expanded = if (expanded == "quick") null else "quick" },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Reply())),
-        content = { Text(stringResource(R.string.screen_tema_quick_replies)) },
-    )
-    if (expanded == "quick") {
-        extras.quickReplies.forEach { reply ->
-            ListItem(
-                onClick = {
-                    state.eventSink(MessageComposerEvent.InsertEmoji(reply.text))
-                    state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                },
-                content = {
-                    Text(
-                        text = "/" + reply.key + " — " + reply.text,
-                        style = ElementTheme.typography.fontBodyMdRegular,
-                        color = ElementTheme.colors.textSecondary,
-                        modifier = Modifier.padding(start = 40.dp),
-                    )
-                },
+private fun AttachTileView(tile: AttachTile, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = tile.onClick)
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (tile.selected) ElementTheme.colors.bgAccentRest else ElementTheme.colors.bgAccentSubtle),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = tile.icon,
+                contentDescription = null,
+                tint = if (tile.selected) Color.White else ElementTheme.colors.iconAccentPrimary,
+                modifier = Modifier.size(24.dp),
             )
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(tile.labelRes),
+            style = ElementTheme.typography.fontBodySmMedium,
+            color = ElementTheme.colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
-    ListItem(
-        onClick = { expanded = if (expanded == "stickers") null else "stickers" },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Sticker())),
-        content = { Text(stringResource(R.string.screen_tema_stickers)) },
-    )
-    if (expanded == "stickers") {
-        FlowRow(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            TEMA_STICKERS.forEach { sticker ->
-                Text(
-                    text = sticker,
-                    style = androidx.compose.ui.text.TextStyle(fontSize = 34.sp),
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clickable {
-                            extras.onSendSticker(sticker)
-                            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                        }
-                        .wrapContentSize(Alignment.Center),
-                )
-            }
-        }
-    }
-    ListItem(
-        onClick = {
-            state.eventSink(MessageComposerEvent.InsertEmoji("/spoiler "))
-            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-        },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VisibilityOff())),
-        content = { Text(stringResource(R.string.screen_tema_hidden_text)) },
-    )
-    ListItem(
-        onClick = {
-            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-            extras.onScheduleClick()
-        },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Time())),
-        content = { Text(stringResource(R.string.screen_tema_schedule_title)) },
-    )
-    ListItem(
-        onClick = {
-            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-            extras.onHighlightsClick()
-        },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Favourite())),
-        content = { Text(stringResource(R.string.screen_tema_highlights_title)) },
-    )
-    ListItem(
-        onClick = {
-            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-            extras.onNoteClick()
-        },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Lock())),
-        content = { Text(stringResource(R.string.screen_tema_notes_title)) },
-    )
 }
 
 @PreviewsDayNight
 @Composable
 internal fun AttachmentsBottomSheetPreview() = ElementPreview(fillMaxSize = true) {
     AttachmentsBottomSheet(
+        state = aMessageComposerState(
+            canShareLocation = true,
+            showAttachmentSourcePicker = true,
+        ),
+        onSendLocationClick = {},
+        onCreatePollClick = {},
+        enableTextFormatting = true,
+    )
+}
+
+@PreviewsDayNight
+@Composable
+internal fun TemaAttachmentMenuPreview() = ElementPreview {
+    AttachmentSourcePickerMenu(
         state = aMessageComposerState(
             canShareLocation = true,
             showAttachmentSourcePicker = true,

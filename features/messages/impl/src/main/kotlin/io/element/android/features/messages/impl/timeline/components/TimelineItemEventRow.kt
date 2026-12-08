@@ -9,7 +9,8 @@
 package io.element.android.features.messages.impl.timeline.components
 
 import io.element.android.features.messages.impl.tema.LocalTemaHighlights
-import io.element.android.features.messages.impl.tema.temaHighlight
+import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
+import io.element.android.features.messages.impl.tema.highlightColor
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -266,10 +267,10 @@ fun TimelineItemEventRow(
     )
 
     val temaHighlightIndex = event.eventId?.let { LocalTemaHighlights.current[it.value] }
+    CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { highlightColor(it) }) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .temaHighlight(temaHighlightIndex)
             .semantics { customActions = accessibilityActions }
     ) {
         if (event.groupPosition.isNew()) {
@@ -384,6 +385,7 @@ fun TimelineItemEventRow(
                 .padding(top = 4.dp)
                 .hiddenFromAccessibilityWhile(isSelectionToggle)
         )
+    }
     }
 }
 
@@ -1343,5 +1345,40 @@ internal fun ThreadSummaryViewPreview() {
             isOutgoing = true,
             onClick = {},
         )
+    }
+}
+
+@PreviewsDayNight
+@Composable
+internal fun TemaHighlightedRowsPreview() = ElementPreview {
+    CompositionLocalProvider(
+        LocalTemaHighlights provides mapOf("\$tema1" to 0, "\$tema3" to 2),
+    ) {
+        Column {
+            ATimelineItemEventRow(
+                event = aTimelineItemEvent(
+                    eventId = EventId("\$tema1"),
+                    isMine = true,
+                    content = aTimelineItemTextContent(body = "Есть кто?"),
+                    groupPosition = TimelineItemGroupPosition.First,
+                ),
+            )
+            ATimelineItemEventRow(
+                event = aTimelineItemEvent(
+                    eventId = EventId("\$tema2"),
+                    isMine = true,
+                    content = aTimelineItemTextContent(body = "Обычное сообщение"),
+                    groupPosition = TimelineItemGroupPosition.Last,
+                ),
+            )
+            ATimelineItemEventRow(
+                event = aTimelineItemEvent(
+                    eventId = EventId("\$tema3"),
+                    isMine = false,
+                    content = aTimelineItemTextContent(body = "Важное: встреча завтра в 10:00"),
+                    groupPosition = TimelineItemGroupPosition.First,
+                ),
+            )
+        }
     }
 }

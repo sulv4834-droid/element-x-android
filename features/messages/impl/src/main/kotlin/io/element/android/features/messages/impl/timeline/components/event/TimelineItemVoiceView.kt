@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components.event
 
+import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -137,7 +140,7 @@ fun TimelineItemVoiceView(
             )
             Text(
                 text = time,
-                color = ElementTheme.colors.textSecondary,
+                color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.8f) else ElementTheme.colors.textSecondary,
                 style = ElementTheme.typography.fontBodySmMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -148,6 +151,8 @@ fun TimelineItemVoiceView(
             showCursor = state.showCursor,
             playbackProgress = state.progress,
             waveform = content.waveform,
+            brush = SolidColor(if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.4f) else ElementTheme.colors.iconQuaternary),
+            progressBrush = SolidColor(if (LocalTemaMineBubble.current) Color.White else ElementTheme.colors.iconAccentPrimary),
             modifier = Modifier
                 .weight(1f)
                 .height(34.dp),
@@ -274,11 +279,11 @@ private fun CustomIconButton(
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .background(color = ElementTheme.colors.bgCanvasDefault, shape = CircleShape)
+            .background(color = if (LocalTemaMineBubble.current) Color.White else ElementTheme.colors.iconAccentPrimary, shape = CircleShape)
             .size(36.dp),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
-            contentColor = ElementTheme.colors.iconSecondary,
+            contentColor = if (LocalTemaMineBubble.current) ElementTheme.colors.iconAccentPrimary else Color.White,
             disabledContentColor = ElementTheme.colors.iconDisabled,
         ),
         content = content,

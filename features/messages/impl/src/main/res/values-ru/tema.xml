@@ -34,4 +34,17 @@
     <string name="screen_tema_highlights_title">Выделенные сообщения</string>
     <string name="screen_tema_highlights_hint">Выделения видите только вы. Нажмите на сообщение, чтобы перейти к нему.</string>
     <string name="screen_tema_highlights_empty">Пока ничего не выделено. Зажмите сообщение и выберите «Выделить».</string>
+    <string name="screen_tema_attach_camera">Камера</string>
+    <string name="screen_tema_attach_video">Видео</string>
+    <string name="screen_tema_attach_gallery">Галерея</string>
+    <string name="screen_tema_attach_file">Файл</string>
+    <string name="screen_tema_attach_location">Место</string>
+    <string name="screen_tema_attach_poll">Опрос</string>
+    <string name="screen_tema_attach_quick">Ответы «/»</string>
+    <string name="screen_tema_attach_stickers">Стикеры</string>
+    <string name="screen_tema_attach_hidden">Скрытый</string>
+    <string name="screen_tema_attach_later">Позже</string>
+    <string name="screen_tema_attach_highlights">Выделенные</string>
+    <string name="screen_tema_attach_notes">Заметки</string>
+    <string name="screen_tema_attach_format">Формат</string>
 </resources>
