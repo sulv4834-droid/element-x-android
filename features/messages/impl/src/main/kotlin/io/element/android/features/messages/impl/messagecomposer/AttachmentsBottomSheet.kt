@@ -202,7 +202,7 @@ private fun TemaComposerTools(state: MessageComposerState) {
             TEMA_STICKERS.forEach { sticker ->
                 Text(
                     text = sticker,
-                    fontSize = 34.sp,
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 34.sp),
                     modifier = Modifier
                         .size(56.dp)
                         .clickable {
@@ -214,6 +214,14 @@ private fun TemaComposerTools(state: MessageComposerState) {
             }
         }
     }
+    ListItem(
+        onClick = {
+            state.eventSink(MessageComposerEvent.InsertEmoji("/spoiler "))
+            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
+        },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VisibilityOff())),
+        content = { Text(stringResource(R.string.screen_tema_hidden_text)) },
+    )
     ListItem(
         onClick = {
             state.eventSink(MessageComposerEvent.DismissAttachmentMenu)

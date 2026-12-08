@@ -10,6 +10,8 @@ package io.element.android.libraries.slashcommands.impl
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.preferences.api.store.ChatToolsStore
+import kotlinx.coroutines.flow.first
 import io.element.android.libraries.matrix.api.core.MatrixPatterns
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.RoomIdOrAlias
@@ -28,6 +30,7 @@ class CommandParser(
     private val appPreferencesStore: AppPreferencesStore,
     private val featureFlagService: FeatureFlagService,
     private val stringProvider: StringProvider,
+    private val chatToolsStore: ChatToolsStore? = null,
 ) {
     /**
      * Convert the text message into a Slash command.
@@ -342,6 +345,14 @@ class CommandParser(
                     error("Application crashed from user demand")
                 }
                 else -> {
+                    // TEMA: a quick reply, like "/thanks", is replaced by its text.
+                    val quickReply = chatToolsStore?.quickRepliesFlow()?.first()
+                        ?.firstOrNull { "/" + it.key == slashCommand }
+                    if (quickReply != null) {
+                        return SlashCommand.SendPlainText(
+                            message = if (message.isNotEmpty()) quickReply.text + " " + message else quickReply.text
+                        )
+                    }
                     // Unknown command
                     SlashCommand.ErrorUnknownSlashCommand(
                         stringProvider.getString(R.string.slash_command_unrecognized, slashCommand)

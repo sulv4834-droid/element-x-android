@@ -156,6 +156,7 @@ class DefaultHtmlMessageParser(
                 TAG_CODE -> appendInlineCode(element)
                 TAG_A -> appendLink(element)
                 TAG_MX_REPLY -> Unit
+                TAG_SPAN if element.hasAttr(ATTR_MX_SPOILER) -> appendSpoiler(element)
                 // Unknown inline wrapper: keep its text so nothing is dropped.
                 else -> appendChildren(element)
             }
@@ -183,6 +184,18 @@ class DefaultHtmlMessageParser(
                 builder.addStyle(InlineCodeSpanStyle, start, builder.length)
                 builder.addStringAnnotation(INLINE_CODE_ANNOTATION_TAG, "", start, builder.length)
             }
+        }
+
+        /**
+         * TEMA: hidden text. The text is replaced by dots and kept in a link annotation,
+         * so that tapping it shows the text.
+         */
+        private fun appendSpoiler(element: Element) {
+            val hidden = element.text()
+            if (hidden.isEmpty()) return
+            val start = builder.length
+            builder.append("▒".repeat(hidden.length.coerceIn(3, 12)))
+            builder.addStringAnnotation(LINK_ANNOTATION_TAG, SPOILER_URL_PREFIX + java.net.URLEncoder.encode(hidden, "UTF-8"), start, builder.length)
         }
 
         private fun appendLink(element: Element) {
@@ -267,5 +280,10 @@ private const val TAG_STRIKE = "strike"
 private const val TAG_CODE = "code"
 private const val TAG_A = "a"
 private const val TAG_MX_REPLY = "mx-reply"
+private const val TAG_SPAN = "span"
+private const val ATTR_MX_SPOILER = "data-mx-spoiler"
+
+/** TEMA: link prefix of hidden text, handled by the messages screen. */
+const val SPOILER_URL_PREFIX = "tema-spoiler:"
 
 private const val MENTION_ID_PREFIX = "mention_"

@@ -239,7 +239,8 @@ fun TimelineView(
             }
         }
         ProvideTimelineEventRendererConfig(composeLocalTimelineEventRendererConfig) {
-        Box(modifier) {
+        val temaWallpaper = io.element.android.libraries.designsystem.theme.TemaLook.wallpaperBrush()
+        Box(if (temaWallpaper != null && !ElementTheme.isLightTheme) modifier.background(temaWallpaper) else modifier) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

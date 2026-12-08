@@ -76,6 +76,10 @@ fun ElementThemeApp(
             }
         )
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    remember { TemaLook.load(context.applicationContext) }
+    val accentIndex = TemaLook.accentIndex
+    val temaDark = remember(compoundDark, accentIndex) { TemaLook.applyTo(compoundDark) }
     CompositionLocalProvider(
         LocalBuildMeta provides buildMeta,
     ) {
@@ -83,7 +87,7 @@ fun ElementThemeApp(
             theme = theme,
             content = content,
             compoundLight = compoundLight,
-            compoundDark = compoundDark,
+            compoundDark = temaDark,
         )
     }
 }

@@ -21,4 +21,6 @@
     <string name="screen_tema_notes_hint">Эти заметки видите только вы. Они хранятся на телефоне и никуда не отправляются.</string>
     <string name="screen_tema_notes_add">Добавить заметку</string>
     <string name="screen_tema_notes_delete">Удалить заметку</string>
+    <string name="screen_tema_hidden_text">Скрытый текст (видно по нажатию)</string>
+    <string name="screen_tema_spoiler_title">Скрытый текст</string>
 </resources>

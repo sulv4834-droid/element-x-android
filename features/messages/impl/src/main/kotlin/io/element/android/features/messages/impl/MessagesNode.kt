@@ -23,6 +23,7 @@ import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
+import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.rememberCoroutineScope
@@ -99,6 +100,8 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+private const val SPOILER_PREFIX = "tema-spoiler:"
+
 @ContributesNode(RoomScope::class)
 @AssistedInject
 class MessagesNode(
@@ -128,6 +131,7 @@ class MessagesNode(
     ) : NodeInputs
 
     private val inputs = inputs<Inputs>()
+    private val revealedSpoiler = mutableStateOf<String?>(null)
     private val callback: Callback = callback()
 
     private val timelinePresenter = timelinePresenterFactory.create(timelineController = timelineController, this)
@@ -189,6 +193,10 @@ class MessagesNode(
         eventSink: (TimelineEvent) -> Unit,
         customTab: Boolean
     ) {
+        if (url.startsWith(SPOILER_PREFIX)) {
+            revealedSpoiler.value = java.net.URLDecoder.decode(url.removePrefix(SPOILER_PREFIX), "UTF-8")
+            return
+        }
         when (val permalink = permalinkParser.parse(url)) {
             is PermalinkData.UserLink -> {
                 // Open the room member profile, it will fallback to
@@ -331,6 +339,14 @@ class MessagesNode(
                 }
             },
         )
+        revealedSpoiler.value?.let { hidden ->
+            ErrorDialog(
+                title = context.getString(R.string.screen_tema_spoiler_title),
+                content = hidden,
+                submitText = context.getString(io.element.android.libraries.ui.strings.CommonStrings.action_close),
+                onSubmit = { revealedSpoiler.value = null },
+            )
+        }
         if (showSchedule) {
             ScheduleMessageDialogs(
                 onSchedule = { text, atMillis, onlyMe ->

@@ -20,4 +20,6 @@
   <string name="screen_tema_hidden_chats_off">"Set a secret code to hide chats from the list"</string>
   <string name="screen_tema_hidden_chats_message">"Choose a secret code of at least 4 characters. Hidden chats appear only after you type it in the chat search, until the app goes to the background. Leave empty to remove the code."</string>
   <string name="screen_tema_hidden_chats_error">"At least 4 characters"</string>
+    <string name="screen_tema_accent_title">Accent color</string>
+    <string name="screen_tema_wallpaper_title">Chat wallpaper</string>
 </resources>

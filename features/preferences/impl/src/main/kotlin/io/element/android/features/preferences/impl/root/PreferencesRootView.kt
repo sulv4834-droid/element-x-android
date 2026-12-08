@@ -20,6 +20,10 @@ import androidx.compose.runtime.Composable
 import io.element.android.libraries.designsystem.theme.components.ListItemStyle
 import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
 import io.element.android.libraries.designsystem.components.dialogs.TextFieldDialog
+import io.element.android.libraries.designsystem.components.dialogs.SingleSelectionDialog
+import io.element.android.libraries.designsystem.components.dialogs.ListOption
+import io.element.android.libraries.designsystem.theme.TemaLook
+import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -160,6 +164,7 @@ fun PreferencesRootView(
                 hasCode = hasHiddenChatsCode,
                 onSetCode = onSetHiddenChatsCode,
             )
+            TemaLookItems()
             // 'App settings' section
             AppSettingsSection(
                 state = state,
@@ -447,6 +452,46 @@ private fun HiddenChatsCodeItem(
                 onSetCode(it.ifBlank { null })
             },
             onDismissRequest = { showDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun TemaLookItems() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var dialog by remember { mutableStateOf<String?>(null) }
+    ListItem(
+        content = { Text(stringResource(id = R.string.screen_tema_accent_title)) },
+        supportingContent = { Text(TemaLook.accent.name) },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Theme())),
+        onClick = { dialog = "accent" },
+    )
+    ListItem(
+        content = { Text(stringResource(id = R.string.screen_tema_wallpaper_title)) },
+        supportingContent = { Text(TemaLook.wallpapers[TemaLook.wallpaperIndex].name) },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Image())),
+        onClick = { dialog = "wallpaper" },
+    )
+    when (dialog) {
+        "accent" -> SingleSelectionDialog(
+            title = stringResource(id = R.string.screen_tema_accent_title),
+            options = TemaLook.accents.map { ListOption(it.name) }.toImmutableList(),
+            initialSelection = TemaLook.accentIndex,
+            onSelectOption = {
+                TemaLook.setAccent(context, it)
+                dialog = null
+            },
+            onDismissRequest = { dialog = null },
+        )
+        "wallpaper" -> SingleSelectionDialog(
+            title = stringResource(id = R.string.screen_tema_wallpaper_title),
+            options = TemaLook.wallpapers.map { ListOption(it.name) }.toImmutableList(),
+            initialSelection = TemaLook.wallpaperIndex,
+            onSelectOption = {
+                TemaLook.setWallpaper(context, it)
+                dialog = null
+            },
+            onDismissRequest = { dialog = null },
         )
     }
 }

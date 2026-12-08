@@ -20,4 +20,6 @@
   <string name="screen_tema_hidden_chats_off">"Задайте секретный код, чтобы прятать чаты из списка"</string>
   <string name="screen_tema_hidden_chats_message">"Придумайте секретный код, минимум 4 символа. Скрытые чаты появятся, только когда вы введёте его в поиске чатов, и снова спрячутся, когда приложение свернут. Оставьте пустым, чтобы убрать код."</string>
   <string name="screen_tema_hidden_chats_error">"Минимум 4 символа"</string>
+    <string name="screen_tema_accent_title">Цвет приложения</string>
+    <string name="screen_tema_wallpaper_title">Обои чатов</string>
 </resources>
