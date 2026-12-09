@@ -13,7 +13,7 @@ object FirebaseConfig {
      * It is the push gateway for firebase.
      * Note: pusher_http_url should have path '/_matrix/push/v1/notify' -->
      */
-    const val PUSHER_HTTP_URL: String = "https://matrix.org/_matrix/push/v1/notify"
+    const val PUSHER_HTTP_URL: String = "https://77-216-202-188.sslip.io/_matrix/push/v1/notify"
 
     const val INDEX = 0
     const val NAME = "Firebase"
