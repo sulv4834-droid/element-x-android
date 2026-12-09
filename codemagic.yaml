@@ -7,6 +7,8 @@ workflows:
     environment:
       java: 21
       vars:
+        # Screenshots kept in Git LFS are not needed to build the APK.
+        GIT_LFS_SKIP_SMUDGE: 1
         GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options=-Xmx2g"
     cache:
       cache_paths:
