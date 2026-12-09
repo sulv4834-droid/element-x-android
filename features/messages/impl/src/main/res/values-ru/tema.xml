@@ -63,4 +63,7 @@
     <string name="screen_tema_vanish_off">Выкл</string>
     <string name="screen_tema_vanish_banner">Сообщения исчезнут через %1$s · нажмите, чтобы выключить</string>
     <string name="screen_tema_share_failed">Не удалось поделиться сообщением</string>
+    <string name="screen_tema_attach_circle">Видеокружок</string>
+    <string name="screen_tema_circle_hint">Нажмите красную кнопку, чтобы записать кружок</string>
+    <string name="screen_tema_circle_failed">Не удалось отправить кружок</string>
 </resources>

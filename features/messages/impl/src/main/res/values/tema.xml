@@ -63,4 +63,7 @@
     <string name="screen_tema_vanish_off">Off</string>
     <string name="screen_tema_vanish_banner">Messages disappear after %1$s · tap to turn off</string>
     <string name="screen_tema_share_failed">Could not share this message</string>
+    <string name="screen_tema_attach_circle">Video circle</string>
+    <string name="screen_tema_circle_hint">Tap the red button to record a circle</string>
+    <string name="screen_tema_circle_failed">Could not send the video circle</string>
 </resources>

@@ -28,7 +28,9 @@ import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.tema.TemaTextSelectionSheet
 import androidx.compose.runtime.DisposableEffect
 import io.element.android.features.messages.impl.tema.LocalTemaInlineNotes
+import io.element.android.features.messages.impl.tema.TemaCircleRecorderDialog
 import io.element.android.features.messages.impl.tema.TemaDisappearing
+import io.element.android.features.messages.impl.tema.sendTemaCircle
 import io.element.android.features.messages.impl.tema.TemaHiddenMode
 import io.element.android.features.messages.impl.tema.TemaShareRequests
 import io.element.android.features.messages.impl.tema.shareTemaEvent
@@ -347,6 +349,7 @@ class MessagesNode(
         var showSchedule by remember { mutableStateOf(false) }
         var showNotes by remember { mutableStateOf(false) }
         var showHighlights by remember { mutableStateOf(false) }
+        var showCircleRecorder by remember { mutableStateOf(false) }
         val hiddenModeEnabled by TemaHiddenMode.enabled.collectAsState()
         val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         val highlightRequest by TemaHighlightRequests.request.collectAsState()
@@ -369,6 +372,7 @@ class MessagesNode(
                     disappearingMessagesStore.setTimer(room.roomId.value, seconds)
                 }
             },
+            onCircleClick = { showCircleRecorder = true },
             onSendSticker = { sticker ->
                 sessionCoroutineScope.launch {
                     room.liveTimeline.sendMessage(body = sticker, htmlBody = null, intentionalMentions = emptyList())
@@ -403,6 +407,19 @@ class MessagesNode(
                     }
                 },
                 onDismiss = { showSchedule = false },
+            )
+        }
+        if (showCircleRecorder) {
+            TemaCircleRecorderDialog(
+                onRecorded = { file ->
+                    showCircleRecorder = false
+                    sessionCoroutineScope.launch {
+                        sendTemaCircle(room.liveTimeline, file).onFailure {
+                            Toast.makeText(context, context.getString(R.string.screen_tema_circle_failed), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
+                onDismiss = { showCircleRecorder = false },
             )
         }
         LaunchedEffect(Unit) {

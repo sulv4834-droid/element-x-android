@@ -53,6 +53,7 @@ data class TemaComposerExtras(
     /** Lifetime of the messages sent in this chat, in seconds, or null when disappearing messages are off. */
     val disappearingSeconds: Long? = null,
     val onDisappearingChange: (Long?) -> Unit = {},
+    val onCircleClick: () -> Unit = {},
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }

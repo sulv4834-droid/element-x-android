@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import io.element.android.features.messages.impl.tema.isTemaCircle
 import androidx.compose.ui.layout.layout
 import io.element.android.features.messages.impl.utils.containsOnlyEmojis
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextContent
@@ -625,7 +626,8 @@ private fun TimelineItemEventRowContent(
             } ?: onLongClick,
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
-                (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true
+                (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||
+                    (event.content as? TimelineItemVideoContent)?.isTemaCircle() == true
             },
             borderColor = borderColor,
         ) {

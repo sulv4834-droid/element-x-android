@@ -8,6 +8,8 @@
 
 package io.element.android.features.messages.impl.timeline.components.event
 
+import io.element.android.features.messages.impl.tema.TemaCircleVideoView
+import io.element.android.features.messages.impl.tema.isTemaCircle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -67,6 +69,11 @@ fun TimelineItemVideoView(
     contentValidationState: ContentValidationState,
     modifier: Modifier = Modifier,
 ) {
+    // TEMA: round videos are drawn as a circle, like in Telegram.
+    if (content.isTemaCircle() && !hideMediaContent) {
+        TemaCircleVideoView(content = content, onContentClick = onContentClick, onLongClick = onLongClick, modifier = modifier)
+        return
+    }
     val isTalkbackActive = isTalkbackActive()
     val a11yLabel = stringResource(CommonStrings.common_video)
     val description = content.caption?.let { "$a11yLabel: $it" } ?: a11yLabel
