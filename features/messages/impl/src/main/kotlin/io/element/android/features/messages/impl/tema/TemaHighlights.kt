@@ -47,6 +47,15 @@ data class TemaHighlightRequest(val eventId: String, val preview: String)
 /** Bridges the long-press action of the presenter to the color picker of the messages screen. */
 object TemaHighlightRequests {
     val request = MutableStateFlow<TemaHighlightRequest?>(null)
+
+    /** Turns the glow of [event] on, or off if it is already highlighted. */
+    fun toggle(event: io.element.android.features.messages.impl.timeline.model.TimelineItem.Event) {
+        val eventId = event.eventId ?: return
+        val preview = (event.content as? io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent)?.body
+            ?: (event.content as? io.element.android.features.messages.impl.timeline.model.event.TimelineItemEventContentWithAttachment)?.caption
+            ?: ""
+        request.value = TemaHighlightRequest(eventId.value, preview.take(140))
+    }
 }
 
 /** Glow color around the bubble of a highlighted message, null when it is not highlighted. */

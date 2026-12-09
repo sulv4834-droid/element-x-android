@@ -238,13 +238,17 @@ class DefaultActionListPresenter(
                     add(TimelineItemAction.Pin)
                 }
             }
-            if (timelineItem.isRemote && timelineMode !is Timeline.Mode.Thread) {
+            // TEMA: a long press highlights a text message, so «Highlight» stays in the menu only for media.
+            if (timelineItem.isRemote && timelineMode !is Timeline.Mode.Thread && timelineItem.content !is TimelineItemTextBasedContent) {
                 add(TimelineItemAction.Highlight)
             }
             if (timelineItem.content.canBeCopied()) {
                 add(TimelineItemAction.CopyText)
             } else if (timelineItem.content.captionOrNull().isNullOrBlank().not()) {
                 add(TimelineItemAction.CopyCaption)
+            }
+            if (timelineItem.content is TimelineItemTextBasedContent) {
+                add(TimelineItemAction.SelectText)
             }
             if (isDeveloperModeEnabled) {
                 add(TimelineItemAction.ViewSource)

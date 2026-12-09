@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import io.element.android.features.messages.impl.tema.TemaHighlightRequests
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import io.element.android.features.messages.impl.tema.temaExpiresAt
 import io.element.android.features.messages.impl.tema.TemaExpiryBadge
@@ -618,15 +621,22 @@ private fun TimelineItemEventRowContent(
             background to border
         }
 
+        val temaHaptics = LocalHapticFeedback.current
         MessageEventBubble(
             modifier = Modifier.layoutId(EventRowLayoutId.Message),
             state = bubbleState,
             interactionSource = interactionSource,
             // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
             onClick = (event.content as? TimelineItemTextBasedContent)?.let { onLongClick } ?: onContentClick,
-            onLongClick = (event.content as? TimelineItemTextBasedContent)?.let { textContent ->
-                { TemaTextSelection.request.value = textContent.plainText }
-            } ?: onLongClick,
+            // TEMA: a long press on a text message turns its orange glow on or off.
+            onLongClick = if (event.content is TimelineItemTextBasedContent && event.isRemote) {
+                {
+                    temaHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    TemaHighlightRequests.toggle(event)
+                }
+            } else {
+                onLongClick
+            },
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
                 (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||

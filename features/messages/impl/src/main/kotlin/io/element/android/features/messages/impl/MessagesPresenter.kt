@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl
 
 import io.element.android.features.messages.impl.tema.TemaHighlightRequest
 import io.element.android.features.messages.impl.tema.TemaHighlightRequests
+import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.tema.TemaShareRequests
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -451,12 +452,9 @@ class MessagesPresenter(
             TimelineItemAction.EndPoll -> handleEndPollAction(targetEvent, timelineState)
             TimelineItemAction.Pin -> handlePinAction(targetEvent)
             TimelineItemAction.Unpin -> handleUnpinAction(targetEvent)
-            TimelineItemAction.Highlight -> {
-                val eventId = targetEvent.eventId ?: return@launch
-                val preview = (targetEvent.content as? TimelineItemTextBasedContent)?.body
-                    ?: targetEvent.content.captionOrNull()
-                    ?: ""
-                TemaHighlightRequests.request.value = TemaHighlightRequest(eventId.value, preview.take(140))
+            TimelineItemAction.Highlight -> TemaHighlightRequests.toggle(targetEvent)
+            TimelineItemAction.SelectText -> (targetEvent.content as? TimelineItemTextBasedContent)?.let {
+                TemaTextSelection.request.value = it.plainText
             }
             TimelineItemAction.ViewInTimeline -> Unit
             TimelineItemAction.RetrySending -> handleRetrySending(targetEvent)

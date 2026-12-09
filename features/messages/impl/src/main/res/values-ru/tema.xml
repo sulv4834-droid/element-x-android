@@ -71,4 +71,5 @@
     <string name="screen_tema_vanish_badge_soon">&lt; 1 мин</string>
     <string name="screen_tema_vanish_badge_minutes">%1$d мин</string>
     <string name="screen_tema_vanish_badge_until">до %1$s</string>
+    <string name="screen_tema_select_text_action">Выделить текст</string>
 </resources>

@@ -494,7 +494,6 @@ class MessagesNode(
                 val existing = highlights.firstOrNull { it.eventId == request.eventId }
                 if (existing != null) {
                     chatToolsStore.removeHighlight(room.roomId.value, request.eventId)
-                    Toast.makeText(context, context.getString(R.string.screen_tema_highlight_removed), Toast.LENGTH_SHORT).show()
                 } else {
                     chatToolsStore.setHighlight(
                         room.roomId.value,
