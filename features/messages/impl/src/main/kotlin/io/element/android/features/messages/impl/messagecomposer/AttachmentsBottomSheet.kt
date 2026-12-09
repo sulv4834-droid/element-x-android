@@ -178,7 +178,6 @@ private fun AttachmentSourcePickerMenu(
                 }
             }
         }
-        MenuRow(CompoundIcons.VideoCall(), R.string.screen_tema_attach_circle) { dismissThen(extras.onCircleClick) }
         MenuRow(CompoundIcons.Polls(), R.string.screen_tema_attach_poll) {
             state.eventSink(MessageComposerEvent.PickAttachmentSource.Poll)
             onCreatePollClick()
