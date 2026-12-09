@@ -11,6 +11,20 @@ package io.element.android.features.home.impl
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import io.element.android.libraries.designsystem.theme.components.Text
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -54,14 +68,10 @@ import io.element.android.features.home.impl.search.RoomListSearchView
 import io.element.android.features.home.impl.spacefilters.SpaceFiltersEvent
 import io.element.android.features.home.impl.spacefilters.SpaceFiltersState
 import io.element.android.features.home.impl.spacefilters.SpaceFiltersView
-import io.element.android.features.home.impl.spaces.HomeSpacesView
 import io.element.android.libraries.androidutils.throttler.FirstThrottler
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.FloatingActionButton
-import io.element.android.libraries.designsystem.theme.components.HorizontalFloatingToolbar
-import io.element.android.libraries.designsystem.theme.components.HorizontalFloatingToolbarItem
-import io.element.android.libraries.designsystem.theme.components.HorizontalFloatingToolbarSeparator
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Scaffold
 import io.element.android.libraries.designsystem.utils.lazyColumnContentPadding
@@ -195,7 +205,6 @@ private fun HomeScaffold(
     }
 
     val roomsLazyListState = rememberLazyListState()
-    val spacesLazyListState = rememberLazyListState()
 
     Scaffold(
         modifier = modifier,
@@ -232,45 +241,31 @@ private fun HomeScaffold(
         },
         floatingActionButton = {
             val coroutineScope = rememberCoroutineScope()
-            HomeBottomBar(
+            TemaHomeBottomBar(
                 // The Scaffold uses top-only insets so the scrollable content can go edge-to-edge behind the
-                // navigation bar, so the floating toolbar has to apply the bottom inset itself to avoid overlapping it.
+                // navigation bar, so the floating bar has to apply the bottom inset itself to avoid overlapping it.
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
                 currentHomeNavigationBarItem = state.currentHomeNavigationBarItem,
-                onItemClick = { item ->
-                    // scroll to top if selecting the same item
-                    if (item == state.currentHomeNavigationBarItem) {
-                        val lazyListStateTarget = when (item) {
-                            HomeNavigationBarItem.Chats -> roomsLazyListState
-                            HomeNavigationBarItem.Spaces -> spacesLazyListState
-                            HomeNavigationBarItem.Calls -> roomsLazyListState
-                        }
-                        coroutineScope.launch {
-                            if (lazyListStateTarget.firstVisibleItemIndex > 10) {
-                                lazyListStateTarget.scrollToItem(10)
-                            }
-                            // Also reset the scrollBehavior height offset as it's not triggered by programmatic scrolls
-                            scrollBehavior.state.heightOffset = 0f
-                            lazyListStateTarget.animateScrollToItem(0)
-                        }
-                    } else {
-                        state.eventSink(HomeEvent.SelectHomeNavigationBarItem(item))
-                    }
-                },
-                floatingActionButton = {
-                    when (state.currentHomeNavigationBarItem) {
-                        HomeNavigationBarItem.Chats -> {
-                            HomeFloatingActionButton(onStartChatClick, CommonStrings.action_create_room)
-                        }
-                        HomeNavigationBarItem.Spaces -> {
-                            HomeFloatingActionButton(onCreateSpaceClick, CommonStrings.action_create_space)
-                        }
-                        HomeNavigationBarItem.Calls -> {
-                            HomeFloatingActionButton(onStartChatClick, CommonStrings.action_create_room)
-                        }
-                    }
-                },
                 totalUnreadCount = state.totalUnreadCount.toInt(),
+                showStartChatButton = state.currentHomeNavigationBarItem == HomeNavigationBarItem.Chats,
+                onStartChatClick = onStartChatClick,
+                onItemClick = { item ->
+                    when {
+                        item == HomeNavigationBarItem.You -> onOpenSettings()
+                        item == state.currentHomeNavigationBarItem && item == HomeNavigationBarItem.Chats -> {
+                            // Scroll to top when tapping the current tab again
+                            coroutineScope.launch {
+                                if (roomsLazyListState.firstVisibleItemIndex > 10) {
+                                    roomsLazyListState.scrollToItem(10)
+                                }
+                                // Also reset the scrollBehavior height offset as it's not triggered by programmatic scrolls
+                                scrollBehavior.state.heightOffset = 0f
+                                roomsLazyListState.animateScrollToItem(0)
+                            }
+                        }
+                        else -> state.eventSink(HomeEvent.SelectHomeNavigationBarItem(item))
+                    }
+                },
             )
         },
         floatingActionButtonPosition = FabPosition.Center,
@@ -284,7 +279,7 @@ private fun HomeScaffold(
                 top = padding.calculateTopPadding()
             )
             val contentPadding = PaddingValues(
-                bottom = 96.dp,
+                bottom = 170.dp,
             )
             // The nested scroll connection is set on the content and not on the Scaffold, else the top bar would
             // consume the scroll events of its own content.
@@ -313,21 +308,12 @@ private fun HomeScaffold(
                         )
                         SpaceFiltersView(roomListState.spaceFiltersState)
                     }
-                    HomeNavigationBarItem.Spaces -> {
-                        HomeSpacesView(
-                            modifier = Modifier
+                    HomeNavigationBarItem.Stories -> {
+                        LocalHomeStoriesContent.current(
+                            Modifier
                                 .fillMaxSize()
                                 .padding(outerPadding)
-                                .consumeWindowInsets(outerPadding),
-                            contentPadding = lazyColumnContentPadding + contentPadding,
-                            state = state.homeSpacesState,
-                            lazyListState = spacesLazyListState,
-                            onSpaceClick = { spaceId ->
-                                onRoomClick(spaceId)
-                            },
-                            onCreateSpaceClick = onCreateSpaceClick,
-                            // TODO use actual callbacks for this
-                            onExploreClick = {},
+                                .consumeWindowInsets(outerPadding)
                         )
                     }
                     HomeNavigationBarItem.Calls -> {
@@ -338,6 +324,7 @@ private fun HomeScaffold(
                                 .consumeWindowInsets(outerPadding)
                         )
                     }
+                    HomeNavigationBarItem.You -> Unit
                 }
             }
         },
@@ -349,6 +336,11 @@ private fun HomeScaffold(
  * The content of the calls tab, provided by the node so that this view stays stateless.
  */
 val LocalHomeCallsContent = staticCompositionLocalOf<@Composable (Modifier) -> Unit> { {} }
+
+/**
+ * The content of the stories tab, provided by the node so that this view stays stateless.
+ */
+val LocalHomeStoriesContent = staticCompositionLocalOf<@Composable (Modifier) -> Unit> { {} }
 
 @Composable
 private fun HomeFloatingActionButton(
@@ -364,31 +356,81 @@ private fun HomeFloatingActionButton(
     }
 }
 
+/**
+ * TEMA: a floating bar like WhatsApp's — icon and label for each tab, the selected one in a pill,
+ * the unread count on «Chats», and the «new chat» button above it on the right.
+ */
 @Composable
-private fun HomeBottomBar(
+private fun TemaHomeBottomBar(
     totalUnreadCount: Int,
     currentHomeNavigationBarItem: HomeNavigationBarItem,
+    showStartChatButton: Boolean,
+    onStartChatClick: () -> Unit,
     onItemClick: (HomeNavigationBarItem) -> Unit,
     modifier: Modifier = Modifier,
-    floatingActionButton: (@Composable () -> Unit)?,
 ) {
-    HorizontalFloatingToolbar(
-        floatingActionButton = floatingActionButton,
+    Column(
         modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
             .zIndex(1f),
+        horizontalAlignment = Alignment.End,
     ) {
-        HomeNavigationBarItem.entries.forEachIndexed { index, item ->
-            if (index > 0) {
-                HorizontalFloatingToolbarSeparator()
+        if (showStartChatButton) {
+            HomeFloatingActionButton(onStartChatClick, CommonStrings.action_create_room)
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
+                .background(ElementTheme.colors.bgSubtleSecondary.copy(alpha = 0.97f))
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HomeNavigationBarItem.entries.forEach { item ->
+                val isSelected = currentHomeNavigationBarItem == item
+                val counter = totalUnreadCount.takeIf { item == HomeNavigationBarItem.Chats && it > 0 }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(if (isSelected) ElementTheme.colors.bgCanvasDefault else Color.Transparent)
+                        .clickable { onItemClick(item) }
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box {
+                        Icon(
+                            imageVector = item.icon(isSelected),
+                            contentDescription = null,
+                            tint = if (isSelected) ElementTheme.colors.iconPrimary else ElementTheme.colors.iconSecondary,
+                            modifier = Modifier.size(26.dp),
+                        )
+                        if (counter != null) {
+                            Text(
+                                text = if (counter > 99) "99+" else counter.toString(),
+                                style = ElementTheme.typography.fontBodyXsMedium,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 12.dp, y = (-6).dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(ElementTheme.colors.bgAccentRest)
+                                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(item.labelRes),
+                        style = ElementTheme.typography.fontBodySmMedium,
+                        color = if (isSelected) ElementTheme.colors.textPrimary else ElementTheme.colors.textSecondary,
+                        maxLines = 1,
+                    )
+                }
             }
-            val isSelected = currentHomeNavigationBarItem == item
-            HorizontalFloatingToolbarItem(
-                icon = item.icon(isSelected),
-                tooltipLabel = stringResource(item.labelRes),
-                isSelected = isSelected,
-                onClick = { onItemClick(item) },
-                counter = totalUnreadCount.takeIf { item == HomeNavigationBarItem.Chats && it > 0 }
-            )
         }
     }
 }

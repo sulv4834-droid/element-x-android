@@ -19,11 +19,16 @@ enum class HomeNavigationBarItem(
     Chats(
         labelRes = R.string.screen_home_tab_chats
     ),
-    Spaces(
-        labelRes = R.string.screen_home_tab_spaces
+    Stories(
+        labelRes = R.string.screen_tema_home_tab_stories
     ),
     Calls(
         labelRes = R.string.screen_tema_home_tab_calls
+    ),
+
+    /** Opens the profile and settings screen instead of switching tab. */
+    You(
+        labelRes = R.string.screen_tema_home_tab_you
     );
 
     @Composable
@@ -31,8 +36,9 @@ enum class HomeNavigationBarItem(
         isSelected: Boolean,
     ) = when (this) {
         Chats -> if (isSelected) CompoundIcons.ChatSolid() else CompoundIcons.Chat()
-        Spaces -> if (isSelected) CompoundIcons.SpaceSolid() else CompoundIcons.Space()
+        Stories -> CompoundIcons.Circle()
         Calls -> if (isSelected) CompoundIcons.VoiceCallSolid() else CompoundIcons.VoiceCall()
+        You -> if (isSelected) CompoundIcons.UserProfileSolid() else CompoundIcons.UserProfile()
     }
 
     companion object {

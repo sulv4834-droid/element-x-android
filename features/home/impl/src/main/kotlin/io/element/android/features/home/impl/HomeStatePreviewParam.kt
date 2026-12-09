@@ -39,12 +39,12 @@ open class HomeStatePreviewParam : PreviewParameterProvider<HomeState> {
                 homeSpacesState = aHomeSpacesState(),
             ),
             aHomeState(
-                currentHomeNavigationBarItem = HomeNavigationBarItem.Spaces,
+                currentHomeNavigationBarItem = HomeNavigationBarItem.Stories,
             ),
         ) + RoomListStatePreviewParam().values.map {
             aHomeState(roomListState = it)
         } + aHomeState(
-            currentHomeNavigationBarItem = HomeNavigationBarItem.Spaces,
+            currentHomeNavigationBarItem = HomeNavigationBarItem.Stories,
             homeSpacesState = aHomeSpacesState(
                 spaceRooms = emptyList(),
             ),

@@ -134,8 +134,9 @@ fun HomeTopBar(
                             is SpaceFiltersState.Selecting -> stringResource(selectedNavigationItem.labelRes)
                         }
                     }
-                    HomeNavigationBarItem.Spaces -> null
-                    HomeNavigationBarItem.Calls -> stringResource(selectedNavigationItem.labelRes)
+                    HomeNavigationBarItem.Stories,
+                    HomeNavigationBarItem.Calls,
+                    HomeNavigationBarItem.You -> stringResource(selectedNavigationItem.labelRes)
                 }
                 if (displayTitle != null) {
                     val style = when (spaceFiltersState) {
@@ -479,7 +480,7 @@ internal fun HomeTopBarSpaceFiltersSelectedPreview() = ElementPreview {
 @Composable
 internal fun HomeTopBarSpacesPreview() = ElementPreview {
     HomeTopBar(
-        selectedNavigationItem = HomeNavigationBarItem.Spaces,
+        selectedNavigationItem = HomeNavigationBarItem.Stories,
         currentUserAndNeighbors = persistentListOf(aMatrixUser(id = "@id:domain", displayName = USER_NAME_ALICE)),
         showAvatarIndicator = false,
         areSearchResultsDisplayed = false,
