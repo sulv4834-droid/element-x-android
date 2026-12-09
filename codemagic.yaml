@@ -1,0 +1,33 @@
+# TEMA: builds the Android APK on Codemagic while GitHub Actions is unavailable.
+workflows:
+  tema-apk:
+    name: TEMA APK
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      java: 21
+      vars:
+        GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options=-Xmx2g"
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: develop
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Point Gradle to the Android SDK
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+      - name: Assemble debug APK
+        script: ./gradlew :app:assembleGplayDebug --no-daemon --max-workers=4 --stacktrace
+      - name: Name the APKs
+        script: |
+          cp app/build/outputs/apk/gplay/debug/*-arm64-v8a-debug.apk TEMA.apk
+          cp app/build/outputs/apk/gplay/debug/*-universal-debug.apk TEMA-universal.apk
+    artifacts:
+      - TEMA.apk
+      - TEMA-universal.apk
