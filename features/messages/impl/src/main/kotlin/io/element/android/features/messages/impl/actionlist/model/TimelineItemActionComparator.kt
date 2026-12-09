@@ -21,6 +21,7 @@ class TimelineItemActionComparator : Comparator<TimelineItemAction> {
         TimelineItemAction.CopyText,
         TimelineItemAction.CopyCaption,
         TimelineItemAction.Forward,
+        TimelineItemAction.Share,
         TimelineItemAction.Pin,
         TimelineItemAction.Unpin,
         TimelineItemAction.Highlight,

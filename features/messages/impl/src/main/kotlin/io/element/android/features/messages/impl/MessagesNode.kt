@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import io.element.android.features.messages.impl.pinlock.RoomPinGateView
+import io.element.android.libraries.preferences.api.store.DisappearingMessagesStore
 import io.element.android.libraries.preferences.api.store.RoomPinLockStore
 import io.element.android.libraries.preferences.api.store.ChatToolsStore
 import io.element.android.libraries.preferences.api.store.ScheduledMessage
@@ -27,7 +28,10 @@ import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.tema.TemaTextSelectionSheet
 import androidx.compose.runtime.DisposableEffect
 import io.element.android.features.messages.impl.tema.LocalTemaInlineNotes
+import io.element.android.features.messages.impl.tema.TemaDisappearing
 import io.element.android.features.messages.impl.tema.TemaHiddenMode
+import io.element.android.features.messages.impl.tema.TemaShareRequests
+import io.element.android.features.messages.impl.tema.shareTemaEvent
 import io.element.android.features.messages.impl.tema.TemaInlineNotes
 import io.element.android.features.messages.impl.tema.TEMA_DEFAULT_HIGHLIGHT
 import io.element.android.features.messages.impl.tema.HighlightsListDialog
@@ -85,6 +89,7 @@ import io.element.android.libraries.di.RoomScope
 import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.emoji.api.picker.EmojiPickerRenderer
+import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.analytics.toAnalyticsViewRoom
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
@@ -136,6 +141,8 @@ class MessagesNode(
     private val timelineController: TimelineController,
     private val roomPinLockStore: RoomPinLockStore,
     private val chatToolsStore: ChatToolsStore,
+    private val disappearingMessagesStore: DisappearingMessagesStore,
+    private val matrixClient: MatrixClient,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -344,6 +351,9 @@ class MessagesNode(
         val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         val highlightRequest by TemaHighlightRequests.request.collectAsState()
         val toolsScope = rememberCoroutineScope()
+        val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
+        val disappearingSeconds = disappearingTimers[room.roomId.value]
+        LaunchedEffect(disappearingSeconds) { TemaDisappearing.lifetimeSeconds.value = disappearingSeconds }
         val temaExtras = TemaComposerExtras(
             quickReplies = quickReplies,
             onScheduleClick = { showSchedule = true },
@@ -351,6 +361,14 @@ class MessagesNode(
             onHighlightsClick = { showHighlights = true },
             hiddenModeEnabled = hiddenModeEnabled,
             onHiddenModeChange = { TemaHiddenMode.enabled.value = it },
+            disappearingSeconds = disappearingSeconds,
+            onDisappearingChange = { seconds ->
+                TemaDisappearing.lifetimeSeconds.value = seconds
+                sessionCoroutineScope.launch {
+                    if (seconds != null) disappearingMessagesStore.addExpiringRoom(room.roomId.value)
+                    disappearingMessagesStore.setTimer(room.roomId.value, seconds)
+                }
+            },
             onSendSticker = { sticker ->
                 sessionCoroutineScope.launch {
                     room.liveTimeline.sendMessage(body = sticker, htmlBody = null, intentionalMentions = emptyList())
@@ -388,12 +406,21 @@ class MessagesNode(
             )
         }
         LaunchedEffect(Unit) {
+            TemaShareRequests.requests.collect { event ->
+                shareTemaEvent(context, event, matrixClient.matrixMediaLoader)
+                    .onFailure { Toast.makeText(context, context.getString(R.string.screen_tema_share_failed), Toast.LENGTH_SHORT).show() }
+            }
+        }
+        LaunchedEffect(Unit) {
             TemaHiddenMode.notes.collect { text ->
                 chatToolsStore.addNote(room.roomId.value, text, System.currentTimeMillis())
             }
         }
         DisposableEffect(Unit) {
-            onDispose { TemaHiddenMode.enabled.value = false }
+            onDispose {
+                TemaHiddenMode.enabled.value = false
+                TemaDisappearing.lifetimeSeconds.value = null
+            }
         }
         val textToSelect by TemaTextSelection.request.collectAsState()
         textToSelect?.let { text ->

@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl
 
 import io.element.android.features.messages.impl.tema.TemaHighlightRequest
 import io.element.android.features.messages.impl.tema.TemaHighlightRequests
+import io.element.android.features.messages.impl.tema.TemaShareRequests
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -445,6 +446,7 @@ class MessagesPresenter(
                 val eventId = targetEvent.eventId ?: return@launch
                 timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, eventId))
             }
+            TimelineItemAction.Share -> TemaShareRequests.requests.tryEmit(targetEvent)
             TimelineItemAction.ReportContent -> handleReportAction(targetEvent)
             TimelineItemAction.EndPoll -> handleEndPollAction(targetEvent, timelineState)
             TimelineItemAction.Pin -> handlePinAction(targetEvent)

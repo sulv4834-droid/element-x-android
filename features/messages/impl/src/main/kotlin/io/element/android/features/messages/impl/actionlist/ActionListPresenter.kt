@@ -204,6 +204,11 @@ class DefaultActionListPresenter(
             if (timelineItem.isRemote && timelineItem.content.canBeForwarded()) {
                 add(TimelineItemAction.Forward)
             }
+            // TEMA: send the text or the file to another app of the phone.
+            if (timelineItem.isRemote &&
+                (timelineItem.content.canBeCopied() || timelineItem.content is TimelineItemEventContentWithAttachment)) {
+                add(TimelineItemAction.Share)
+            }
             if (timelineItem.isEditable && usersEventPermissions.canSendMessage) {
                 if (timelineItem.content is TimelineItemEventContentWithAttachment ||
                     timelineItem.content is TimelineItemGalleryContent ||
@@ -240,9 +245,6 @@ class DefaultActionListPresenter(
                 add(TimelineItemAction.CopyText)
             } else if (timelineItem.content.captionOrNull().isNullOrBlank().not()) {
                 add(TimelineItemAction.CopyCaption)
-            }
-            if (timelineItem.isRemote) {
-                add(TimelineItemAction.CopyLink)
             }
             if (isDeveloperModeEnabled) {
                 add(TimelineItemAction.ViewSource)

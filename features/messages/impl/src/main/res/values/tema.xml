@@ -58,4 +58,9 @@
     <string name="screen_tema_attach_location_short">Place</string>
     <string name="screen_tema_select_text_title">Select text: hold a word, then drag the handles</string>
     <string name="screen_tema_select_text_copy_all">Copy all</string>
+    <string name="screen_tema_vanish_title">Disappearing messages</string>
+    <string name="screen_tema_vanish_subtitle">New messages disappear for everyone after:</string>
+    <string name="screen_tema_vanish_off">Off</string>
+    <string name="screen_tema_vanish_banner">Messages disappear after %1$s · tap to turn off</string>
+    <string name="screen_tema_share_failed">Could not share this message</string>
 </resources>

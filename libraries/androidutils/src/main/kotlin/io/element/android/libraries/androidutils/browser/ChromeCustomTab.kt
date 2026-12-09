@@ -19,6 +19,8 @@ import androidx.core.net.toUri
 import io.element.android.libraries.androidutils.system.openUrlInExternalApp
 import java.util.Locale
 
+private const val TEMA_EXTERNAL_BROWSER_ONLY = true
+
 /**
  * Open url in custom tab or, if not available, in the default browser.
  * If several compatible browsers are installed, the user will be proposed to choose one.
@@ -29,6 +31,11 @@ fun Activity.openUrlInChromeCustomTab(
     darkTheme: Boolean,
     url: String
 ) {
+    // TEMA: no in-app browser, links always open in the phone's own browser.
+    if (TEMA_EXTERNAL_BROWSER_ONLY) {
+        openUrlInExternalApp(url)
+        return
+    }
     try {
         CustomTabsIntent.Builder()
             .setDefaultColorSchemeParams(
