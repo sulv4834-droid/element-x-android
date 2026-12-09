@@ -64,7 +64,7 @@ val TEMA_HIGHLIGHT_COLORS = listOf(
     Color(0xFFF87171),
     Color(0xFFC084FC),
     // Orange glow, the default of the long-press action, as in the prototype.
-    Color(0xFFE89B4C),
+    Color(0xFFFFA555),
 )
 
 private val colorNames = listOf(
