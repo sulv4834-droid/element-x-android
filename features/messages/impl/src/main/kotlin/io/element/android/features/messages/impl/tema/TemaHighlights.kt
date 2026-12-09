@@ -58,6 +58,11 @@ object TemaHighlightRequests {
     }
 }
 
+/** TEMA: a swipe to the right on a message forwards it; the messages screen opens the forward picker. */
+object TemaSwipeForward {
+    val requests = kotlinx.coroutines.flow.MutableSharedFlow<io.element.android.libraries.matrix.api.core.EventId>(extraBufferCapacity = 4)
+}
+
 /** Glow color around the bubble of a highlighted message, null when it is not highlighted. */
 val LocalTemaBubbleGlow = staticCompositionLocalOf<Color?> { null }
 

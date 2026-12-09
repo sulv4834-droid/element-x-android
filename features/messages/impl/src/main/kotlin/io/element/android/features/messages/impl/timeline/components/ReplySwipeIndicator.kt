@@ -45,6 +45,42 @@ fun RowScope.ReplySwipeIndicator(
     )
 }
 
+/** TEMA: shown on the right while swiping a message to the left, to reply. */
+@Composable
+fun RowScope.TemaReplySwipeIndicator(
+    swipeProgress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        modifier = modifier
+            .align(Alignment.CenterVertically)
+            .graphicsLayer {
+                translationX = -36.dp.toPx() * swipeProgress().coerceAtMost(1f)
+                alpha = swipeProgress()
+            },
+        contentDescription = null,
+        imageVector = CompoundIcons.Reply(),
+    )
+}
+
+/** TEMA: shown on the left while swiping a message to the right, to forward. */
+@Composable
+fun RowScope.TemaForwardSwipeIndicator(
+    swipeProgress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        modifier = modifier
+            .align(Alignment.CenterVertically)
+            .graphicsLayer {
+                translationX = 36.dp.toPx() * swipeProgress().coerceAtMost(1f)
+                alpha = swipeProgress()
+            },
+        contentDescription = null,
+        imageVector = CompoundIcons.Forward(),
+    )
+}
+
 @PreviewsDayNight
 @Composable
 internal fun ReplySwipeIndicatorPreview() = ElementPreview {

@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl
 
 import io.element.android.features.messages.impl.tema.TemaHighlightRequest
 import io.element.android.features.messages.impl.tema.TemaHighlightRequests
+import io.element.android.features.messages.impl.tema.TemaSwipeForward
 import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.tema.TemaShareRequests
 import androidx.compose.runtime.Composable
@@ -179,6 +180,11 @@ class MessagesPresenter(
         val composerState = composerPresenter.present()
         val voiceMessageComposerState = voiceMessageComposerPresenter.present()
         val timelineState = timelinePresenter.present()
+        LaunchedEffect(Unit) {
+            TemaSwipeForward.requests.collect { eventId ->
+                timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, eventId))
+            }
+        }
         val timelineProtectionState = timelineProtectionPresenter.present()
         val identityChangeState = identityChangeStatePresenter.present()
         val actionListState = actionListPresenter.present()

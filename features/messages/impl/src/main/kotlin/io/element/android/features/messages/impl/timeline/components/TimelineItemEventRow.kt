@@ -8,6 +8,8 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import io.element.android.features.messages.impl.timeline.model.event.canBeForwarded
+import io.element.android.features.messages.impl.tema.TemaSwipeForward
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import io.element.android.features.messages.impl.tema.TemaHighlightRequests
@@ -289,7 +291,8 @@ fun TimelineItemEventRow(
             Spacer(modifier = Modifier.height(2.dp))
         }
         if (canReply) {
-            val state: SwipeableActionsState = rememberSwipeableActionsState()
+            // TEMA: swipe left to reply, swipe right to forward.
+            val state: SwipeableActionsState = rememberSwipeableActionsState(bidirectional = true)
             val swipeThresholdPx = 40.dp.toPx()
             SwipeSensitivity(3f) {
                 Box(
@@ -298,7 +301,9 @@ fun TimelineItemEventRow(
                         .offset(selectionContentOffset)
                 ) {
                     Row(modifier = Modifier.matchParentSize()) {
-                        ReplySwipeIndicator({ state.offset.floatValue / 120 })
+                        TemaForwardSwipeIndicator({ state.offset.floatValue.coerceAtLeast(0f) / 120 })
+                        Spacer(modifier = Modifier.weight(1f))
+                        TemaReplySwipeIndicator({ (-state.offset.floatValue).coerceAtLeast(0f) / 120 })
                     }
                     TimelineItemEventRowContent(
                         selectionData = selectionData,
@@ -322,8 +327,11 @@ fun TimelineItemEventRow(
                                 enabled = !state.isResettingOnRelease && !isSelectionToggle,
                                 onDragStopped = {
                                     coroutineScope.launch {
-                                        if (abs(state.offset.floatValue) > swipeThresholdPx) {
+                                        val offset = state.offset.floatValue
+                                        if (offset < -swipeThresholdPx) {
                                             onSwipeToReply()
+                                        } else if (offset > swipeThresholdPx && event.isRemote && event.content.canBeForwarded()) {
+                                            event.eventId?.let { TemaSwipeForward.requests.tryEmit(it) }
                                         }
                                         state.resetOffset()
                                     }
@@ -627,9 +635,9 @@ private fun TimelineItemEventRowContent(
             state = bubbleState,
             interactionSource = interactionSource,
             // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
-            onClick = (event.content as? TimelineItemTextBasedContent)?.let { onLongClick } ?: onContentClick,
+            onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent) onLongClick else onContentClick,
             // TEMA: a long press on a text message turns its orange glow on or off.
-            onLongClick = if (event.content is TimelineItemTextBasedContent && event.isRemote) {
+            onLongClick = if ((event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent) && event.isRemote) {
                 {
                     temaHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     TemaHighlightRequests.toggle(event)

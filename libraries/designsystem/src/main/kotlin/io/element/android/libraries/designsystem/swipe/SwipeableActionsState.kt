@@ -25,12 +25,15 @@ import androidx.compose.runtime.setValue
  * Inspired from https://github.com/bmarty/swipe/blob/trunk/swipe/src/main/kotlin/me/saket/swipe/SwipeableActionsState.kt
  */
 @Composable
-fun rememberSwipeableActionsState(): SwipeableActionsState {
-    return remember { SwipeableActionsState() }
+fun rememberSwipeableActionsState(bidirectional: Boolean = false): SwipeableActionsState {
+    return remember(bidirectional) { SwipeableActionsState(bidirectional) }
 }
 
 @Stable
-class SwipeableActionsState {
+class SwipeableActionsState(
+    /** TEMA: allow swiping both ways (left and right), not only towards the end. */
+    private val bidirectional: Boolean = false,
+) {
     /**
      * The current position (in pixels) of the content.
      */
@@ -45,7 +48,7 @@ class SwipeableActionsState {
 
     val draggableState = DraggableState { delta ->
         val targetOffset = offsetState.floatValue + delta
-        val isAllowed = isResettingOnRelease || targetOffset > 0f
+        val isAllowed = isResettingOnRelease || bidirectional || targetOffset > 0f
 
         offsetState.floatValue += if (isAllowed) delta else 0f
     }
