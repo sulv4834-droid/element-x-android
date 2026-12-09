@@ -186,20 +186,9 @@ class DefaultActionListPresenter(
     ): List<TimelineItemAction> {
         val canRedact = timelineItem.isMine && usersEventPermissions.canRedactOwn || !timelineItem.isMine && usersEventPermissions.canRedactOther
         val actions = buildSet {
+            // TEMA: replies stay in the chat; no separate threads («Discuss»).
             if (timelineItem.canBeRepliedTo && usersEventPermissions.canSendMessage) {
-                if (isThreadsEnabled && timelineMode !is Timeline.Mode.Thread && timelineItem.isRemote) {
-                    // If threads are enabled, we can reply in thread if the item is remote
-                    add(TimelineItemAction.ReplyInThread)
-                    add(TimelineItemAction.Reply)
-                } else {
-                    if (!isThreadsEnabled && timelineItem.threadInfo is TimelineItemThreadInfo.ThreadResponse) {
-                        // If threads are not enabled, we can reply in a thread if the item is already in the thread
-                        add(TimelineItemAction.ReplyInThread)
-                    } else {
-                        // Otherwise, we can only reply in the room
-                        add(TimelineItemAction.Reply)
-                    }
-                }
+                add(TimelineItemAction.Reply)
             }
             if (timelineItem.isRemote && timelineItem.content.canBeForwarded()) {
                 add(TimelineItemAction.Forward)
@@ -210,17 +199,11 @@ class DefaultActionListPresenter(
                 add(TimelineItemAction.Share)
             }
             if (timelineItem.isEditable && usersEventPermissions.canSendMessage) {
+                // TEMA: no caption actions on files, to keep the menu short.
                 if (timelineItem.content is TimelineItemEventContentWithAttachment ||
                     timelineItem.content is TimelineItemGalleryContent ||
                     timelineItem.content is TimelineItemAttachmentsContent) {
-                    // Caption
-                    val caption = timelineItem.content.captionOrNull()
-                    if (caption == null) {
-                        add(TimelineItemAction.AddCaption)
-                    } else {
-                        add(TimelineItemAction.EditCaption)
-                        add(TimelineItemAction.RemoveCaption)
-                    }
+                    Unit
                 } else if (timelineItem.content is TimelineItemPollContent) {
                     add(TimelineItemAction.EditPoll)
                 } else {
@@ -244,14 +227,9 @@ class DefaultActionListPresenter(
             }
             if (timelineItem.content.canBeCopied()) {
                 add(TimelineItemAction.CopyText)
-            } else if (timelineItem.content.captionOrNull().isNullOrBlank().not()) {
-                add(TimelineItemAction.CopyCaption)
             }
             if (timelineItem.content is TimelineItemTextBasedContent) {
                 add(TimelineItemAction.SelectText)
-            }
-            if (isDeveloperModeEnabled) {
-                add(TimelineItemAction.ViewSource)
             }
             if (!timelineItem.isMine) {
                 add(TimelineItemAction.ReportContent)
