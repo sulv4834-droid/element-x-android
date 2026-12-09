@@ -27,11 +27,10 @@ data class TemaWallpaper(val name: String, val colors: List<Color>?)
  */
 object TemaLook {
     private const val PREFS = "tema_look"
-    private const val KEY_ACCENT = "accent_v2"
+    private const val KEY_ACCENT = "accent_v3"
     private const val KEY_WALLPAPER = "wallpaper_v2"
 
     val accents = listOf(
-        TemaAccent("Лайм", Color(0xFFC6F432), Color(0xFF364A00), Color(0xFF1B2400)),
         TemaAccent("Фиолетовый", Color(0xFF8B5CF6), Color(0xFF6D3FE0), Color(0xFF231A3D)),
         TemaAccent("Синий", Color(0xFF60A5FA), Color(0xFF1E3A6E), Color(0xFF15233D)),
         TemaAccent("Оранжевый", Color(0xFFFB923C), Color(0xFF6E3410), Color(0xFF3A2112)),
@@ -49,7 +48,7 @@ object TemaLook {
         TemaWallpaper("Аврора", listOf(Color(0xFF0B0D14), Color(0xFF17304A), Color(0xFF2A1A4A))),
     )
 
-    var accentIndex by mutableIntStateOf(1)
+    var accentIndex by mutableIntStateOf(0)
         private set
     var wallpaperIndex by mutableIntStateOf(1)
         private set
@@ -60,8 +59,9 @@ object TemaLook {
         if (loaded) return
         loaded = true
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Purple and the TEMA wallpaper are the defaults, like in the prototype.
-        accentIndex = prefs.getInt(KEY_ACCENT, 1).coerceIn(accents.indices)
+        // Purple and the TEMA wallpaper are the defaults, like in the prototype. The olive «lime» accent is gone:
+        // the key changed so every phone starts again from purple.
+        accentIndex = prefs.getInt(KEY_ACCENT, 0).coerceIn(accents.indices)
         wallpaperIndex = prefs.getInt(KEY_WALLPAPER, 1).coerceIn(wallpapers.indices)
     }
 

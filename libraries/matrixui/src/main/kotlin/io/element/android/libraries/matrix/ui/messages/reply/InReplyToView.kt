@@ -99,7 +99,7 @@ private fun ReplyToReadyContent(
     }
     Row(
         modifier
-            .background(ElementTheme.colors.bgCanvasDefault)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(paddings)
     ) {
         if (metadata is InReplyToMetadata.Thumbnail) {
@@ -139,7 +139,7 @@ private fun ReplyToLoadingContent(
     val paddings = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
     Row(
         modifier
-            .background(ElementTheme.colors.bgCanvasDefault)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(paddings)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

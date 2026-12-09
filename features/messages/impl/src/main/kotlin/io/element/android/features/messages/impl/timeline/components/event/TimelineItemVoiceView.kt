@@ -279,7 +279,7 @@ private fun CustomIconButton(
         onClick = onClick,
         modifier = Modifier
             .background(color = if (LocalTemaMineBubble.current) Color.White else ElementTheme.colors.iconAccentPrimary, shape = CircleShape)
-            .size(36.dp),
+            .size(40.dp),
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
             contentColor = if (LocalTemaMineBubble.current) ElementTheme.colors.iconAccentPrimary else Color.White,

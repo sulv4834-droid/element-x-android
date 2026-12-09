@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import androidx.compose.ui.draw.drawBehind
 import io.element.android.features.messages.impl.timeline.model.event.canBeForwarded
 import io.element.android.features.messages.impl.tema.TemaSwipeForward
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -1031,7 +1032,7 @@ private fun MessageEventBubbleContent(
             val currentContentValidationState by rememberEventContentValidationState(eventId = inReplyTo.eventId(), eventContent = inReplyTo.content())
                 .collectOverallState()
             val topPadding = if (showThreadDecoration) 0.dp else 8.dp
-            val shape = RoundedCornerShape(6.dp)
+            val shape = RoundedCornerShape(10.dp)
             val inReplyToModifier = Modifier
                 .padding(top = topPadding, start = 8.dp, end = 8.dp)
                 .clip(shape)
@@ -1049,13 +1050,18 @@ private fun MessageEventBubbleContent(
             }
 
             val contentHasError = currentContentValidationState.hasError() || inReplyTo is InReplyToDetails.Error
-            val borderColor = if (contentHasError) ElementTheme.colors.borderCriticalSubtle else ElementTheme.colors.separatorPrimary
-            val backgroundColor = if (contentHasError) ElementTheme.colors.bgCriticalSubtle else ElementTheme.colors.bgCanvasDefault
+            // TEMA: the quoted message is a soft, darker shade of the bubble with a bar on its left, like Telegram.
+            val backgroundColor = if (contentHasError) ElementTheme.colors.bgCriticalSubtle else Color.Black.copy(alpha = 0.18f)
+            val barColor = when {
+                contentHasError -> ElementTheme.colors.borderCriticalPrimary
+                LocalTemaMineBubble.current -> Color.White.copy(alpha = 0.85f)
+                else -> ElementTheme.colors.iconAccentPrimary
+            }
             Box(
                 modifier = talkbackCompatModifier
-                    .border(1.dp, borderColor, shape)
                     .background(backgroundColor, shape)
-                    .padding(4.dp)
+                    .drawBehind { drawRect(color = barColor, size = size.copy(width = 3.dp.toPx())) }
+                    .padding(start = 7.dp, top = 4.dp, bottom = 4.dp, end = 4.dp)
             ) {
                 val contentValidationState = rememberEventContentValidationState(eventId = inReplyTo.eventId(), eventContent = inReplyTo.content())
                 val updatedEventSink by rememberUpdatedState(eventSink)
