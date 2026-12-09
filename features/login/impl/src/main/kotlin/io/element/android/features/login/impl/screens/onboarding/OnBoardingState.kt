@@ -27,6 +27,7 @@ data class OnBoardingState(
     @DrawableRes
     val onBoardingLogoResId: Int?,
     val loginModeState: LoginModeState,
+    val quickStartAction: AsyncData<Unit> = AsyncData.Uninitialized,
     val eventSink: (OnBoardingEvent) -> Unit,
 ) {
     val submitEnabled: Boolean

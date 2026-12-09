@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import android.content.Context
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -27,10 +28,13 @@ import io.element.android.features.login.impl.accountprovider.AccountProviderDat
 import io.element.android.features.login.impl.login.LoginModeEvent
 import io.element.android.features.login.impl.login.LoginModeState
 import io.element.android.features.rageshake.api.RageshakeFeatureAvailability
+import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.core.meta.BuildType
+import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
+import io.element.android.libraries.matrix.api.auth.MatrixAuthenticationService
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.libraries.ui.utils.MultipleTapToUnlock
 import kotlinx.coroutines.launch
@@ -47,6 +51,8 @@ class OnBoardingPresenter(
     private val onBoardingLogoResIdProvider: OnBoardingLogoResIdProvider,
     private val sessionStore: SessionStore,
     private val accountProviderDataSource: AccountProviderDataSource,
+    private val authenticationService: MatrixAuthenticationService,
+    @ApplicationContext private val context: Context,
 ) : Presenter<OnBoardingState> {
     @AssistedFactory
     interface Factory {
@@ -109,6 +115,7 @@ class OnBoardingPresenter(
         }
 
         val loginModeState = loginModePresenter.present()
+        var quickStartAction by remember { mutableStateOf<AsyncData<Unit>>(AsyncData.Uninitialized) }
 
         fun handleEvent(event: OnBoardingEvent) {
             when (event) {
@@ -124,6 +131,28 @@ class OnBoardingPresenter(
                         )
                     )
                 }
+                is OnBoardingEvent.QuickStart -> localCoroutineScope.launch {
+                    quickStartAction = AsyncData.Loading()
+                    quickStartAction = runCatching {
+                        val name = event.displayName.trim()
+                        if (name.isNotEmpty()) TemaQuickStart.rememberName(context, name)
+                        authenticationService.setHomeserver(TemaQuickStart.SERVER_NAME).getOrThrow()
+                        val saved = TemaQuickStart.savedCredentials(context)
+                        val loggedBackIn = saved != null && authenticationService.login(saved.username, saved.password).isSuccess
+                        if (!loggedBackIn) {
+                            val credentials = TemaQuickStart.register(context)
+                            authenticationService.login(credentials.username, credentials.password).getOrThrow()
+                        }
+                        Unit
+                    }.fold(
+                        onSuccess = { AsyncData.Success(Unit) },
+                        onFailure = { error ->
+                            Timber.e(error, "TEMA quick start failed")
+                            AsyncData.Failure(error)
+                        },
+                    )
+                }
+                OnBoardingEvent.ClearQuickStartError -> quickStartAction = AsyncData.Uninitialized
                 OnBoardingEvent.ClearError -> loginModeState.eventSink(LoginModeEvent.ClearError)
                 OnBoardingEvent.OnVersionClick -> {
                     if (canReportBug) {
@@ -146,6 +175,7 @@ class OnBoardingPresenter(
             canCreateAccount = defaultAccountProvider == null && canConnectToAnyAccountProvider && OnBoardingConfig.CAN_CREATE_ACCOUNT,
             canReportBug = canReportBug && showReportBug,
             loginModeState = loginModeState,
+            quickStartAction = quickStartAction,
             version = buildMeta.versionName,
             onBoardingLogoResId = onBoardingLogoResId,
             eventSink = ::handleEvent,

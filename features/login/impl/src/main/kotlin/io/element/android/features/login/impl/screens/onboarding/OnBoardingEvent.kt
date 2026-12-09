@@ -16,5 +16,7 @@ sealed interface OnBoardingEvent {
     ) : OnBoardingEvent
 
     data object OnVersionClick : OnBoardingEvent
+    data class QuickStart(val displayName: String) : OnBoardingEvent
+    data object ClearQuickStartError : OnBoardingEvent
     data object ClearError : OnBoardingEvent
 }

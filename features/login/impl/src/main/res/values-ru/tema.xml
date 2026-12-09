@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_start_name_hint">Ваше имя</string>
+    <string name="screen_tema_start_button">Начать</string>
+    <string name="screen_tema_start_have_account">У меня уже есть аккаунт</string>
+    <string name="screen_tema_start_error_closed">Сервер TEMA сейчас не принимает новые аккаунты. Попробуйте позже.</string>
+    <string name="screen_tema_start_error_network">Не удалось связаться с сервером TEMA. Проверьте интернет и попробуйте ещё раз.</string>
+</resources>

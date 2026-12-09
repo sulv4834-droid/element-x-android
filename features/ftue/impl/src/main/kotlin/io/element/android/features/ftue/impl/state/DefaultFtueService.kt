@@ -123,8 +123,10 @@ class DefaultFtueService(
         return sessionPreferencesStore.isSessionVerificationSkipped().first()
     }
 
+    @Suppress("FunctionOnlyReturningConstant", "RedundantSuspendModifier")
     private suspend fun needsAnalyticsOptIn(): Boolean {
-        return analyticsService.didAskUserConsentFlow.first().not()
+        // TEMA: no analytics, so no extra screen on first launch.
+        return false
     }
 
     private suspend fun shouldAskNotificationPermissions(): Boolean {

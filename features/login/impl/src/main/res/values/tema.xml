@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_start_name_hint">Your name</string>
+    <string name="screen_tema_start_button">Start</string>
+    <string name="screen_tema_start_have_account">I already have an account</string>
+    <string name="screen_tema_start_error_closed">The TEMA server does not accept new accounts right now. Try again later.</string>
+    <string name="screen_tema_start_error_network">Could not reach the TEMA server. Check the internet and try again.</string>
+</resources>

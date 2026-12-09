@@ -8,6 +8,8 @@
 
 package io.element.android.appnav
 
+import io.element.android.libraries.di.annotations.ApplicationContext
+import android.content.Context
 import android.os.Parcelable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -159,6 +161,8 @@ class LoggedInFlowNode(
     private val locationService: LocationService,
     private val disappearingMessagesEnforcer: DisappearingMessagesEnforcer,
     private val scheduledMessagesEnforcer: ScheduledMessagesEnforcer,
+    @ApplicationContext private val appContext: Context,
+    private val temaInviteGuard: TemaInviteGuard,
     loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
 ) : BaseFlowNode<LoggedInFlowNode.NavTarget>(
     backstack = BackStack(
@@ -209,6 +213,8 @@ class LoggedInFlowNode(
                 analyticsRoomListStateWatcher.start()
                 disappearingMessagesEnforcer.start(sessionCoroutineScope)
                 scheduledMessagesEnforcer.start(sessionCoroutineScope)
+                applyTemaPendingDisplayName()
+                temaInviteGuard.start(sessionCoroutineScope)
                 appNavigationStateService.onNavigateToSession(id, matrixClient.sessionId)
                 loggedInFlowProcessor.observeEvents(sessionCoroutineScope)
                 mediaPreviewConfigMigration()
@@ -242,9 +248,21 @@ class LoggedInFlowNode(
                 analyticsRoomListStateWatcher.stop()
                 disappearingMessagesEnforcer.stop()
                 scheduledMessagesEnforcer.stop()
+                temaInviteGuard.stop()
             }
         )
         setupSendingQueue()
+    }
+
+    /** TEMA: the name typed on the first screen becomes the display name of the new account. */
+    private fun applyTemaPendingDisplayName() {
+        val prefs = appContext.getSharedPreferences("tema_account", Context.MODE_PRIVATE)
+        val name = prefs.getString("pending_display_name", null)?.takeIf { it.isNotBlank() } ?: return
+        sessionCoroutineScope.launch {
+            matrixClient.setDisplayName(name)
+                .onSuccess { prefs.edit().remove("pending_display_name").apply() }
+                .onFailure { Timber.w(it, "TEMA: could not set the display name") }
+        }
     }
 
     private fun setupSendingQueue() {

@@ -21,6 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.element.android.libraries.designsystem.components.dialogs.ErrorDialog
+import io.element.android.libraries.designsystem.theme.components.TextField
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.BiasAlignment
@@ -117,6 +122,7 @@ fun OnBoardingView(
             state = state,
             loginView = loginView,
             buttons = buttons,
+            onSignIn = onSignIn,
             onBackClick = onBackClick,
             onDeveloperSettingsClick = onDeveloperSettingsClick,
         )
@@ -128,6 +134,7 @@ private fun AddFirstAccountScaffold(
     state: OnBoardingState,
     loginView: @Composable () -> Unit,
     buttons: @Composable () -> Unit,
+    onSignIn: (mustChooseAccountProvider: Boolean) -> Unit,
     onBackClick: () -> Unit,
     onDeveloperSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -175,7 +182,8 @@ private fun AddFirstAccountScaffold(
             loginView()
         },
         footer = {
-            buttons()
+            // TEMA: first launch is just "your name" + "Start", the account is created automatically.
+            TemaQuickStartButtons(state = state, onSignIn = onSignIn)
         }
     )
 }
@@ -349,6 +357,52 @@ private fun OnBoardingButtons(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun TemaQuickStartButtons(
+    state: OnBoardingState,
+    onSignIn: (mustChooseAccountProvider: Boolean) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    val isLoading = state.quickStartAction is AsyncData.Loading
+    ButtonColumnMolecule {
+        TextField(
+            value = name,
+            onValueChange = { name = it.take(40) },
+            placeholder = stringResource(R.string.screen_tema_start_name_hint),
+            singleLine = true,
+            enabled = !isLoading,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            text = stringResource(R.string.screen_tema_start_button),
+            showProgress = isLoading,
+            enabled = !isLoading,
+            onClick = { state.eventSink(OnBoardingEvent.QuickStart(name)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(
+            text = stringResource(R.string.screen_tema_start_have_account),
+            enabled = !isLoading,
+            onClick = {
+                val provider = state.defaultAccountProvider
+                if (provider == null) onSignIn(state.mustChooseAccountProvider) else state.eventSink(OnBoardingEvent.OnSignIn(provider))
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    val failure = state.quickStartAction as? AsyncData.Failure<Unit>
+    if (failure != null) {
+        ErrorDialog(
+            content = if (failure.error is TemaQuickStart.RegistrationClosedException) {
+                stringResource(R.string.screen_tema_start_error_closed)
+            } else {
+                stringResource(R.string.screen_tema_start_error_network)
+            },
+            onSubmit = { state.eventSink(OnBoardingEvent.ClearQuickStartError) },
+        )
     }
 }
 
