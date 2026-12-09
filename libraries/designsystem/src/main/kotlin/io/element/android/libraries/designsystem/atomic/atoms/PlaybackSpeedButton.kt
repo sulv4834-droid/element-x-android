@@ -124,7 +124,7 @@ fun PlaybackSpeedButton(
     }
 }
 
-private val TemaSpeedGlow = Color(0xFFFFA555)
+private val TemaSpeedGlow = Color(0xFFFF8A1E)
 
 /** A deeper, a bit more saturated shade of the same hue: blue becomes darker blue, yellow becomes dark yellow. */
 fun Color.temaChipShade(): Color {

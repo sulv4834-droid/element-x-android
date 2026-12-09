@@ -109,9 +109,9 @@ fun MessageEventBubble(
                     updatedGlow?.let { glow ->
                         // Many thin, faint strokes stack into a soft glow that fades out from the edge.
                         // Soft warm halo close to the bubble, like the iPhone version.
-                        // Matched to the iPhone screenshot: about 42% at the edge, fading linearly to nothing at 12dp.
-                        for (step in 12 downTo 1) {
-                            drawOutline(outline, glow.copy(alpha = 0.045f), style = Stroke(width = (step * 2f).dp.toPx()))
+                        // Matched to the reference screenshot: about 50% at the edge, fading smoothly to nothing at ~22dp.
+                        for (step in 18 downTo 1) {
+                            drawOutline(outline, glow.copy(alpha = 0.038f), style = Stroke(width = (step * 2.4f).dp.toPx()))
                         }
                     }
                     // Draw the contents in a layer to be able to clip them with the same outline
