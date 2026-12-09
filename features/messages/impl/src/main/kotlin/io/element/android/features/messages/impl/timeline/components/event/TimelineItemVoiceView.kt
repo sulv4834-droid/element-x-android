@@ -131,24 +131,7 @@ fun TimelineItemVoiceView(
             }
         }
         Spacer(Modifier.width(8.dp))
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            PlaybackSpeedButton(
-                speed = state.playbackSpeed,
-                onClick = { state.eventSink(VoiceMessageEvent.ChangePlaybackSpeed) },
-                bubbleColor = LocalTemaBubbleColor.current,
-            )
-            Text(
-                text = time,
-                color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.8f) else ElementTheme.colors.textSecondary,
-                style = ElementTheme.typography.fontBodySmMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(Modifier.width(8.dp))
+        // TEMA: like Telegram — waveform, then the duration, then the speed chip at the end of the bubble.
         WaveformPlaybackView(
             showCursor = state.showCursor,
             playbackProgress = state.progress,
@@ -167,6 +150,20 @@ fun TimelineItemVoiceView(
                 state.eventSink(VoiceMessageEvent.Seek(it))
             },
             onSeekProgressChange = { draggedProgress = it },
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = time,
+            color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.8f) else ElementTheme.colors.textSecondary,
+            style = ElementTheme.typography.fontBodySmMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(8.dp))
+        PlaybackSpeedButton(
+            speed = state.playbackSpeed,
+            onClick = { state.eventSink(VoiceMessageEvent.ChangePlaybackSpeed) },
+            bubbleColor = LocalTemaBubbleColor.current,
         )
     }
 }
