@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="screen_tema_home_tab_calls">"Звонки"</string>
+  <string name="screen_tema_home_tab_stories">"Истории"</string>
+  <string name="screen_tema_home_tab_you">"Вы"</string>
+  <string name="screen_tema_stories_mine">"Моя история"</string>
+  <string name="screen_tema_stories_add_hint">"Нажмите, чтобы добавить фото на 24 часа"</string>
+  <string name="screen_tema_stories_posting">"Публикуется…"</string>
+  <string name="screen_tema_stories_recent">"Недавние"</string>
+  <string name="screen_tema_stories_empty">"Пока нет историй. Здесь появятся истории ваших контактов."</string>
+  <string name="screen_tema_stories_posted">"История опубликована на 24 часа"</string>
+  <string name="screen_tema_stories_failed">"Не удалось опубликовать историю"</string>
 </resources>

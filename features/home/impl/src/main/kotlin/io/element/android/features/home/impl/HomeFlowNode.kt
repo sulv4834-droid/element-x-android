@@ -8,6 +8,9 @@
 
 package io.element.android.features.home.impl
 
+import io.element.android.features.home.impl.tema.TemaStoriesTab
+import io.element.android.libraries.mediaupload.api.MediaSenderRoomFactory
+import io.element.android.libraries.preferences.api.store.DisappearingMessagesStore
 import android.app.Activity
 import android.os.Parcelable
 import androidx.activity.compose.LocalActivity
@@ -91,6 +94,8 @@ class HomeFlowNode(
     private val leaveRoomRenderer: LeaveRoomRenderer,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
     private val callHistoryStore: CallHistoryStore,
+    private val mediaSenderRoomFactory: MediaSenderRoomFactory,
+    private val disappearingMessagesStore: DisappearingMessagesStore,
 ) : BaseFlowNode<HomeFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = NavTarget.Root,
@@ -222,6 +227,15 @@ class HomeFlowNode(
             }
 
             CompositionLocalProvider(
+                LocalHomeStoriesContent provides { modifier ->
+                    TemaStoriesTab(
+                        client = matrixClient,
+                        mediaSenderRoomFactory = mediaSenderRoomFactory,
+                        disappearingMessagesStore = disappearingMessagesStore,
+                        sessionCoroutineScope = sessionCoroutineScope,
+                        modifier = modifier,
+                    )
+                },
                 LocalHomeCallsContent provides { modifier ->
                     val callHistory by remember { callHistoryStore.entriesFlow() }.collectAsState(initial = emptyList())
                     CallHistoryList(

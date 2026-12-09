@@ -10,6 +10,7 @@ package io.element.android.appnav
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.tema.TemaStories
 import io.element.android.libraries.matrix.api.tema.temaExpiresAt
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
 import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
@@ -66,11 +67,13 @@ class DisappearingMessagesEnforcer(
         roomIds.forEach { roomId ->
             val room = matrixClient.getJoinedRoom(RoomId(roomId)) ?: return@forEach
             room.use {
+                val isStoriesRoom = room.info().topic == TemaStories.TOPIC
                 val items = withTimeoutOrNull(10.seconds) { room.liveTimeline.timelineItems.first() } ?: return@use
                 items
                     .filterIsInstance<MatrixTimelineItem.Event>()
                     .filter { item ->
-                        val expiresAt = item.event.content.temaExpiresAt()
+                        // TEMA stories last 24 hours.
+                        val expiresAt = if (isStoriesRoom) item.event.timestamp + TemaStories.LIFETIME_MILLIS else item.event.content.temaExpiresAt()
                         item.event.isOwn &&
                             item.eventId != null &&
                             item.event.content !is RedactedContent &&

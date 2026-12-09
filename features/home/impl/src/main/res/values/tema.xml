@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="screen_tema_home_tab_calls">"Calls"</string>
+  <string name="screen_tema_home_tab_stories">"Stories"</string>
+  <string name="screen_tema_home_tab_you">"You"</string>
+  <string name="screen_tema_stories_mine">"My story"</string>
+  <string name="screen_tema_stories_add_hint">"Tap to add a photo for 24 hours"</string>
+  <string name="screen_tema_stories_posting">"Posting…"</string>
+  <string name="screen_tema_stories_recent">"Recent"</string>
+  <string name="screen_tema_stories_empty">"No stories yet. Your contacts\' stories will appear here."</string>
+  <string name="screen_tema_stories_posted">"Story posted for 24 hours"</string>
+  <string name="screen_tema_stories_failed">"Could not post the story"</string>
 </resources>

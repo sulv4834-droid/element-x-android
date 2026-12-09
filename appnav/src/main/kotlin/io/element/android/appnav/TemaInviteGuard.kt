@@ -13,6 +13,7 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.roomlist.RoomSummary
 import io.element.android.libraries.matrix.api.tema.TemaInvites
+import io.element.android.libraries.matrix.api.tema.TemaStories
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -23,6 +24,7 @@ import timber.log.Timber
  * TEMA: direct-chat invites are accepted only when they come from one of this user's one-time links.
  * - Invite with a valid, unused secret: joined right away, and the secret is used up.
  * - Direct-chat invite without a valid secret, from someone this user has no chat with: declined.
+ * - Stories of a contact: joined right away.
  * - Group and channel invites are left to the user.
  */
 @Inject
@@ -67,6 +69,17 @@ class TemaInviteGuard(
                     .onSuccess {
                         matrixClient.getJoinedRoom(summary.roomId)?.use { room -> room.setTopic("") }
                     }
+            }
+            info.topic == TemaStories.TOPIC -> {
+                // Stories of a contact: join quietly, they never show up in the chat list.
+                val inviterId = info.inviter?.userId
+                val isContact = inviterId != null && matrixClient.findDM(inviterId).getOrNull() != null
+                if (isContact) {
+                    matrixClient.joinRoom(summary.roomId)
+                        .onSuccess { matrixClient.notificationSettingsService.muteRoom(summary.roomId) }
+                } else {
+                    matrixClient.getRoom(summary.roomId)?.use { room -> room.leave() }
+                }
             }
             info.isDirect -> {
                 val inviterId = info.inviter?.userId

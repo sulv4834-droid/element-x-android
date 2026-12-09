@@ -8,6 +8,7 @@
 
 package io.element.android.features.home.impl.datasource
 
+import io.element.android.libraries.matrix.api.tema.TemaStories
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import io.element.android.features.home.impl.model.RoomListRoomSummary
@@ -84,7 +85,8 @@ class RoomListDataSource(
 
     val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> =
         combine(_roomSummariesFlow, hiddenRoomsStore.roomIdsToHide) { summaries, roomIdsToHide ->
-            if (roomIdsToHide.isEmpty()) summaries else summaries.filterNot { it.roomId.value in roomIdsToHide }.toImmutableList()
+            // TEMA: stories rooms are shown in the stories tab, never in the chat list.
+            summaries.filterNot { it.roomId.value in roomIdsToHide || it.name == TemaStories.ROOM_NAME }.toImmutableList()
         }
 
     val loadingState = roomList.loadingState
