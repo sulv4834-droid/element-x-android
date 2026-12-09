@@ -7,6 +7,29 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import io.element.android.compound.theme.ElementTheme
+import io.element.android.features.messages.impl.R
+import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
+import io.element.android.features.messages.impl.tema.TEMA_STICKERS
+import io.element.android.libraries.designsystem.theme.components.Text
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -93,24 +116,83 @@ internal fun ComposerEmojiPicker(
     BackHandler {
         state.eventSink(MessageComposerEvent.DismissEmojiPicker)
     }
-    Box(
+    // TEMA: like WhatsApp, emoji and stickers live in the same panel, with two tabs at the top.
+    var showStickers by rememberSaveable { mutableStateOf(false) }
+    val extras = LocalTemaComposerExtras.current
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .height(height),
-        contentAlignment = Alignment.Center,
     ) {
-        when (sheetState) {
-            is ComposerEmojiPickerState.Shown -> emojiPickerRenderer.Render(
-                state = sheetState.state,
-                onSelectEmoji = { emoji -> state.eventSink(MessageComposerEvent.InsertEmoji(emoji.unicode)) },
-                selectedEmojis = persistentSetOf(),
-                modifier = Modifier.fillMaxSize(),
-                onBackspace = { state.eventSink(MessageComposerEvent.DeleteBackward) },
-            )
-            ComposerEmojiPickerState.Hidden,
-            ComposerEmojiPickerState.Loading -> CircularProgressIndicator()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PickerTab(text = stringResource(R.string.screen_tema_picker_emoji), selected = !showStickers, onClick = { showStickers = false })
+            PickerTab(text = stringResource(R.string.screen_tema_picker_stickers), selected = showStickers, onClick = { showStickers = true })
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (showStickers) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(4),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(8.dp),
+                ) {
+                    items(TEMA_STICKERS) { sticker ->
+                        Text(
+                            text = sticker,
+                            style = TextStyle(fontSize = 48.sp),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable {
+                                    extras.onSendSticker(sticker)
+                                    state.eventSink(MessageComposerEvent.DismissEmojiPicker)
+                                }
+                                .padding(vertical = 12.dp),
+                        )
+                    }
+                }
+            } else {
+                when (sheetState) {
+                    is ComposerEmojiPickerState.Shown -> emojiPickerRenderer.Render(
+                        state = sheetState.state,
+                        onSelectEmoji = { emoji -> state.eventSink(MessageComposerEvent.InsertEmoji(emoji.unicode)) },
+                        selectedEmojis = persistentSetOf(),
+                        modifier = Modifier.fillMaxSize(),
+                        onBackspace = { state.eventSink(MessageComposerEvent.DeleteBackward) },
+                    )
+                    ComposerEmojiPickerState.Hidden,
+                    ComposerEmojiPickerState.Loading -> CircularProgressIndicator()
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun PickerTab(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        style = ElementTheme.typography.fontBodyMdMedium,
+        color = if (selected) ElementTheme.colors.textPrimary else ElementTheme.colors.textSecondary,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) ElementTheme.colors.bgSubtleSecondary else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
 }
 
 @PreviewsDayNight

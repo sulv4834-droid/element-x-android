@@ -134,6 +134,7 @@ fun TextComposer(
     showTextFormatting: Boolean = false,
     isInThreadTimeline: Boolean = false,
     onAddEmoji: (() -> Unit)? = null,
+    onRecordCircle: (() -> Unit)? = null,
 ) {
     val markdown = when (state) {
         is TextEditorState.Markdown -> state.state.text.value()
@@ -419,6 +420,8 @@ fun TextComposer(
             onDeleteVoiceMessage = onDeleteVoiceMessage,
             onVoiceRecorderEvent = onVoiceRecorderEvent,
             onResetComposerMode = onResetComposerMode,
+            // TEMA: like WhatsApp and Telegram, the video circle button sits next to the mic while nothing is typed.
+            onRecordCircle = onRecordCircle.takeIf { !canSendTextMessage && (composerMode is MessageComposerMode.Normal || composerMode is MessageComposerMode.Reply) },
         )
     }
 
@@ -470,6 +473,7 @@ private fun StandardLayout(
     onVoiceRecorderEvent: (VoiceMessageRecorderEvent) -> Unit,
     onResetComposerMode: () -> Unit,
     modifier: Modifier = Modifier,
+    onRecordCircle: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier) {
         if (isRoomEncrypted == false) {
@@ -548,6 +552,20 @@ private fun StandardLayout(
                     }
                 } else {
                     movableVoiceRecording()
+                }
+            }
+            if (onRecordCircle != null && voiceMessageState is VoiceMessageState.Idle) {
+                IconButton(
+                    modifier = Modifier
+                        .padding(bottom = 5.dp, top = 5.dp, start = 2.dp)
+                        .size(48.dp),
+                    onClick = onRecordCircle,
+                ) {
+                    Icon(
+                        imageVector = CompoundIcons.VideoCall(),
+                        contentDescription = stringResource(R.string.rich_text_editor_a11y_record_circle),
+                        tint = ElementTheme.colors.iconSecondary,
+                    )
                 }
             }
             // To avoid loosing keyboard focus, the IconButton has to be defined here and has to be always enabled.

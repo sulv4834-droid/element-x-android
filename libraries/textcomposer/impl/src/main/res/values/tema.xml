@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rich_text_editor_a11y_record_circle">Record a video circle</string>
+    <string name="rich_text_editor_a11y_stickers">Emoji and stickers</string>
+</resources>
