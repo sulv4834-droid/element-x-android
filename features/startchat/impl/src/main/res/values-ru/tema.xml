@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_invite_link">Пригласить по одноразовой ссылке</string>
+    <string name="screen_tema_add_by_link">Добавить по ссылке</string>
+    <string name="screen_tema_add_by_link_hint">Вставьте ссылку, которую прислал друг. Каждая ссылка работает только один раз.</string>
+    <string name="screen_tema_add_by_link_submit">Добавить</string>
+    <string name="screen_tema_create_group">Новая группа или канал</string>
+    <string name="screen_tema_invite_share_text">Добавь меня в TEMA (ссылка работает один раз): %1$s</string>
+    <string name="screen_tema_link_invalid">Это не ссылка TEMA</string>
+    <string name="screen_tema_link_failed">Не удалось добавить контакт. Возможно, ссылка уже использована.</string>
+</resources>

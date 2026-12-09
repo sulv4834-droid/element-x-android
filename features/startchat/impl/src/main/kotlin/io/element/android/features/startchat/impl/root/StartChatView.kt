@@ -20,10 +20,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import io.element.android.libraries.designsystem.components.dialogs.ListDialog
+import io.element.android.libraries.designsystem.theme.components.TextField
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -31,8 +36,6 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.startchat.api.ConfirmingStartDmWithMatrixUser
 import io.element.android.features.startchat.impl.R
-import io.element.android.features.startchat.impl.components.UserListView
-import io.element.android.libraries.androidutils.ui.hideKeyboardAndAwaitAnimation
 import io.element.android.libraries.designsystem.components.async.AsyncActionView
 import io.element.android.libraries.designsystem.components.async.AsyncActionViewDefaults
 import io.element.android.libraries.designsystem.components.button.BackButton
@@ -50,8 +53,6 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.ui.components.CreateDmConfirmationBottomSheet
 import io.element.android.libraries.matrix.ui.components.MatrixUserRow
 import io.element.android.libraries.ui.strings.CommonStrings
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.launch
 
 @Composable
 fun StartChatView(
@@ -63,8 +64,9 @@ fun StartChatView(
     onJoinByAddressClick: () -> Unit,
     onRoomDirectorySearchClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddByLink: (String) -> Unit = {},
 ) {
-    val coroutineScope = rememberCoroutineScope()
+    var showAddByLink by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxWidth(),
@@ -81,35 +83,28 @@ fun StartChatView(
                 .consumeWindowInsets(paddingValues),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val view = LocalView.current
-
-            UserListView(
-                modifier = Modifier.fillMaxWidth(),
-                // Do not render suggestions in this case, the suggestion will be rendered
-                // by CreateRoomActionButtonsList
-                state = state.userListState.copy(
-                    recentDirectRooms = persistentListOf(),
-                ),
-                onSelectUser = {
-                    coroutineScope.launch {
-                        view.hideKeyboardAndAwaitAnimation()
-                        state.eventSink(StartChatEvent.StartDM(it))
-                    }
-                },
-                onDeselectUser = { },
-            )
-
             if (!state.userListState.isSearchActive) {
                 CreateRoomActionButtonsList(
                     state = state,
                     onNewRoomClick = onNewRoomClick,
                     onInvitePeopleClick = onInviteFriendsClick,
+                    onAddByLinkClick = { showAddByLink = true },
                     onJoinByAddressClick = onJoinByAddressClick,
                     onRoomDirectorySearchClick = onRoomDirectorySearchClick,
                     onDmClick = onOpenDM,
                 )
             }
         }
+    }
+
+    if (showAddByLink) {
+        TemaAddByLinkDialog(
+            onSubmit = { text ->
+                showAddByLink = false
+                onAddByLink(text)
+            },
+            onDismiss = { showAddByLink = false },
+        )
     }
 
     AsyncActionView(
@@ -165,6 +160,7 @@ private fun CreateRoomActionButtonsList(
     state: StartChatState,
     onNewRoomClick: () -> Unit,
     onInvitePeopleClick: () -> Unit,
+    onAddByLinkClick: () -> Unit,
     onJoinByAddressClick: () -> Unit,
     onRoomDirectorySearchClick: () -> Unit,
     onDmClick: (RoomId) -> Unit,
@@ -172,32 +168,26 @@ private fun CreateRoomActionButtonsList(
     LazyColumn(
         contentPadding = lazyColumnContentPadding,
     ) {
-        item {
-            CreateRoomActionButton(
-                iconRes = CompoundDrawables.ic_compound_plus,
-                text = stringResource(id = R.string.screen_create_room_action_create_room),
-                onClick = onNewRoomClick,
-            )
-        }
-        item {
-            CreateRoomActionButton(
-                iconRes = CompoundDrawables.ic_compound_list_bulleted,
-                text = stringResource(id = R.string.screen_room_directory_search_title),
-                onClick = onRoomDirectorySearchClick,
-            )
-        }
+        // TEMA: people are added only with one-time links, there is no search.
         item {
             CreateRoomActionButton(
                 iconRes = CompoundDrawables.ic_compound_share_android,
-                text = stringResource(id = CommonStrings.action_invite_friends_to_app, state.applicationName),
+                text = stringResource(id = R.string.screen_tema_invite_link),
                 onClick = onInvitePeopleClick,
             )
         }
         item {
             CreateRoomActionButton(
-                iconRes = CompoundDrawables.ic_compound_room,
-                text = stringResource(R.string.screen_start_chat_join_room_by_address_action),
-                onClick = onJoinByAddressClick,
+                iconRes = CompoundDrawables.ic_compound_link,
+                text = stringResource(id = R.string.screen_tema_add_by_link),
+                onClick = onAddByLinkClick,
+            )
+        }
+        item {
+            CreateRoomActionButton(
+                iconRes = CompoundDrawables.ic_compound_plus,
+                text = stringResource(id = R.string.screen_tema_create_group),
+                onClick = onNewRoomClick,
             )
         }
         if (state.userListState.recentDirectRooms.isNotEmpty()) {
@@ -219,6 +209,32 @@ private fun CreateRoomActionButtonsList(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TemaAddByLinkDialog(
+    onSubmit: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    var text by remember { mutableStateOf(clipboard.getText()?.text?.takeIf { it.contains("/tema/add#") }.orEmpty()) }
+    ListDialog(
+        title = stringResource(R.string.screen_tema_add_by_link),
+        subtitle = stringResource(R.string.screen_tema_add_by_link_hint),
+        submitText = stringResource(R.string.screen_tema_add_by_link_submit),
+        enabled = text.isNotBlank(),
+        onSubmit = { onSubmit(text) },
+        onDismissRequest = onDismiss,
+    ) {
+        item {
+            TextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = "https://…/tema/add#…",
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

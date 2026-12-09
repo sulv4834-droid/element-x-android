@@ -9,9 +9,12 @@
 package io.element.android.features.startchat.impl.root
 
 import android.app.Activity
+import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import com.bumble.appyx.core.lifecycle.subscribe
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
@@ -21,11 +24,16 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
+import io.element.android.features.startchat.impl.R
 import io.element.android.features.startchat.impl.StartChatNavigator
 import io.element.android.libraries.deeplink.api.usecase.InviteFriendsUseCase
 import io.element.android.libraries.di.SessionScope
+import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
+import io.element.android.libraries.matrix.api.tema.TemaInvites
 import io.element.android.services.analytics.api.AnalyticsService
+import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @ContributesNode(SessionScope::class)
 @AssistedInject
@@ -35,6 +43,7 @@ class StartChatNode(
     private val presenter: StartChatPresenter,
     private val analyticsService: AnalyticsService,
     private val inviteFriendsUseCase: InviteFriendsUseCase,
+    private val matrixClient: MatrixClient,
 ) : Node(buildContext, plugins = plugins) {
     private val navigator = plugins<StartChatNavigator>().first()
 
@@ -57,12 +66,48 @@ class StartChatNode(
                 navigator.onRoomCreated(roomIdOrAlias = it.toRoomIdOrAlias(), serverNames = emptyList())
             },
             onJoinByAddressClick = navigator::onShowJoinRoomByAddress,
-            onInviteFriendsClick = { invitePeople(activity) },
+            onInviteFriendsClick = { shareTemaLink(activity) },
+            onAddByLink = { text -> addByLink(activity, text) },
             onRoomDirectorySearchClick = navigator::onOpenRoomDirectory
         )
     }
 
+    @Suppress("unused")
     private fun invitePeople(activity: Activity) {
         inviteFriendsUseCase.execute(activity)
+    }
+
+    /** TEMA: makes a new one-time link and opens the share sheet with it. */
+    private fun shareTemaLink(activity: Activity) {
+        lifecycleScope.launch {
+            TemaInvites.createLink(matrixClient)
+                .onSuccess { link ->
+                    val intent = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.screen_tema_invite_share_text, link))
+                    activity.startActivity(Intent.createChooser(intent, null))
+                }
+                .onFailure {
+                    Timber.e(it, "TEMA: could not create an invite link")
+                    Toast.makeText(activity, activity.getString(R.string.screen_tema_link_failed), Toast.LENGTH_SHORT).show()
+                }
+        }
+    }
+
+    /** TEMA: opens a one-time link a friend sent: starts the chat with them. */
+    private fun addByLink(activity: Activity, text: String) {
+        val link = TemaInvites.parse(text, matrixClient.userIdServerName())
+        if (link == null) {
+            Toast.makeText(activity, activity.getString(R.string.screen_tema_link_invalid), Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch {
+            TemaInvites.accept(matrixClient, link)
+                .onSuccess { roomId -> navigator.onRoomCreated(roomIdOrAlias = roomId.toRoomIdOrAlias(), serverNames = emptyList()) }
+                .onFailure {
+                    Timber.e(it, "TEMA: could not open the invite link")
+                    Toast.makeText(activity, activity.getString(R.string.screen_tema_link_failed), Toast.LENGTH_SHORT).show()
+                }
+        }
     }
 }

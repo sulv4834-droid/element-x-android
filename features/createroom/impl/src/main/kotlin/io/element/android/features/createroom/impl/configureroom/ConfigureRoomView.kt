@@ -122,6 +122,15 @@ fun ConfigureRoomView(
                 onTopicChange = { state.eventSink(ConfigureRoomEvent.TopicChanged(it)) },
             )
             Spacer(modifier = Modifier.height(16.dp))
+            if (!state.isSpace) {
+                // TEMA: a channel is a group where only admins write.
+                ListItem(
+                    content = { Text(stringResource(R.string.screen_tema_channel_title)) },
+                    supportingContent = { Text(stringResource(R.string.screen_tema_channel_subtitle)) },
+                    trailingContent = ListItemContent.Switch(checked = state.config.isChannel),
+                    onClick = { state.eventSink(ConfigureRoomEvent.ChannelChanged(!state.config.isChannel)) },
+                )
+            }
             if (!state.isSpace && state.spaces.isNotEmpty()) {
                 SelectParentSpaceOptions(
                     spaces = state.spaces,

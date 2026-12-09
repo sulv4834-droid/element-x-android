@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_invite_link">Invite with a one-time link</string>
+    <string name="screen_tema_add_by_link">Add by link</string>
+    <string name="screen_tema_add_by_link_hint">Paste the link a friend sent you. Each link works only once.</string>
+    <string name="screen_tema_add_by_link_submit">Add</string>
+    <string name="screen_tema_create_group">New group or channel</string>
+    <string name="screen_tema_invite_share_text">Add me on TEMA (the link works once): %1$s</string>
+    <string name="screen_tema_link_invalid">This is not a TEMA link</string>
+    <string name="screen_tema_link_failed">Could not add this contact. The link may already have been used.</string>
+</resources>

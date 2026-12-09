@@ -8,6 +8,7 @@
 
 package io.element.android.features.invitepeople.impl
 
+import io.element.android.features.invitepeople.impl.R
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -256,6 +257,15 @@ class DefaultInvitePeoplePresenter(
         sendInvitesAction: MutableState<AsyncAction<Unit>>,
     ) = launch {
         sendInvitesAction.runUpdatingState {
+            // TEMA: groups and channels have at most 500 people.
+            val info = room.info()
+            if (info.activeMembersCount + selectedUsers.size > TEMA_MAX_MEMBERS) {
+                appErrorStateService.showError(
+                    titleRes = CommonStrings.common_unable_to_invite_title,
+                    bodyRes = R.string.screen_tema_member_limit,
+                )
+                return@runUpdatingState Result.success(Unit)
+            }
             val anyInviteFailed = selectedUsers
                 .map { room.inviteUserById(it.userId) }
                 .any { it.isFailure }
@@ -366,3 +376,5 @@ class DefaultInvitePeoplePresenter(
         }.runCatchingUpdatingState(roomMembers)
     }
 }
+
+private const val TEMA_MAX_MEMBERS = 500

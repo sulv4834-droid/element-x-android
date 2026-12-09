@@ -198,6 +198,7 @@ class ConfigureRoomPresenter(
             when (event) {
                 is ConfigureRoomEvent.RoomNameChanged -> dataStore.setRoomName(event.name)
                 is ConfigureRoomEvent.TopicChanged -> dataStore.setTopic(event.topic)
+                is ConfigureRoomEvent.ChannelChanged -> dataStore.setChannel(event.isChannel)
                 is ConfigureRoomEvent.JoinRuleChanged -> dataStore.setJoinRule(event.joinRuleItem)
                 is ConfigureRoomEvent.RoomAddressChanged -> dataStore.setRoomAddress(event.roomAddress)
                 is ConfigureRoomEvent.CreateRoom -> createRoom(createRoomConfig)
@@ -258,6 +259,7 @@ class ConfigureRoomPresenter(
                         avatar = avatarUrl,
                         roomAliasName = config.visibilityState.roomAddress(),
                         isSpace = isSpace,
+                        isChannel = config.isChannel && !isSpace,
                     )
                 }
                 is RoomVisibilityState.Private -> {
@@ -275,6 +277,7 @@ class ConfigureRoomPresenter(
                         invite = config.invites.map { it.userId },
                         avatar = avatarUrl,
                         isSpace = isSpace,
+                        isChannel = config.isChannel && !isSpace,
                     )
                 }
             }

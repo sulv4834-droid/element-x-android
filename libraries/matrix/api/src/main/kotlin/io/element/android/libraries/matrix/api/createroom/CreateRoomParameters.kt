@@ -27,4 +27,6 @@ data class CreateRoomParameters(
     val historyVisibilityOverride: RoomHistoryVisibility? = null,
     val roomAliasName: Optional<String> = Optional.empty(),
     val isSpace: Boolean = false,
+    /** TEMA: a channel is a room where only admins post; the others read and react. */
+    val isChannel: Boolean = false,
 )

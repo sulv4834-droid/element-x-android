@@ -58,6 +58,10 @@ class CreateRoomConfigStore(
         }
     }
 
+    fun setChannel(isChannel: Boolean) {
+        createRoomConfigFlow.getAndUpdate { config -> config.copy(isChannel = isChannel) }
+    }
+
     fun setAvatarUri(uri: Uri?, cached: Boolean = false) {
         cachedAvatarUri = uri.takeIf { cached }
         createRoomConfigFlow.getAndUpdate { config ->

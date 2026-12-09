@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_channel_title">Канал</string>
+    <string name="screen_tema_channel_subtitle">Пишут только админы, остальные читают и ставят реакции. До 500 человек.</string>
+</resources>

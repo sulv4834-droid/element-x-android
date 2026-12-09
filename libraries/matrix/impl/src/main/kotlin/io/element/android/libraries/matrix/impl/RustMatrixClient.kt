@@ -500,7 +500,7 @@ class RustMatrixClient(
     override suspend fun createRoom(createRoomParams: CreateRoomParameters): Result<RoomId> = withContext(sessionDispatcher) {
         runCatchingExceptions {
             val hasPublicAccess = createRoomParams.preset == RoomPreset.PUBLIC_CHAT || createRoomParams.joinRuleOverride == JoinRule.Public
-            val powerLevels = defaultRoomCreationPowerLevels(isSpace = createRoomParams.isSpace, isPublic = hasPublicAccess)
+            val powerLevels = defaultRoomCreationPowerLevels(isSpace = createRoomParams.isSpace, isPublic = hasPublicAccess, isChannel = createRoomParams.isChannel)
 
             val rustParams = RustCreateRoomParameters(
                 name = createRoomParams.name,
@@ -1100,10 +1100,10 @@ class RustMatrixClient(
     }
 }
 
-private fun defaultRoomCreationPowerLevels(isPublic: Boolean, isSpace: Boolean) = PowerLevels(
+private fun defaultRoomCreationPowerLevels(isPublic: Boolean, isSpace: Boolean, isChannel: Boolean = false) = PowerLevels(
     usersDefault = null,
     // Only admins should be able to send events in general
-    eventsDefault = if (isSpace) 100 else null,
+    eventsDefault = if (isSpace || isChannel) 100 else null,
     stateDefault = null,
     ban = null,
     kick = null,
@@ -1111,7 +1111,14 @@ private fun defaultRoomCreationPowerLevels(isPublic: Boolean, isSpace: Boolean) 
     invite = if (isPublic) 0 else 50,
     notifications = null,
     users = emptyMap(),
-    events = if (!isSpace) {
+    events = if (isChannel) {
+        // TEMA channel: members can still react and answer polls.
+        mapOf(
+            "m.reaction" to 0,
+            "m.poll.response" to 0,
+            "org.matrix.msc3381.poll.response" to 0,
+        )
+    } else if (!isSpace) {
         mapOf(
             "m.call.member" to 0,
             "org.matrix.msc3401.call.member" to 0,
