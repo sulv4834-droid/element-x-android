@@ -1027,7 +1027,7 @@ private fun RoomPinItem(
     }
 }
 
-private val disappearingLifetimes = listOf<Long?>(null, 3_600L, 86_400L, 604_800L)
+private val disappearingLifetimes = listOf<Long?>(null, 300L, 900L, 3_600L, 10_800L, 86_400L)
 
 @Composable
 private fun DisappearingMessagesItem(
@@ -1037,9 +1037,11 @@ private fun DisappearingMessagesItem(
     var showDialog by remember { mutableStateOf(false) }
     val labels = listOf(
         stringResource(id = R.string.screen_tema_disappearing_off),
+        stringResource(id = R.string.screen_tema_disappearing_5min),
+        stringResource(id = R.string.screen_tema_disappearing_15min),
         stringResource(id = R.string.screen_tema_disappearing_hour),
+        stringResource(id = R.string.screen_tema_disappearing_3h),
         stringResource(id = R.string.screen_tema_disappearing_day),
-        stringResource(id = R.string.screen_tema_disappearing_week),
     )
     val selectedIndex = disappearingLifetimes.indexOf(lifetimeSeconds).takeIf { it >= 0 } ?: 0
     ListItem(

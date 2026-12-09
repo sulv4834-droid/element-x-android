@@ -6,7 +6,7 @@
   <string name="screen_tema_room_pin_message">"Choose 4 digits. They will be asked every time this chat is opened on this phone."</string>
   <string name="screen_tema_room_pin_error">"Enter exactly 4 digits"</string>
   <string name="screen_tema_disappearing_title">"Disappearing messages"</string>
-  <string name="screen_tema_disappearing_subtitle">"Messages you send from this phone in this chat are deleted for everyone after:"</string>
+  <string name="screen_tema_disappearing_subtitle">"New messages in this chat disappear for everyone after:"</string>
   <string name="screen_tema_disappearing_off">"Off"</string>
   <string name="screen_tema_disappearing_hour">"1 hour"</string>
   <string name="screen_tema_disappearing_day">"1 day"</string>
@@ -14,4 +14,7 @@
   <string name="screen_tema_hide_chat_title">"Hide chat"</string>
   <string name="screen_tema_hide_chat_subtitle">"Remove this chat from the list until the secret code is typed in the search"</string>
   <string name="screen_tema_hide_chat_need_code">"First set a secret code in Settings, Hidden chats"</string>
+  <string name="screen_tema_disappearing_5min">"5 minutes"</string>
+  <string name="screen_tema_disappearing_15min">"15 minutes"</string>
+  <string name="screen_tema_disappearing_3h">"3 hours"</string>
 </resources>

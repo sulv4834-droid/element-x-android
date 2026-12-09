@@ -67,6 +67,8 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.location.api.LiveLocationSharingBanner
 import io.element.android.features.messages.api.timeline.voicemessages.composer.VoiceMessageComposerEvent
+import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
+import io.element.android.features.messages.impl.tema.TemaDisappearingBanner
 import io.element.android.features.messages.impl.actionlist.ActionListEvent
 import io.element.android.features.messages.impl.actionlist.ActionListView
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemAction
@@ -732,6 +734,11 @@ private fun MessagesViewComposerBottomSheetContents(
                 if (verificationViolation != null) {
                     DisabledComposerView(modifier = Modifier.fillMaxWidth())
                 } else {
+                    val temaExtras = LocalTemaComposerExtras.current
+                    TemaDisappearingBanner(
+                        seconds = temaExtras.disappearingSeconds,
+                        onTurnOff = { temaExtras.onDisappearingChange(null) },
+                    )
                     MessageComposerView(
                         state = state.composerState,
                         voiceMessageState = state.voiceMessageComposerState,

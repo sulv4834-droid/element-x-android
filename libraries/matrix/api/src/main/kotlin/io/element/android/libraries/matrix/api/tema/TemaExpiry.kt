@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2026 TEMA.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial.
+ * Please see LICENSE files in the repository root for full details.
+ */
+
+package io.element.android.libraries.matrix.api.tema
+
+/**
+ * TEMA disappearing messages.
+ *
+ * A message that must disappear carries an empty marker at the end of its HTML body:
+ * `<span data-tema-expires="1767225600000"></span>`, the time (in ms since epoch) after which it is gone.
+ * Every TEMA app hides the message once that time has passed and the sender's app deletes it for everyone.
+ */
+object TemaExpiry {
+    const val ATTRIBUTE = "data-tema-expires"
+
+    /** The lifetimes offered in the app, in seconds: 5 min, 15 min, 1 h, 3 h, 24 h. */
+    val LIFETIMES_SECONDS = listOf(300L, 900L, 3_600L, 10_800L, 86_400L)
+
+    private val markerRegex = Regex("""$ATTRIBUTE="(\d+)"""")
+
+    /** The expiry time written in [html], or null if the message does not disappear. */
+    fun expiresAt(html: String?): Long? {
+        if (html == null || !html.contains(ATTRIBUTE)) return null
+        return markerRegex.find(html)?.groupValues?.get(1)?.toLongOrNull()
+    }
+
+    /** Returns the HTML body to send so the message disappears at [expiresAtMillis]. */
+    fun withMarker(plainText: String, html: String?, expiresAtMillis: Long): String {
+        val base = html ?: plainText.escapeHtml().replace("\n", "<br>")
+        return "$base<span $ATTRIBUTE=\"$expiresAtMillis\"></span>"
+    }
+
+    /** Short label for a lifetime: "5m", "1h"... in Russian. */
+    fun shortLabel(seconds: Long): String = when {
+        seconds < 3_600 -> "${seconds / 60}м"
+        else -> "${seconds / 3_600}ч"
+    }
+
+    /** Countdown text for the time left: "4:59", "59:12", "2:59:59", "23ч". */
+    fun countdown(millisLeft: Long): String {
+        val total = (millisLeft.coerceAtLeast(0) + 999) / 1000
+        val h = total / 3600
+        val m = (total % 3600) / 60
+        val s = total % 60
+        return when {
+            h >= 10 -> "${h}ч"
+            h > 0 -> "%d:%02d:%02d".format(h, m, s)
+            else -> "%d:%02d".format(m, s)
+        }
+    }
+
+    private fun String.escapeHtml(): String = buildString(length) {
+        for (c in this@escapeHtml) {
+            when (c) {
+                '<' -> append("&lt;")
+                '>' -> append("&gt;")
+                '&' -> append("&amp;")
+                '"' -> append("&quot;")
+                else -> append(c)
+            }
+        }
+    }
+}
+
+/** The TEMA expiry time of this event content, or null if it does not disappear. */
+fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.temaExpiresAt(): Long? {
+    val message = this as? io.element.android.libraries.matrix.api.timeline.item.event.MessageContent ?: return null
+    val html = when (val type = message.type) {
+        is io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType -> type.formatted?.body
+        is io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType -> type.formatted?.body
+        is io.element.android.libraries.matrix.api.timeline.item.event.EmoteMessageType -> type.formatted?.body
+        else -> null
+    }
+    return TemaExpiry.expiresAt(html)
+}

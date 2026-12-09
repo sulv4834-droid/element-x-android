@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.R
 import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
+import io.element.android.features.messages.impl.tema.TemaDisappearingPicker
 import io.element.android.features.messages.impl.tema.TEMA_STICKERS
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
@@ -249,6 +250,11 @@ private fun AttachmentSourcePickerMenu(
                 onCheckedChange = { extras.onHiddenModeChange(it) },
             )
         }
+        Spacer(Modifier.height(8.dp))
+        TemaDisappearingPicker(
+            selectedSeconds = extras.disappearingSeconds,
+            onSelect = { seconds -> dismissThen { extras.onDisappearingChange(seconds) } },
+        )
     }
 }
 

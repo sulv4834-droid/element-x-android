@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.messagecomposer
 
+import io.element.android.features.messages.impl.tema.TemaDisappearing
 import io.element.android.features.messages.impl.tema.TemaHiddenMode
 import android.Manifest
 import android.annotation.SuppressLint
@@ -55,6 +56,7 @@ import io.element.android.libraries.emoji.api.recentemojis.AddRecentEmoji
 import io.element.android.libraries.emoji.api.recentemojis.GetRecentEmojis
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.matrix.api.tema.TemaExpiry
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
@@ -592,12 +594,16 @@ class MessageComposerPresenter(
 
         // Reset composer right away
         resetComposer(markdownTextEditorState, richTextEditorState, fromEdit = capturedMode is MessageComposerMode.Edit)
+        // TEMA: with disappearing messages on, the message carries the time at which it disappears.
+        val sendHtml = TemaDisappearing.lifetimeSeconds.value?.let { lifetime ->
+            TemaExpiry.withMarker(message.markdown, message.html, System.currentTimeMillis() + lifetime * 1000)
+        } ?: message.html
         when (capturedMode) {
             is MessageComposerMode.Attachment,
             is MessageComposerMode.Normal -> timelineController.invokeOnCurrentTimeline {
                 sendMessage(
                     body = message.markdown,
-                    htmlBody = message.html,
+                    htmlBody = sendHtml,
                     intentionalMentions = message.intentionalMentions
                 )
             }
@@ -628,7 +634,7 @@ class MessageComposerPresenter(
                     with(capturedMode) {
                         replyMessage(
                             body = message.markdown,
-                            htmlBody = message.html,
+                            htmlBody = sendHtml,
                             intentionalMentions = message.intentionalMentions,
                             repliedToEventId = eventId,
                         )

@@ -50,6 +50,9 @@ data class TemaComposerExtras(
     val onHighlightsClick: () -> Unit = {},
     val hiddenModeEnabled: Boolean = false,
     val onHiddenModeChange: (Boolean) -> Unit = {},
+    /** Lifetime of the messages sent in this chat, in seconds, or null when disappearing messages are off. */
+    val disappearingSeconds: Long? = null,
+    val onDisappearingChange: (Long?) -> Unit = {},
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }

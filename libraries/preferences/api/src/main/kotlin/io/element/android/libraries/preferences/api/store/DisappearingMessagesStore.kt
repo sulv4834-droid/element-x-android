@@ -18,4 +18,10 @@ interface DisappearingMessagesStore {
 
     /** Set the lifetime of the messages of [roomId], or turn disappearing messages off with null. */
     suspend fun setTimer(roomId: String, lifetimeSeconds: Long?)
+
+    /** Rooms where this phone has sent messages that must still be deleted when they expire. */
+    fun expiringRoomsFlow(): Flow<Set<String>>
+
+    /** Remember that [roomId] has messages that will expire. */
+    suspend fun addExpiringRoom(roomId: String)
 }

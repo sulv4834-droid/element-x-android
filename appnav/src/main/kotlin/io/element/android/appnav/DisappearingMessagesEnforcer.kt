@@ -10,6 +10,7 @@ package io.element.android.appnav
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.tema.temaExpiresAt
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
 import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
 import io.element.android.libraries.matrix.api.timeline.item.event.RedactedContent
@@ -26,8 +27,8 @@ import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * While the session is open, regularly deletes for everyone the messages this user sent in the rooms where
- * disappearing messages are on, once they are older than the lifetime chosen for the room.
+ * While the session is open, regularly deletes for everyone the disappearing messages this user sent,
+ * once the expiry time written in each message has passed.
  */
 @Inject
 class DisappearingMessagesEnforcer(
@@ -47,7 +48,7 @@ class DisappearingMessagesEnforcer(
                 } catch (e: Exception) {
                     Timber.w(e, "Disappearing messages: pass failed")
                 }
-                delay(30.seconds)
+                delay(15.seconds)
             }
         }
     }
@@ -59,19 +60,22 @@ class DisappearingMessagesEnforcer(
 
     private suspend fun enforceOnce() {
         val timers = disappearingMessagesStore.timersFlow().first()
-        if (timers.isEmpty()) return
+        val roomIds = timers.keys + disappearingMessagesStore.expiringRoomsFlow().first()
+        if (roomIds.isEmpty()) return
         val now = System.currentTimeMillis()
-        timers.forEach { (roomId, lifetimeSeconds) ->
+        roomIds.forEach { roomId ->
             val room = matrixClient.getJoinedRoom(RoomId(roomId)) ?: return@forEach
             room.use {
                 val items = withTimeoutOrNull(10.seconds) { room.liveTimeline.timelineItems.first() } ?: return@use
                 items
                     .filterIsInstance<MatrixTimelineItem.Event>()
                     .filter { item ->
+                        val expiresAt = item.event.content.temaExpiresAt()
                         item.event.isOwn &&
                             item.eventId != null &&
                             item.event.content !is RedactedContent &&
-                            item.event.timestamp < now - lifetimeSeconds * 1000
+                            expiresAt != null &&
+                            expiresAt <= now
                     }
                     .forEach { item ->
                         room.liveTimeline.redactEvent(EventOrTransactionId.Event(item.eventId!!), reason = null)

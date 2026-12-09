@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import androidx.compose.runtime.remember
+import io.element.android.features.messages.impl.tema.rememberTemaNow
+import io.element.android.features.messages.impl.tema.temaExpiresAt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -202,6 +205,10 @@ private fun TimelineItemRowContent(
     animateSizeChanges: Boolean = true,
     eventContentView: @Composable (TimelineItem.Event, Modifier, (ContentAvoidingLayoutData) -> Unit) -> Unit,
 ) {
+    // TEMA: a disappearing message is gone for everyone once its time is up.
+    val temaExpiresAt = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaExpiresAt() }
+    val temaNow = rememberTemaNow(active = temaExpiresAt != null)
+    if (temaExpiresAt != null && temaNow >= temaExpiresAt) return
     Box(modifier) {
         when (timelineItem) {
             is TimelineItem.Virtual -> {

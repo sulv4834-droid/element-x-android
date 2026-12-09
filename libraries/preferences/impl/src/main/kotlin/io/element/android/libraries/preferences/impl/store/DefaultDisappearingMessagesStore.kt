@@ -9,6 +9,7 @@ package io.element.android.libraries.preferences.impl.store
 
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private const val KEY_PREFIX = "timer_"
+private val KEY_EXPIRING_ROOMS = stringSetPreferencesKey("expiring_rooms")
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -38,5 +40,11 @@ class DefaultDisappearingMessagesStore(
         store.edit { prefs ->
             if (lifetimeSeconds == null) prefs.remove(key) else prefs[key] = lifetimeSeconds
         }
+    }
+
+    override fun expiringRoomsFlow(): Flow<Set<String>> = store.data.map { prefs -> prefs[KEY_EXPIRING_ROOMS].orEmpty() }
+
+    override suspend fun addExpiringRoom(roomId: String) {
+        store.edit { prefs -> prefs[KEY_EXPIRING_ROOMS] = prefs[KEY_EXPIRING_ROOMS].orEmpty() + roomId }
     }
 }

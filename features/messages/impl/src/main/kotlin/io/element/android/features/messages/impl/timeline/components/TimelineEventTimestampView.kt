@@ -29,6 +29,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.messages.impl.tema.TemaExpiryCountdown
+import io.element.android.features.messages.impl.tema.temaExpiresAt
 import io.element.android.features.messages.impl.timeline.TimelineEvent
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.messages.impl.timeline.model.event.isEdited
@@ -103,6 +105,10 @@ fun TimelineEventTimestampView(
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val expiresAt = remember(event.content) { event.content.temaExpiresAt() }
+        if (expiresAt != null && !isMessageRedacted) {
+            TemaExpiryCountdown(expiresAt = expiresAt, tint = tint)
+        }
         if (isMessageEdited) {
             Text(
                 stringResource(CommonStrings.common_edited_suffix),
