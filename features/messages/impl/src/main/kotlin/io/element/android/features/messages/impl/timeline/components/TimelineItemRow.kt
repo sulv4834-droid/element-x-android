@@ -9,7 +9,9 @@
 package io.element.android.features.messages.impl.timeline.components
 
 import androidx.compose.runtime.remember
+import io.element.android.features.messages.impl.tema.TemaTimerNotice
 import io.element.android.features.messages.impl.tema.rememberTemaNow
+import io.element.android.features.messages.impl.tema.temaTimerNoticeText
 import io.element.android.features.messages.impl.tema.temaExpiresAt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -209,6 +211,12 @@ private fun TimelineItemRowContent(
     val temaExpiresAt = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaExpiresAt() }
     val temaNow = rememberTemaNow(active = temaExpiresAt != null)
     if (temaExpiresAt != null && temaNow >= temaExpiresAt) return
+    // TEMA: "disappearing messages on/off" is shown as a centered line, not as a message bubble.
+    val temaTimerNotice = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaTimerNoticeText() }
+    if (temaTimerNotice != null) {
+        TemaTimerNotice(text = temaTimerNotice, modifier = modifier)
+        return
+    }
     Box(modifier) {
         when (timelineItem) {
             is TimelineItem.Virtual -> {

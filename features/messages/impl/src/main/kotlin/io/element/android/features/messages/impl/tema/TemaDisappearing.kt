@@ -57,42 +57,16 @@ fun TimelineItemEventContent.temaExpiresAt(): Long? {
 
 /** The current time, updated every second while [active]. */
 @Composable
-fun rememberTemaNow(active: Boolean): Long {
+fun rememberTemaNow(active: Boolean, intervalMillis: Long = 1_000): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(active) {
+    LaunchedEffect(active, intervalMillis) {
         while (active) {
             now = System.currentTimeMillis()
-            delay(1_000)
+            delay(intervalMillis)
         }
     }
     return now
 }
-
-/** "⏱ 4:59" — the time left before the message disappears. */
-@Composable
-fun TemaExpiryCountdown(
-    expiresAt: Long,
-    tint: Color,
-    modifier: Modifier = Modifier,
-) {
-    val now = rememberTemaNow(active = true)
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = CompoundIcons.Time(),
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(12.dp),
-        )
-        Spacer(modifier = Modifier.width(2.dp))
-        Text(
-            text = TemaExpiry.countdown(expiresAt - now),
-            style = ElementTheme.typography.fontBodyXsRegular,
-            color = tint,
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-    }
-}
-
 
 /** The lifetimes offered, in the order they are shown, with "off" first. */
 private val pickerOptions: List<Long?> = listOf<Long?>(null) + TemaExpiry.LIFETIMES_SECONDS
@@ -178,7 +152,7 @@ fun TemaDisappearingBanner(
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.screen_tema_vanish_banner, TemaExpiry.shortLabel(seconds)),
+            text = stringResource(R.string.screen_tema_vanish_banner, TemaExpiry.longLabel(seconds)),
             style = ElementTheme.typography.fontBodySmMedium,
             color = ElementTheme.colors.textActionAccent,
             modifier = Modifier.weight(1f),
@@ -190,4 +164,79 @@ fun TemaDisappearingBanner(
             modifier = Modifier.size(16.dp),
         )
     }
+}
+
+/**
+ * Small badge in the top-right corner of a disappearing message: an hourglass and when it goes away —
+ * "14 мин" when less than an hour is left, otherwise the clock time ("до 18:40"). Updated every 20 seconds, no ticking.
+ */
+@Composable
+fun TemaExpiryBadge(
+    expiresAt: Long,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val now = rememberTemaNow(active = true, intervalMillis = 20_000)
+    val left = expiresAt - now
+    val label = when {
+        left < 60_000 -> stringResource(R.string.screen_tema_vanish_badge_soon)
+        left < 3_600_000 -> stringResource(R.string.screen_tema_vanish_badge_minutes, ((left + 59_999) / 60_000).toInt())
+        else -> stringResource(
+            R.string.screen_tema_vanish_badge_until,
+            java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(expiresAt)),
+        )
+    }
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(tint.copy(alpha = 0.12f))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = CompoundIcons.Time(),
+            contentDescription = stringResource(R.string.screen_tema_vanish_title),
+            tint = tint,
+            modifier = Modifier.size(11.dp),
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(
+            text = label,
+            style = ElementTheme.typography.fontBodyXsMedium,
+            color = tint,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The chat-wide "disappearing messages on / off" message, drawn as a centered line like a system event. */
+@Composable
+fun TemaTimerNotice(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = text,
+            style = ElementTheme.typography.fontBodySmRegular,
+            color = ElementTheme.colors.textSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(ElementTheme.colors.bgSubtleSecondary)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** The text of a chat-wide setting message, or null if this content is not one. */
+fun TimelineItemEventContent.temaTimerNoticeText(): String? {
+    val text = this as? TimelineItemTextBasedContent ?: return null
+    val document = text.htmlDocument ?: return null
+    return if (document.selectFirst("span[${TemaExpiry.TIMER_ATTRIBUTE}]") != null) text.plainText else null
 }

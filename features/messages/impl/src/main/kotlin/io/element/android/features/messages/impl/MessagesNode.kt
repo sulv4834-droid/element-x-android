@@ -8,6 +8,10 @@
 
 package io.element.android.features.messages.impl
 
+import kotlinx.coroutines.flow.first
+import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
+import io.element.android.libraries.matrix.api.tema.temaTimerSetting
+import io.element.android.libraries.matrix.api.tema.TemaExpiry
 import android.app.Activity
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -357,6 +361,20 @@ class MessagesNode(
         val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
         val disappearingSeconds = disappearingTimers[room.roomId.value]
         LaunchedEffect(disappearingSeconds) { TemaDisappearing.lifetimeSeconds.value = disappearingSeconds }
+        // TEMA: follow the chat-wide setting announced by any member (the latest announcement wins).
+        LaunchedEffect(room.roomId) {
+            room.liveTimeline.timelineItems.collect { items ->
+                val latest = items.asReversed()
+                    .filterIsInstance<MatrixTimelineItem.Event>()
+                    .firstNotNullOfOrNull { it.event.content.temaTimerSetting() }
+                    ?: return@collect
+                val seconds = latest.takeIf { it > 0 }
+                if (disappearingMessagesStore.timersFlow().first()[room.roomId.value] != seconds) {
+                    if (seconds != null) disappearingMessagesStore.addExpiringRoom(room.roomId.value)
+                    disappearingMessagesStore.setTimer(room.roomId.value, seconds)
+                }
+            }
+        }
         val temaExtras = TemaComposerExtras(
             quickReplies = quickReplies,
             onScheduleClick = { showSchedule = true },
@@ -370,6 +388,17 @@ class MessagesNode(
                 sessionCoroutineScope.launch {
                     if (seconds != null) disappearingMessagesStore.addExpiringRoom(room.roomId.value)
                     disappearingMessagesStore.setTimer(room.roomId.value, seconds)
+                    // The setting is for the whole chat: a small message tells every member's app to switch too.
+                    val text = if (seconds != null) {
+                        context.getString(R.string.screen_tema_vanish_announce_on, TemaExpiry.longLabel(seconds))
+                    } else {
+                        context.getString(R.string.screen_tema_vanish_announce_off)
+                    }
+                    room.liveTimeline.sendMessage(
+                        body = text,
+                        htmlBody = TemaExpiry.timerAnnouncementHtml(text, seconds),
+                        intentionalMentions = emptyList(),
+                    )
                 }
             },
             onCircleClick = { showCircleRecorder = true },

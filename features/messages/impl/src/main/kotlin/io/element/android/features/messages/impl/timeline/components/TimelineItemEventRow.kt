@@ -8,6 +8,9 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
+import io.element.android.features.messages.impl.tema.temaExpiresAt
+import io.element.android.features.messages.impl.tema.TemaExpiryBadge
 import io.element.android.features.messages.impl.tema.isTemaCircle
 import androidx.compose.ui.layout.layout
 import io.element.android.features.messages.impl.utils.containsOnlyEmojis
@@ -631,15 +634,38 @@ private fun TimelineItemEventRowContent(
             },
             borderColor = borderColor,
         ) {
-            MessageEventBubbleContent(
-                event = event,
-                timelineMode = timelineMode,
-                timelineProtectionState = timelineProtectionState,
-                onMessageLongClick = onLongClick,
-                inReplyToClick = inReplyToClick,
-                eventSink = eventSink,
-                eventContentView = eventContentView,
-            )
+            // TEMA: a disappearing message shows when it goes away in its top-right corner.
+            val temaExpiresAt = remember(event.content) { event.content.temaExpiresAt() }
+            if (temaExpiresAt != null && event.content !is TimelineItemRedactedContent) {
+                Column {
+                    TemaExpiryBadge(
+                        expiresAt = temaExpiresAt,
+                        tint = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textSecondary,
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .padding(top = 6.dp, end = 8.dp, start = 8.dp),
+                    )
+                    MessageEventBubbleContent(
+                        event = event,
+                        timelineMode = timelineMode,
+                        timelineProtectionState = timelineProtectionState,
+                        onMessageLongClick = onLongClick,
+                        inReplyToClick = inReplyToClick,
+                        eventSink = eventSink,
+                        eventContentView = eventContentView,
+                    )
+                }
+            } else {
+                MessageEventBubbleContent(
+                    event = event,
+                    timelineMode = timelineMode,
+                    timelineProtectionState = timelineProtectionState,
+                    onMessageLongClick = onLongClick,
+                    inReplyToClick = inReplyToClick,
+                    eventSink = eventSink,
+                    eventContentView = eventContentView,
+                )
+            }
         }
 
         // Pin icon

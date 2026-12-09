@@ -17,6 +17,26 @@ package io.element.android.libraries.matrix.api.tema
 object TemaExpiry {
     const val ATTRIBUTE = "data-tema-expires"
 
+    /** Marker of the chat-wide setting message: `<span data-tema-timer="900"></span>`, 0 meaning off. */
+    const val TIMER_ATTRIBUTE = "data-tema-timer"
+    private val timerRegex = Regex("""$TIMER_ATTRIBUTE="(\d+)"""")
+
+    /** The chat-wide lifetime announced by this message: seconds, 0 when turned off, null when it is not a setting message. */
+    fun timerSetting(html: String?): Long? {
+        if (html == null || !html.contains(TIMER_ATTRIBUTE)) return null
+        return timerRegex.find(html)?.groupValues?.get(1)?.toLongOrNull()
+    }
+
+    /** HTML body of the message that tells everyone in the chat the new setting. */
+    fun timerAnnouncementHtml(text: String, seconds: Long?): String =
+        text.escapeHtml() + "<span $TIMER_ATTRIBUTE=\"${seconds ?: 0}\"></span>"
+
+    /** "5 мин", "1 ч"… for the setting message and the menus. */
+    fun longLabel(seconds: Long): String = when {
+        seconds < 3_600 -> "${seconds / 60} мин"
+        else -> "${seconds / 3_600} ч"
+    }
+
     /** The lifetimes offered in the app, in seconds: 5 min, 15 min, 1 h, 3 h, 24 h. */
     val LIFETIMES_SECONDS = listOf(300L, 900L, 3_600L, 10_800L, 86_400L)
 
@@ -76,4 +96,15 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.te
         else -> null
     }
     return TemaExpiry.expiresAt(html)
+}
+
+/** The chat-wide disappearing setting announced by this event: seconds, 0 for off, or null if it is not such a message. */
+fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.temaTimerSetting(): Long? {
+    val message = this as? io.element.android.libraries.matrix.api.timeline.item.event.MessageContent ?: return null
+    val html = when (val type = message.type) {
+        is io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType -> type.formatted?.body
+        is io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType -> type.formatted?.body
+        else -> null
+    }
+    return TemaExpiry.timerSetting(html)
 }

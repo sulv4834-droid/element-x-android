@@ -59,11 +59,16 @@
     <string name="screen_tema_select_text_title">Select text: hold a word, then drag the handles</string>
     <string name="screen_tema_select_text_copy_all">Copy all</string>
     <string name="screen_tema_vanish_title">Disappearing messages</string>
-    <string name="screen_tema_vanish_subtitle">New messages disappear for everyone after:</string>
+    <string name="screen_tema_vanish_subtitle">For everyone in the chat. Only new messages: each one disappears the chosen time after it is sent.</string>
     <string name="screen_tema_vanish_off">Off</string>
-    <string name="screen_tema_vanish_banner">Messages disappear after %1$s · tap to turn off</string>
+    <string name="screen_tema_vanish_banner">New messages disappear after %1$s · tap to turn off</string>
     <string name="screen_tema_share_failed">Could not share this message</string>
     <string name="screen_tema_attach_circle">Video circle</string>
     <string name="screen_tema_circle_hint">Tap the red button to record a circle</string>
     <string name="screen_tema_circle_failed">Could not send the video circle</string>
+    <string name="screen_tema_vanish_announce_on">⏱ Disappearing messages are on: %1$s. New messages in this chat disappear for everyone %1$s after they are sent.</string>
+    <string name="screen_tema_vanish_announce_off">⏱ Disappearing messages are off. New messages stay in the chat.</string>
+    <string name="screen_tema_vanish_badge_soon">&lt; 1 min</string>
+    <string name="screen_tema_vanish_badge_minutes">%1$d min</string>
+    <string name="screen_tema_vanish_badge_until">until %1$s</string>
 </resources>

@@ -59,11 +59,16 @@
     <string name="screen_tema_select_text_title">Выделите текст: зажмите слово и потяните за края</string>
     <string name="screen_tema_select_text_copy_all">Копировать всё</string>
     <string name="screen_tema_vanish_title">Исчезающие сообщения</string>
-    <string name="screen_tema_vanish_subtitle">Новые сообщения исчезнут у всех через:</string>
+    <string name="screen_tema_vanish_subtitle">Для всех в чате. Касается только новых сообщений: каждое исчезнет через выбранное время после отправки.</string>
     <string name="screen_tema_vanish_off">Выкл</string>
-    <string name="screen_tema_vanish_banner">Сообщения исчезнут через %1$s · нажмите, чтобы выключить</string>
+    <string name="screen_tema_vanish_banner">Новые сообщения исчезнут через %1$s · нажмите, чтобы выключить</string>
     <string name="screen_tema_share_failed">Не удалось поделиться сообщением</string>
     <string name="screen_tema_attach_circle">Видеокружок</string>
     <string name="screen_tema_circle_hint">Нажмите красную кнопку, чтобы записать кружок</string>
     <string name="screen_tema_circle_failed">Не удалось отправить кружок</string>
+    <string name="screen_tema_vanish_announce_on">⏱ Исчезающие сообщения включены: %1$s. Новые сообщения в этом чате исчезнут у всех через %1$s после отправки.</string>
+    <string name="screen_tema_vanish_announce_off">⏱ Исчезающие сообщения выключены. Новые сообщения остаются в чате.</string>
+    <string name="screen_tema_vanish_badge_soon">&lt; 1 мин</string>
+    <string name="screen_tema_vanish_badge_minutes">%1$d мин</string>
+    <string name="screen_tema_vanish_badge_until">до %1$s</string>
 </resources>
