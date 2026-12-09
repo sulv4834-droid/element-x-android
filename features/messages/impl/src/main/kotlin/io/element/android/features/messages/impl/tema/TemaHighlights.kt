@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,9 @@ val LocalTemaBubbleGlow = staticCompositionLocalOf<Color?> { null }
 
 /** True inside the colored bubble of an own message, where secondary content is drawn in white. */
 val LocalTemaMineBubble = staticCompositionLocalOf { false }
+
+/** The background color of the bubble being drawn, so small elements inside it (like the speed chip) can match it. */
+val LocalTemaBubbleColor = compositionLocalOf<androidx.compose.ui.graphics.Color?> { null }
 
 /** Highlighted messages of the current room: event id to color index. */
 val LocalTemaHighlights = staticCompositionLocalOf<Map<String, Int>> { emptyMap() }

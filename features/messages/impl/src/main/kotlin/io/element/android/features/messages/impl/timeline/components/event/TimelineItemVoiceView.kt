@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.timeline.components.event
 
+import io.element.android.features.messages.impl.tema.LocalTemaBubbleColor
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -137,6 +138,7 @@ fun TimelineItemVoiceView(
             PlaybackSpeedButton(
                 speed = state.playbackSpeed,
                 onClick = { state.eventSink(VoiceMessageEvent.ChangePlaybackSpeed) },
+                bubbleColor = LocalTemaBubbleColor.current,
             )
             Text(
                 text = time,

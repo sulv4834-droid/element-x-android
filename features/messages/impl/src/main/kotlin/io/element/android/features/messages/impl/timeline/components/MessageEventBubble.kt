@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl.timeline.components
 
 import androidx.compose.runtime.CompositionLocalProvider
 import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
+import io.element.android.features.messages.impl.tema.LocalTemaBubbleColor
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -159,7 +160,10 @@ fun MessageEventBubble(
                 )
                 .then(clickableModifier),
         ) {
-            CompositionLocalProvider(LocalTemaMineBubble provides (state.isMine && customBackgroundColor == null)) {
+            CompositionLocalProvider(
+                LocalTemaMineBubble provides (state.isMine && customBackgroundColor == null),
+                LocalTemaBubbleColor provides backgroundBubbleColor,
+            ) {
                 content()
             }
         }
