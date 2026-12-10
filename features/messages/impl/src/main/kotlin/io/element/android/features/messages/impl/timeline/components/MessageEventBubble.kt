@@ -8,6 +8,11 @@
 
 package io.element.android.features.messages.impl.timeline.components
 
+import android.graphics.BlurMaskFilter
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.runtime.CompositionLocalProvider
 import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
 import io.element.android.features.messages.impl.tema.LocalTemaBubbleColor
@@ -107,11 +112,12 @@ fun MessageEventBubble(
                 onDrawWithContent {
                     // TEMA: a highlighted message glows around its bubble.
                     updatedGlow?.let { glow ->
-                        // Many thin, faint strokes stack into a soft glow that fades out from the edge.
-                        // Soft warm halo close to the bubble, like the iPhone version.
-                        // Matched to the reference screenshot: about 70% at the edge, fading smoothly to nothing at ~22dp.
-                        for (step in 18 downTo 1) {
-                            drawOutline(outline, glow.copy(alpha = 0.062f), style = Stroke(width = (step * 2.4f).dp.toPx()))
+                        // A blurred copy of the bubble shape behind it: a soft halo with no hard rim at the edge.
+                        val glowPath = Path().apply { addOutline(outline) }
+                        drawIntoCanvas { canvas ->
+                            val paint = Paint().apply { color = glow.copy(alpha = 0.85f) }
+                            paint.asFrameworkPaint().maskFilter = BlurMaskFilter(16.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+                            canvas.drawPath(glowPath, paint)
                         }
                     }
                     // Draw the contents in a layer to be able to clip them with the same outline
