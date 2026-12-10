@@ -211,6 +211,9 @@ private fun TimelineItemRowContent(
     val temaExpiresAt = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaExpiresAt() }
     val temaNow = rememberTemaNow(active = temaExpiresAt != null)
     if (temaExpiresAt != null && temaNow >= temaExpiresAt) return
+    // TEMA: technical room changes (who joined, settings changed) are not shown in the chat.
+    if (timelineItem is TimelineItem.GroupedEvents) return
+    if (timelineItem is TimelineItem.Event && timelineItem.content is TimelineItemStateContent) return
     // TEMA: "disappearing messages on/off" is shown as a centered line, not as a message bubble.
     val temaTimerNotice = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaTimerNoticeText() }
     if (temaTimerNotice != null) {

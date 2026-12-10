@@ -94,10 +94,13 @@ private object HtmlToDomCleaner {
             "h5",
             "h6",
             // Add custom `mx-reply` tag, even if it's just to remove its contents from the plain text version of the message
-            "mx-reply"
+            "mx-reply",
+            // TEMA: invisible markers for disappearing messages and chat-wide timer announcements
+            "span",
         )
         .addAttributes("a", "href", "data-mention-type", "contenteditable")
         .addAttributes("ol", "start")
+        .addAttributes("span", "data-tema-expires", "data-tema-timer")
 }
 
 /** Custom Html to DOM parser, based on the one included in the rich text editor library. */
