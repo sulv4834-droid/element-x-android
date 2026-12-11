@@ -22,7 +22,6 @@ import io.element.android.features.messages.impl.tema.TemaTextSelection
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.features.messages.impl.tema.LocalTemaHighlights
 import io.element.android.features.messages.impl.tema.LocalTemaBubbleGlow
-import io.element.android.features.messages.impl.tema.highlightColor
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -282,7 +281,9 @@ fun TimelineItemEventRow(
         targetValue = if (temaHighlightIndex != null) 12.dp else 0.dp,
         label = "temaHighlightSpacing",
     )
-    CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { highlightColor(it) }) {
+    // The glow uses the color chosen on this phone in Settings → Appearance, whoever highlighted the message.
+    val temaGlowColor = io.element.android.libraries.designsystem.theme.TemaLook.highlight
+    CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { temaGlowColor }) {
     Column(
         modifier = modifier
             .fillMaxWidth()

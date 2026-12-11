@@ -103,6 +103,7 @@ fun MessageEventBubble(
     val updatedBorderColor by rememberUpdatedState(borderColor)
     val temaGlow = LocalTemaBubbleGlow.current
     val updatedGlow by rememberUpdatedState(temaGlow)
+    val updatedGlowStrength by rememberUpdatedState(io.element.android.libraries.designsystem.theme.TemaLook.glowStrength)
     BoxWithConstraints(
         modifier = modifier
             .drawWithCache {
@@ -115,8 +116,11 @@ fun MessageEventBubble(
                         // A blurred copy of the bubble shape behind it: a soft halo with no hard rim at the edge.
                         val glowPath = Path().apply { addOutline(outline) }
                         drawIntoCanvas { canvas ->
-                            val paint = Paint().apply { color = glow.copy(alpha = 0.85f) }
-                            paint.asFrameworkPaint().maskFilter = BlurMaskFilter(16.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+                            // The brightness chosen in Settings → Appearance: weaker or stronger than the default.
+                            val strength = updatedGlowStrength
+                            val paint = Paint().apply { color = glow.copy(alpha = (0.85f * strength).coerceAtMost(1f)) }
+                            val blur = 16.dp.toPx() * kotlin.math.sqrt(strength)
+                            paint.asFrameworkPaint().maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
                             canvas.drawPath(glowPath, paint)
                         }
                     }

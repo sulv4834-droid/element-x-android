@@ -464,10 +464,10 @@ private fun TemaLookItems() {
     val context = androidx.compose.ui.platform.LocalContext.current
     var dialog by remember { mutableStateOf<String?>(null) }
     ListItem(
-        content = { Text(stringResource(id = R.string.screen_tema_accent_title)) },
+        content = { Text(stringResource(id = R.string.screen_tema_look_title)) },
         supportingContent = { Text(TemaLook.accent.name) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Theme())),
-        onClick = { dialog = "accent" },
+        onClick = { dialog = "look" },
     )
     ListItem(
         content = { Text(stringResource(id = R.string.screen_tema_wallpaper_title)) },
@@ -476,16 +476,7 @@ private fun TemaLookItems() {
         onClick = { dialog = "wallpaper" },
     )
     when (dialog) {
-        "accent" -> SingleSelectionDialog(
-            title = stringResource(id = R.string.screen_tema_accent_title),
-            options = TemaLook.accents.map { ListOption(it.name) }.toImmutableList(),
-            initialSelection = TemaLook.accentIndex,
-            onSelectOption = {
-                TemaLook.setAccent(context, it)
-                dialog = null
-            },
-            onDismissRequest = { dialog = null },
-        )
+        "look" -> TemaLookDialog(onDismiss = { dialog = null })
         "wallpaper" -> SingleSelectionDialog(
             title = stringResource(id = R.string.screen_tema_wallpaper_title),
             options = TemaLook.wallpapers.map { ListOption(it.name) }.toImmutableList(),

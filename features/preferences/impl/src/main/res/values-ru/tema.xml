@@ -22,4 +22,11 @@
   <string name="screen_tema_hidden_chats_error">"Минимум 4 символа"</string>
     <string name="screen_tema_accent_title">Цвет приложения</string>
     <string name="screen_tema_wallpaper_title">Обои чатов</string>
+    <string name="screen_tema_look_title">"Оформление"</string>
+    <string name="screen_tema_look_highlight">"Цвет выделения"</string>
+    <string name="screen_tema_look_glow">"Яркость свечения"</string>
+    <string name="screen_tema_look_note">"Цвет и яркость выделения меняются только на вашем телефоне. Собеседники видят выделения в своих цветах."</string>
+    <string name="screen_tema_look_sample_1">"Завтра в 10 у входа"</string>
+    <string name="screen_tema_look_sample_2">"Не забудьте документы!"</string>
+    <string name="screen_tema_look_sample_3">"Понял, спасибо"</string>
 </resources>

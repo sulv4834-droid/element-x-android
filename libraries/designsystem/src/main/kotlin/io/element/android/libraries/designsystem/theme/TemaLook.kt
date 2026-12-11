@@ -18,6 +18,12 @@ import io.element.android.compound.tokens.generated.SemanticColors
 /** One accent color of TEMA: the strong color and the dark color of own message bubbles. */
 data class TemaAccent(val name: String, val strong: Color?, val bubble: Color?, val subtle: Color?)
 
+/** A glow color for highlighted messages. */
+data class TemaHighlightColor(val name: String, val color: Color)
+
+/** How bright the glow of a highlighted message is: 1 is the default. */
+data class TemaGlow(val name: String, val strength: Float)
+
 /** A chat wallpaper: null colors mean the plain background. */
 data class TemaWallpaper(val name: String, val colors: List<Color>?)
 
@@ -29,6 +35,8 @@ object TemaLook {
     private const val PREFS = "tema_look"
     private const val KEY_ACCENT = "accent_v3"
     private const val KEY_WALLPAPER = "wallpaper_v2"
+    private const val KEY_HIGHLIGHT = "highlight_v1"
+    private const val KEY_GLOW = "glow_v1"
 
     val accents = listOf(
         TemaAccent("Фиолетовый", Color(0xFF8B5CF6), Color(0xFF6D3FE0), Color(0xFF231A3D)),
@@ -48,6 +56,29 @@ object TemaLook {
         TemaWallpaper("Аврора", listOf(Color(0xFF0B0D14), Color(0xFF17304A), Color(0xFF2A1A4A))),
     )
 
+    /** Glow colors of highlighted messages, as in the prototype. Only this phone sees the choice. */
+    val highlightColors = listOf(
+        TemaHighlightColor("Оранжевый", Color(0xFFFF8A1E)),
+        TemaHighlightColor("Жёлтый", Color(0xFFFACC15)),
+        TemaHighlightColor("Красный", Color(0xFFEF4444)),
+        TemaHighlightColor("Розовый", Color(0xFFF472B6)),
+        TemaHighlightColor("Фиолетовый", Color(0xFFA78BFA)),
+        TemaHighlightColor("Голубой", Color(0xFF38BDF8)),
+        TemaHighlightColor("Зелёный", Color(0xFF4ADE80)),
+        TemaHighlightColor("Белый", Color(0xFFFFFFFF)),
+    )
+
+    val glows = listOf(
+        TemaGlow("Слабая", 0.55f),
+        TemaGlow("Средняя", 1f),
+        TemaGlow("Сильная", 1.5f),
+    )
+
+    var highlightIndex by mutableIntStateOf(0)
+        private set
+    var glowIndex by mutableIntStateOf(1)
+        private set
+
     var accentIndex by mutableIntStateOf(0)
         private set
     var wallpaperIndex by mutableIntStateOf(1)
@@ -63,7 +94,25 @@ object TemaLook {
         // the key changed so every phone starts again from purple.
         accentIndex = prefs.getInt(KEY_ACCENT, 0).coerceIn(accents.indices)
         wallpaperIndex = prefs.getInt(KEY_WALLPAPER, 1).coerceIn(wallpapers.indices)
+        highlightIndex = prefs.getInt(KEY_HIGHLIGHT, 0).coerceIn(highlightColors.indices)
+        glowIndex = prefs.getInt(KEY_GLOW, 1).coerceIn(glows.indices)
     }
+
+    fun setHighlight(context: Context, index: Int) {
+        highlightIndex = index.coerceIn(highlightColors.indices)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_HIGHLIGHT, highlightIndex).apply()
+    }
+
+    fun setGlow(context: Context, index: Int) {
+        glowIndex = index.coerceIn(glows.indices)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_GLOW, glowIndex).apply()
+    }
+
+    /** The glow color of highlighted messages chosen on this phone. */
+    val highlight: Color get() = highlightColors[highlightIndex].color
+
+    /** The glow strength chosen on this phone. */
+    val glowStrength: Float get() = glows[glowIndex].strength
 
     fun setAccent(context: Context, index: Int) {
         accentIndex = index.coerceIn(accents.indices)
