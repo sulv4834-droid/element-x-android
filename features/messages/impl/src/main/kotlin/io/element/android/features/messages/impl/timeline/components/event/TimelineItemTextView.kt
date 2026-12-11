@@ -14,6 +14,7 @@ import android.text.style.URLSpan
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -172,15 +173,20 @@ private fun LegacyRendererTextView(
                 }
             }
         }
+        // «Скопировать · Выделить · Отправить» above the selection instead of the phone's own panel.
+        val toolbar = remember { TemaTextToolbar() }
         Box(modifier.semantics { contentDescription = content.plainText }) {
-            SelectionContainer {
-                androidx.compose.material3.Text(
-                    text = annotated,
-                    style = LocalTextStyle.current,
-                    color = LocalContentColor.current,
-                    onTextLayout = ContentAvoidingLayout.measureLastTextLine(onContentLayoutChange = onContentLayoutChange),
-                )
+            CompositionLocalProvider(LocalTextToolbar provides toolbar) {
+                SelectionContainer {
+                    androidx.compose.material3.Text(
+                        text = annotated,
+                        style = LocalTextStyle.current,
+                        color = LocalContentColor.current,
+                        onTextLayout = ContentAvoidingLayout.measureLastTextLine(onContentLayoutChange = onContentLayoutChange),
+                    )
+                }
             }
+            TemaTextToolbarPopup(toolbar)
         }
         return
     }

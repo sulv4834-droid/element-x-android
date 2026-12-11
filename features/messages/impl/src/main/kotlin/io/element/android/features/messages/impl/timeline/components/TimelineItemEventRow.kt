@@ -214,6 +214,7 @@ fun TimelineItemEventRow(
         // Only pass down a custom clickable lambda if the content can be clicked separately
         val onContentClick = onEventClick.takeUnless { event.isWholeContentClickable }
 
+        CompositionLocalProvider(io.element.android.features.messages.impl.timeline.components.event.LocalTemaTextEvent provides event) {
         TimelineItemEventContentView(
             eventId = event.eventId,
             content = event.content,
@@ -228,6 +229,7 @@ fun TimelineItemEventRow(
             modifier = contentModifier,
             onContentLayoutChange = onContentLayoutChange,
         )
+        }
     },
 ) {
     val coroutineScope = rememberCoroutineScope()
