@@ -85,8 +85,10 @@ class RoomListDataSource(
 
     val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> =
         combine(_roomSummariesFlow, hiddenRoomsStore.roomIdsToHide) { summaries, roomIdsToHide ->
-            // TEMA: stories rooms are shown in the stories tab, never in the chat list.
-            summaries.filterNot { it.roomId.value in roomIdsToHide || it.name == TemaStories.ROOM_NAME }.toImmutableList()
+            // TEMA: stories rooms are shown in the stories tab, and profile rooms (for people search) never show up.
+            summaries.filterNot {
+                it.roomId.value in roomIdsToHide || it.name == TemaStories.ROOM_NAME || it.name == io.element.android.libraries.matrix.api.tema.TemaProfile.ROOM_NAME
+            }.toImmutableList()
         }
 
     val loadingState = roomList.loadingState

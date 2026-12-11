@@ -44,6 +44,7 @@ class PreferencesRootNode(
     private val emergencyWipe: EmergencyWipe,
     private val screenSecurityStore: ScreenSecurityStore,
     private val hiddenRoomsStore: HiddenRoomsStore,
+    private val matrixClient: io.element.android.libraries.matrix.api.MatrixClient,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : PreferencesAccountCallback, Plugin {
         fun navigateToAddAccount()
@@ -114,6 +115,7 @@ class PreferencesRootNode(
             onScreenshotBlockedChange = { blocked -> coroutineScope.launch { screenSecurityStore.setScreenshotBlocked(blocked) } },
             hasHiddenChatsCode = hasHiddenChatsCode,
             onSetHiddenChatsCode = { code -> coroutineScope.launch { hiddenRoomsStore.setSecretCode(code) } },
+            temaSearchSettings = { io.element.android.libraries.matrix.ui.tema.TemaSearchSettings(matrixClient) },
         )
     }
 }

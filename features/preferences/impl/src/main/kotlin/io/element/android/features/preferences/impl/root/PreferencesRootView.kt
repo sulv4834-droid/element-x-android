@@ -100,6 +100,7 @@ fun PreferencesRootView(
     onScreenshotBlockedChange: (Boolean) -> Unit = {},
     hasHiddenChatsCode: Boolean = false,
     onSetHiddenChatsCode: (String?) -> Unit = {},
+    temaSearchSettings: @Composable () -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
@@ -118,6 +119,8 @@ fun PreferencesRootView(
                     },
                 matrixUser = state.myUser,
             )
+            // TEMA: @username, phone number and «can be found in search», right under the profile.
+            temaSearchSettings()
             if (state.userStatusState != null) {
                 UserStatusSection(
                     userStatusState = state.userStatusState,

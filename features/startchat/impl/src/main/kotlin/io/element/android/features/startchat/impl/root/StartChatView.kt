@@ -65,6 +65,7 @@ fun StartChatView(
     onRoomDirectorySearchClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAddByLink: (String) -> Unit = {},
+    onFindPeopleClick: () -> Unit = {},
 ) {
     var showAddByLink by remember { mutableStateOf(false) }
 
@@ -89,6 +90,7 @@ fun StartChatView(
                     onNewRoomClick = onNewRoomClick,
                     onInvitePeopleClick = onInviteFriendsClick,
                     onAddByLinkClick = { showAddByLink = true },
+                    onFindPeopleClick = onFindPeopleClick,
                     onJoinByAddressClick = onJoinByAddressClick,
                     onRoomDirectorySearchClick = onRoomDirectorySearchClick,
                     onDmClick = onOpenDM,
@@ -161,6 +163,7 @@ private fun CreateRoomActionButtonsList(
     onNewRoomClick: () -> Unit,
     onInvitePeopleClick: () -> Unit,
     onAddByLinkClick: () -> Unit,
+    onFindPeopleClick: () -> Unit,
     onJoinByAddressClick: () -> Unit,
     onRoomDirectorySearchClick: () -> Unit,
     onDmClick: (RoomId) -> Unit,
@@ -168,7 +171,7 @@ private fun CreateRoomActionButtonsList(
     LazyColumn(
         contentPadding = lazyColumnContentPadding,
     ) {
-        // TEMA: people are added only with one-time links, there is no search.
+        // TEMA: people are added with one-time links, or found by @username, contacts or QR code.
         item {
             CreateRoomActionButton(
                 iconRes = CompoundDrawables.ic_compound_share_android,
@@ -181,6 +184,13 @@ private fun CreateRoomActionButtonsList(
                 iconRes = CompoundDrawables.ic_compound_link,
                 text = stringResource(id = R.string.screen_tema_add_by_link),
                 onClick = onAddByLinkClick,
+            )
+        }
+        item {
+            CreateRoomActionButton(
+                iconRes = CompoundDrawables.ic_compound_search,
+                text = stringResource(id = R.string.screen_tema_find_person),
+                onClick = onFindPeopleClick,
             )
         }
         item {

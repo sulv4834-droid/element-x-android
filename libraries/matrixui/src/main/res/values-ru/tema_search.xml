@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_username_title">Юзер</string>
+    <string name="screen_tema_username_none">не задан</string>
+    <string name="screen_tema_username_hint">По нему вас смогут найти в TEMA. Латинские буквы, цифры и _, от 5 до 32 символов.</string>
+    <string name="screen_tema_username_free">✓ Свободен</string>
+    <string name="screen_tema_username_taken">Этот юзер уже занят</string>
+    <string name="screen_tema_username_invalid">Только a–z, 0–9 и _, от 5 до 32 символов</string>
+    <string name="screen_tema_username_remove">Убрать юзер</string>
+    <string name="screen_tema_username_saved">Юзер сохранён</string>
+    <string name="screen_tema_phone_title">Номер телефона</string>
+    <string name="screen_tema_phone_none">не указан</string>
+    <string name="screen_tema_phone_hint">Необязательно. Нужен, чтобы друзья нашли вас по контактам.</string>
+    <string name="screen_tema_phone_remove">Убрать номер</string>
+    <string name="screen_tema_phone_saved">Номер сохранён</string>
+    <string name="screen_tema_discoverable_title">Меня можно найти в поиске</string>
+    <string name="screen_tema_discoverable_on">Вас можно найти по @юзеру и номеру</string>
+    <string name="screen_tema_discoverable_off">Вас не найдут в поиске. Одноразовые ссылки работают</string>
+    <string name="screen_tema_search_save">Сохранить</string>
+    <string name="screen_tema_search_save_failed">Не получилось сохранить. Проверьте интернет и попробуйте ещё раз</string>
+</resources>

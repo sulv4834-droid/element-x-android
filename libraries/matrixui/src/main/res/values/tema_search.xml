@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_username_title">Username</string>
+    <string name="screen_tema_username_none">Not set</string>
+    <string name="screen_tema_username_hint">People can find you in TEMA by it. Latin letters, digits and _, 5 to 32 characters.</string>
+    <string name="screen_tema_username_free">✓ Available</string>
+    <string name="screen_tema_username_taken">This username is already taken</string>
+    <string name="screen_tema_username_invalid">Only a–z, 0–9 and _, 5 to 32 characters</string>
+    <string name="screen_tema_username_remove">Remove username</string>
+    <string name="screen_tema_username_saved">Username saved</string>
+    <string name="screen_tema_phone_title">Phone number</string>
+    <string name="screen_tema_phone_none">Not added</string>
+    <string name="screen_tema_phone_hint">Optional. Friends use it to find you from their contacts.</string>
+    <string name="screen_tema_phone_remove">Remove number</string>
+    <string name="screen_tema_phone_saved">Number saved</string>
+    <string name="screen_tema_discoverable_title">People can find me in search</string>
+    <string name="screen_tema_discoverable_on">People can find you by username and number</string>
+    <string name="screen_tema_discoverable_off">You are hidden from search. One-time links still work</string>
+    <string name="screen_tema_search_save">Save</string>
+    <string name="screen_tema_search_save_failed">Could not save. Check the connection and try again</string>
+</resources>

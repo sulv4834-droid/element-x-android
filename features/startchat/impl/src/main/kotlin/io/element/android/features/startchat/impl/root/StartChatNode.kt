@@ -13,6 +13,10 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.bumble.appyx.core.lifecycle.subscribe
@@ -57,6 +61,7 @@ class StartChatNode(
     override fun View(modifier: Modifier) {
         val state = presenter.present()
         val activity = requireNotNull(LocalActivity.current)
+        var showFindPeople by remember { mutableStateOf(false) }
         StartChatView(
             state = state,
             modifier = modifier,
@@ -68,8 +73,20 @@ class StartChatNode(
             onJoinByAddressClick = navigator::onShowJoinRoomByAddress,
             onInviteFriendsClick = { shareTemaLink(activity) },
             onAddByLink = { text -> addByLink(activity, text) },
-            onRoomDirectorySearchClick = navigator::onOpenRoomDirectory
+            onRoomDirectorySearchClick = navigator::onOpenRoomDirectory,
+            onFindPeopleClick = { showFindPeople = true },
         )
+        if (showFindPeople) {
+            TemaFindPeopleDialog(
+                client = matrixClient,
+                onOpenRoom = { roomId ->
+                    showFindPeople = false
+                    navigator.onRoomCreated(roomIdOrAlias = roomId.toRoomIdOrAlias(), serverNames = emptyList())
+                },
+                onInviteFriends = { shareTemaLink(activity) },
+                onDismiss = { showFindPeople = false },
+            )
+        }
     }
 
     @Suppress("unused")
