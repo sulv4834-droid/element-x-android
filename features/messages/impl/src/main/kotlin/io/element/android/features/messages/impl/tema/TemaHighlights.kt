@@ -48,6 +48,9 @@ data class TemaHighlightRequest(val eventId: String, val preview: String)
 object TemaHighlightRequests {
     val request = MutableStateFlow<TemaHighlightRequest?>(null)
 
+    /** Event ids highlighted in the open chat, so the menu can offer «Remove highlight». */
+    val current = MutableStateFlow<Set<String>>(emptySet())
+
     /** Turns the glow of [event] on, or off if it is already highlighted. */
     fun toggle(event: io.element.android.features.messages.impl.timeline.model.TimelineItem.Event) {
         val eventId = event.eventId ?: return

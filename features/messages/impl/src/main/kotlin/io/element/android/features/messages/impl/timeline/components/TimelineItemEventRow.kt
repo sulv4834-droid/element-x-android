@@ -11,9 +11,6 @@ package io.element.android.features.messages.impl.timeline.components
 import androidx.compose.ui.draw.drawBehind
 import io.element.android.features.messages.impl.timeline.model.event.canBeForwarded
 import io.element.android.features.messages.impl.tema.TemaSwipeForward
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import io.element.android.features.messages.impl.tema.TemaHighlightRequests
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import io.element.android.features.messages.impl.tema.temaExpiresAt
 import io.element.android.features.messages.impl.tema.TemaExpiryBadge
@@ -280,10 +277,16 @@ fun TimelineItemEventRow(
     )
 
     val temaHighlightIndex = event.eventId?.let { LocalTemaHighlights.current[it.value] }
+    // TEMA: a highlighted message moves a little away from its neighbours, so its glow does not cover them.
+    val temaHighlightSpacing by androidx.compose.animation.core.animateDpAsState(
+        targetValue = if (temaHighlightIndex != null) 12.dp else 0.dp,
+        label = "temaHighlightSpacing",
+    )
     CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { highlightColor(it) }) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(vertical = temaHighlightSpacing)
             .semantics { customActions = accessibilityActions }
     ) {
         if (event.groupPosition.isNew()) {
@@ -630,22 +633,13 @@ private fun TimelineItemEventRowContent(
             background to border
         }
 
-        val temaHaptics = LocalHapticFeedback.current
         MessageEventBubble(
             modifier = Modifier.layoutId(EventRowLayoutId.Message),
             state = bubbleState,
             interactionSource = interactionSource,
             // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
             onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent) onLongClick else onContentClick,
-            // TEMA: a long press on a text message turns its orange glow on or off.
-            onLongClick = if ((event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent) && event.isRemote) {
-                {
-                    temaHaptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    TemaHighlightRequests.toggle(event)
-                }
-            } else {
-                onLongClick
-            },
+            onLongClick = onLongClick,
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
                 (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||

@@ -23,6 +23,7 @@
     <string name="screen_tema_notes_delete">Удалить заметку</string>
     <string name="screen_tema_hidden_text">Скрытый текст (видно по нажатию)</string>
     <string name="screen_tema_spoiler_title">Скрытый текст</string>
+    <string name="screen_tema_unhighlight_action">Снять выделение</string>
     <string name="screen_tema_highlight_action">Выделить</string>
     <string name="screen_tema_highlight_remove">Снять выделение</string>
     <string name="screen_tema_highlight_cancel">Закрыть</string>

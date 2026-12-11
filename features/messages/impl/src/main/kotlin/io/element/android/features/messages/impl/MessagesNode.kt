@@ -488,6 +488,9 @@ class MessagesNode(
             LocalTemaInlineNotes provides TemaInlineNotes(notes = notes, onNoteClick = { showNotes = true }),
         ) {
             val state = presenter.present()
+            LaunchedEffect(highlights) {
+                TemaHighlightRequests.current.value = highlights.map { it.eventId }.toSet()
+            }
             LaunchedEffect(highlightRequest) {
                 val request = highlightRequest ?: return@LaunchedEffect
                 TemaHighlightRequests.request.value = null

@@ -221,10 +221,10 @@ class DefaultActionListPresenter(
                     add(TimelineItemAction.Pin)
                 }
             }
-            // TEMA: a long press highlights a text message, so «Highlight» stays in the menu only for media.
-            if (timelineItem.isRemote && timelineMode !is Timeline.Mode.Thread && timelineItem.content !is TimelineItemTextBasedContent &&
-                timelineItem.content !is io.element.android.features.messages.impl.timeline.model.event.TimelineItemVoiceContent) {
-                add(TimelineItemAction.Highlight)
+            // TEMA: messages are highlighted from this menu, for every kind of message.
+            if (timelineItem.isRemote && timelineMode !is Timeline.Mode.Thread) {
+                val isHighlighted = timelineItem.eventId?.value in io.element.android.features.messages.impl.tema.TemaHighlightRequests.current.value
+                add(if (isHighlighted) TimelineItemAction.Unhighlight else TimelineItemAction.Highlight)
             }
             if (timelineItem.content.canBeCopied()) {
                 add(TimelineItemAction.CopyText)

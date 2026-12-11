@@ -25,6 +25,7 @@ class TimelineItemActionComparator : Comparator<TimelineItemAction> {
         TimelineItemAction.Pin,
         TimelineItemAction.Unpin,
         TimelineItemAction.Highlight,
+        TimelineItemAction.Unhighlight,
         TimelineItemAction.SelectText,
         TimelineItemAction.Edit,
         TimelineItemAction.EditPoll,

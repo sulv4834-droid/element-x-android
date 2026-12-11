@@ -458,7 +458,7 @@ class MessagesPresenter(
             TimelineItemAction.EndPoll -> handleEndPollAction(targetEvent, timelineState)
             TimelineItemAction.Pin -> handlePinAction(targetEvent)
             TimelineItemAction.Unpin -> handleUnpinAction(targetEvent)
-            TimelineItemAction.Highlight -> TemaHighlightRequests.toggle(targetEvent)
+            TimelineItemAction.Highlight, TimelineItemAction.Unhighlight -> TemaHighlightRequests.toggle(targetEvent)
             TimelineItemAction.SelectText -> (targetEvent.content as? TimelineItemTextBasedContent)?.let {
                 TemaTextSelection.request.value = it.plainText
             }

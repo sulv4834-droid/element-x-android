@@ -38,6 +38,7 @@ enum class TimelineItemAction(
     Pin(CommonStrings.action_pin, CompoundDrawables.ic_compound_pin),
     Unpin(CommonStrings.action_unpin, CompoundDrawables.ic_compound_unpin),
     Highlight(io.element.android.features.messages.impl.R.string.screen_tema_highlight_action, CompoundDrawables.ic_compound_spotlight),
+    Unhighlight(io.element.android.features.messages.impl.R.string.screen_tema_unhighlight_action, CompoundDrawables.ic_compound_spotlight),
     SelectText(io.element.android.features.messages.impl.R.string.screen_tema_select_text_action, CompoundDrawables.ic_compound_text_formatting),
 
     // Note: these actions are not used in UI for now

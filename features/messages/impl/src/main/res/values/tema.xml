@@ -23,6 +23,7 @@
     <string name="screen_tema_notes_delete">Delete note</string>
     <string name="screen_tema_hidden_text">Hidden text (tap to show)</string>
     <string name="screen_tema_spoiler_title">Hidden text</string>
+    <string name="screen_tema_unhighlight_action">Remove highlight</string>
     <string name="screen_tema_highlight_action">Highlight</string>
     <string name="screen_tema_highlight_remove">Remove highlight</string>
     <string name="screen_tema_highlight_cancel">Close</string>
