@@ -62,11 +62,9 @@ services:
     restart: unless-stopped
     environment:
       LIVEKIT_JWT_BIND: ":8080"
-      LIVEKIT_JWT_PORT: "8080"
       LIVEKIT_URL: "wss://77-216-202-188.sslip.io/livekit/sfu"
       LIVEKIT_KEY: "${LK_KEY}"
       LIVEKIT_SECRET: "${LK_SECRET}"
-      LIVEKIT_FULL_ACCESS_HOMESERVERS: "77-216-202-188.sslip.io"
       LIVEKIT_LOCAL_HOMESERVERS: "77-216-202-188.sslip.io"
 volumes:
   caddy_data:
