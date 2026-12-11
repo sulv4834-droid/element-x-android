@@ -92,6 +92,8 @@ import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureView
 import io.element.android.features.messages.impl.timeline.components.FloatingDateBadgeOverlay
 import io.element.android.features.messages.impl.timeline.components.TimelineItemRow
+import io.element.android.features.messages.impl.timeline.components.temaReadEventIds
+import io.element.android.features.messages.impl.timeline.components.LocalTemaReadEvents
 import io.element.android.features.messages.impl.timeline.components.toText
 import io.element.android.features.messages.impl.timeline.di.LocalTimelineItemPresenterFactories
 import io.element.android.features.messages.impl.timeline.di.aFakeTimelineItemPresenterFactories
@@ -252,6 +254,11 @@ fun TimelineView(
                 else -> modifier.background(temaWallpaper).temaDoodles()
             }
         ) {
+            // TEMA: which own messages were read, for ✓ / ✓✓ next to the time.
+            val temaReadEvents = remember(state.timelineItems, state.timelineRoomInfo.currentUserId, state.timelineRoomInfo.temaOtherMembersCount) {
+                temaReadEventIds(state.timelineItems, state.timelineRoomInfo.currentUserId, state.timelineRoomInfo.temaOtherMembersCount)
+            }
+            CompositionLocalProvider(LocalTemaReadEvents provides temaReadEvents) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -328,6 +335,7 @@ fun TimelineView(
                         eventSink = state.eventSink,
                     )
                 }
+            }
             }
 
             FocusRequestStateView(

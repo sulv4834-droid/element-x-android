@@ -27,6 +27,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.sp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.timeline.TimelineEvent
@@ -116,6 +119,19 @@ fun TimelineEventTimestampView(
             style = ElementTheme.typography.fontBodyXsRegular,
             color = tint,
         )
+        // TEMA: ✓ sent, ✓✓ read (in a group: read by everyone), like WhatsApp; gray, next to the time of own messages.
+        if (event.isMine && event.eventId != null && !hasError) {
+            val isRead = event.id in LocalTemaReadEvents.current
+            Spacer(modifier = Modifier.width(3.dp))
+            Text(
+                text = if (isRead) "✓✓" else "✓",
+                style = ElementTheme.typography.fontBodyXsRegular.copy(letterSpacing = (-3).sp),
+                color = tint,
+                modifier = Modifier.semantics {
+                    contentDescription = if (isRead) "Прочитано" else "Доставлено"
+                },
+            )
+        }
         if (hasError) {
             Spacer(modifier = Modifier.width(2.dp))
             Icon(

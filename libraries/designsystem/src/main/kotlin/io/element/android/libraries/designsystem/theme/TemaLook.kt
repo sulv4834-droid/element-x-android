@@ -57,8 +57,13 @@ object TemaLook {
     val themes = listOf(
         TemaTheme("Тёмная", isLight = false, canvas = null, card = null, soft = null, tint = null),
         TemaTheme("Графит", isLight = false, canvas = Color(0xFF18181D), card = Color(0xFF27272F), soft = Color(0xFF30303A), tint = Color(0x12FFFFFF)),
+        TemaTheme("Серая", isLight = false, canvas = Color(0xFF2A2A31), card = Color(0xFF37373F), soft = Color(0xFF41414B), tint = Color(0x21FFFFFF)),
         TemaTheme("Синяя", isLight = false, canvas = Color(0xFF0F1626), card = Color(0xFF1B2438), soft = Color(0xFF243048), tint = Color(0x29466EBE)),
         TemaTheme("Светлая", isLight = true, canvas = Color(0xFFF4F4F8), card = Color.White, soft = Color.White, tint = null),
+        TemaTheme("Мягкая", isLight = true, canvas = Color(0xFFE3E3E9), card = Color(0xFFEEEEF2), soft = Color(0xFFF4F4F7), tint = Color(0x1428283C)),
+        TemaTheme("Пепельная", isLight = true, canvas = Color(0xFFD6D7DD), card = Color(0xFFE4E5EA), soft = Color(0xFFEDEEF2), tint = Color(0x2428283C)),
+        TemaTheme("Дымчатая", isLight = true, canvas = Color(0xFFC9CBD3), card = Color(0xFFD9DBE2), soft = Color(0xFFE6E7EC), tint = Color(0x33282D46)),
+        TemaTheme("Молочная", isLight = true, canvas = Color(0xFFEFECE6), card = Color(0xFFF7F5F1), soft = Color(0xFFFBFAF7), tint = Color(0x12785F32)),
     )
 
     /** Light versions of the wallpapers, in the same order, for the light theme. */
@@ -172,22 +177,32 @@ object TemaLook {
     val accent: TemaAccent get() = accents[accentIndex]
 
     /** Bubbles of the other people: a neutral graphite, as in the prototype. */
-    val otherBubble: Color get() = if (theme.isLight) Color.White else theme.soft ?: Color(0xFF23232F)
+    val otherBubble: Color get() = theme.soft ?: Color(0xFF23232F)
 
     /** The chat background: the chosen wallpaper, in its light version for the light theme, lightened by the theme tint. */
     fun wallpaperBrush(): Brush? {
-        if (theme.isLight) return Brush.verticalGradient(lightWallpapers[wallpaperIndex.coerceIn(lightWallpapers.indices)])
-        val colors = wallpapers[wallpaperIndex].colors ?: return null
+        val colors = if (theme.isLight) {
+            lightWallpapers[wallpaperIndex.coerceIn(lightWallpapers.indices)]
+        } else {
+            wallpapers[wallpaperIndex].colors ?: return null
+        }
         val tint = theme.tint ?: return Brush.verticalGradient(colors)
         return Brush.verticalGradient(colors.map { tint.compositeOver(it) })
     }
 
     /** Applies the chosen accent to the light palette, for the light theme. */
     fun applyToLight(colors: SemanticColors): SemanticColors {
-        val strong = accent.strong ?: return colors
+        val t = theme
+        val strong = accent.strong ?: return colors.copy(
+            bgCanvasDefault = t.canvas ?: colors.bgCanvasDefault,
+            bgCanvasDefaultLevel1 = t.card ?: colors.bgCanvasDefaultLevel1,
+            bgSubtleSecondary = t.card ?: colors.bgSubtleSecondary,
+        )
         val subtle = strong.copy(alpha = 0.14f).compositeOver(Color.White)
         return colors.copy(
-            bgCanvasDefault = theme.canvas ?: colors.bgCanvasDefault,
+            bgCanvasDefault = t.canvas ?: colors.bgCanvasDefault,
+            bgCanvasDefaultLevel1 = t.card ?: colors.bgCanvasDefaultLevel1,
+            bgSubtleSecondary = t.card ?: colors.bgSubtleSecondary,
             bgAccentRest = strong,
             bgAccentHovered = strong,
             bgAccentPressed = strong,

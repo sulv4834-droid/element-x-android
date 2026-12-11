@@ -514,6 +514,7 @@ class TimelinePresenter(
                     pinnedEventIds = roomInfo.pinnedEventIds,
                     typingNotificationState = typingNotificationState,
                     predecessorRoom = room.predecessorRoom(),
+                    temaOtherMembersCount = (roomInfo.joinedMembersCount - 1).coerceAtLeast(1),
                 )
             }
         }

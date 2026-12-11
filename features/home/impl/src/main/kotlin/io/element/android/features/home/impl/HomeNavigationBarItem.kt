@@ -16,14 +16,15 @@ enum class HomeNavigationBarItem(
     @StringRes
     val labelRes: Int,
 ) {
-    Chats(
-        labelRes = R.string.screen_home_tab_chats
-    ),
+    // TEMA: like Telegram, the important tabs are on the right: Stories · Calls · Chats · You. The app still opens on Chats.
     Stories(
         labelRes = R.string.screen_tema_home_tab_stories
     ),
     Calls(
         labelRes = R.string.screen_tema_home_tab_calls
+    ),
+    Chats(
+        labelRes = R.string.screen_home_tab_chats
     ),
 
     /** Opens the profile and settings screen instead of switching tab. */

@@ -96,6 +96,8 @@ data class TimelineRoomInfo(
     val pinnedEventIds: ImmutableList<EventId>,
     val typingNotificationState: TypingNotificationState,
     val predecessorRoom: PredecessorRoom?,
+    // TEMA: how many other members must read a message before it gets ✓✓.
+    val temaOtherMembersCount: Long = 1,
 )
 
 /**

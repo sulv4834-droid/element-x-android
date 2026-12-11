@@ -164,13 +164,27 @@ private fun SampleBubble(text: String, mine: Boolean, glow: Boolean) {
 /** A row of equal buttons where one is chosen, like «Слабая · Средняя · Сильная». */
 @Composable
 private fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+    // Up to 3 buttons per row, so 9 themes make a 3 × 3 grid.
+    Column(
         Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        labels.chunked(3).forEachIndexed { rowIndex, rowLabels ->
+            SegmentedRow(labels = rowLabels, firstIndex = rowIndex * 3, selected = selected, onSelect = onSelect)
+        }
+    }
+}
+
+@Composable
+private fun SegmentedRow(labels: List<String>, firstIndex: Int, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        labels.forEachIndexed { index, label ->
+        labels.forEachIndexed { i, label ->
+            val index = firstIndex + i
             val on = index == selected
             Box(
                 Modifier
