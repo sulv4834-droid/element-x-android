@@ -38,6 +38,7 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.preferences.impl.R
 import io.element.android.features.preferences.impl.account.PreferencesAccountView
+import io.element.android.features.preferences.impl.account.SignOutItems
 import io.element.android.features.preferences.impl.user.UserPreferences
 import io.element.android.features.preferences.impl.userstatus.UserStatusState
 import io.element.android.features.preferences.impl.userstatus.UserStatusView
@@ -148,8 +149,8 @@ fun PreferencesRootView(
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onSignOutClick = onSignOutClick,
                 onDeactivateClick = onDeactivateClick,
+                showSignOutItems = false,
             )
-            EmergencyWipeItem(onConfirm = onEmergencyWipeClick)
             ListItem(
                 content = { Text(stringResource(id = R.string.screen_tema_call_history_title)) },
                 leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VoiceCall())),
@@ -183,6 +184,17 @@ fun PreferencesRootView(
                 onOpenDeveloperSettings = onOpenDeveloperSettings,
                 onOpenLabs = onOpenLabs,
             )
+            // TEMA: «Remove this device», «Delete account» and «Emergency wipe» at the very bottom.
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = ElementTheme.colors.bgSubtleSecondary,
+            )
+            SignOutItems(
+                state = state.preferencesAccountState,
+                onSignOutClick = onSignOutClick,
+                onDeactivateClick = onDeactivateClick,
+            )
+            EmergencyWipeItem(onConfirm = onEmergencyWipeClick)
             // Version
             Footer(
                 version = state.version,

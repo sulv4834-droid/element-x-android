@@ -38,6 +38,7 @@ fun PreferencesAccountView(
     onSignOutClick: () -> Unit,
     onDeactivateClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showSignOutItems: Boolean = true,
 ) {
     Column(modifier = modifier) {
         // 'Account settings' section
@@ -58,6 +59,7 @@ fun PreferencesAccountView(
             onOpenRageShake = onOpenRageShake,
             onSignOutClick = onSignOutClick,
             onDeactivateClick = onDeactivateClick,
+            showSignOutItems = showSignOutItems,
         )
     }
 }
@@ -118,6 +120,7 @@ private fun ColumnScope.GeneralSection(
     onOpenRageShake: () -> Unit,
     onSignOutClick: () -> Unit,
     onDeactivateClick: () -> Unit,
+    showSignOutItems: Boolean,
 ) {
     HorizontalDivider()
     ListItem(
@@ -133,7 +136,19 @@ private fun ColumnScope.GeneralSection(
             onClick = onOpenRageShake,
         )
     }
-    HorizontalDivider()
+    if (showSignOutItems) {
+        HorizontalDivider()
+        SignOutItems(state = state, onSignOutClick = onSignOutClick, onDeactivateClick = onDeactivateClick)
+    }
+}
+
+/** «Remove this device» and «Delete account»; TEMA shows them at the very bottom of the settings. */
+@Composable
+fun SignOutItems(
+    state: PreferencesAccountState,
+    onSignOutClick: () -> Unit,
+    onDeactivateClick: () -> Unit,
+) {
     ListItem(
         content = { Text(stringResource(id = CommonStrings.action_signout)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Close())),
