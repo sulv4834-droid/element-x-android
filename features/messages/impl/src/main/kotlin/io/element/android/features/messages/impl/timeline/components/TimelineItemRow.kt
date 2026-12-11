@@ -116,20 +116,8 @@ internal fun TimelineItemRow(
         },
 ) {
     val isSelectionModeActive = selectionData.isSelectionModeActive
-    val backgroundModifier = when {
-        timelineItem.isEvent(focusedEventId) && !isSelectionModeActive -> {
-            val focusedEventOffset =
-                if ((timelineItem as? TimelineItem.Event)?.showSenderInformation == true) {
-                    14.dp
-                } else {
-                    2.dp
-                }
-            Modifier.focusedEvent(focusedEventOffset)
-        }
-        else -> {
-            Modifier
-        }
-    }
+    // TEMA: no colored band behind the message the chat jumped to (from a notification or a reply).
+    val backgroundModifier: Modifier = Modifier
     val selectableEvent = (timelineItem as? TimelineItem.Event)?.takeIf { selectionData.canBeSelected }
     Box(modifier = modifier.then(backgroundModifier)) {
         TimelineItemRowContent(

@@ -639,7 +639,12 @@ private fun TimelineItemEventRowContent(
             state = bubbleState,
             interactionSource = interactionSource,
             // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
-            onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent) onLongClick else onContentClick,
+            // A poll opens its menu on a tap too; a tap on an answer still votes, because the answer takes the tap first.
+            onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent || event.content is TimelineItemPollContent) {
+                onLongClick
+            } else {
+                onContentClick
+            },
             onLongClick = onLongClick,
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
