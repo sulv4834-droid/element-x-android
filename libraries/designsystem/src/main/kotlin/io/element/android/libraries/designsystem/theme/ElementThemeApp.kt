@@ -67,26 +67,24 @@ fun ElementThemeApp(
     val theme by remember(isBlackThemeAllowed) {
         appPreferencesStore.getThemeFlow().mapToTheme(allowBlackTheme = isBlackThemeAllowed)
     }.collectAsState(initial = Theme.Dark)
-    LaunchedEffect(theme) {
-        AppCompatDelegate.setDefaultNightMode(
-            when (theme) {
-                Theme.System -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                Theme.Light -> AppCompatDelegate.MODE_NIGHT_NO
-                Theme.Dark, Theme.Black -> AppCompatDelegate.MODE_NIGHT_YES
-            }
-        )
-    }
     val context = androidx.compose.ui.platform.LocalContext.current
     remember { TemaLook.load(context.applicationContext) }
     val accentIndex = TemaLook.accentIndex
-    val temaDark = remember(compoundDark, accentIndex) { TemaLook.applyTo(compoundDark) }
+    val themeIndex = TemaLook.themeIndex
+    val temaDark = remember(compoundDark, accentIndex, themeIndex) { TemaLook.applyTo(compoundDark) }
+    val temaLight = remember(compoundLight, accentIndex, themeIndex) { TemaLook.applyToLight(compoundLight) }
+    // TEMA: the theme is chosen in Settings → Appearance (dark, graphite, blue or light).
+    val temaTheme = if (TemaLook.theme.isLight) Theme.Light else if (theme == Theme.Black) Theme.Black else Theme.Dark
+    LaunchedEffect(temaTheme) {
+        AppCompatDelegate.setDefaultNightMode(if (temaTheme == Theme.Light) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+    }
     CompositionLocalProvider(
         LocalBuildMeta provides buildMeta,
     ) {
         ElementTheme(
-            theme = theme,
+            theme = temaTheme,
             content = content,
-            compoundLight = compoundLight,
+            compoundLight = temaLight,
             compoundDark = temaDark,
         )
     }

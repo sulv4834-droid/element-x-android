@@ -13,10 +13,24 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import io.element.android.compound.tokens.generated.SemanticColors
 
 /** One accent color of TEMA: the strong color and the dark color of own message bubbles. */
 data class TemaAccent(val name: String, val strong: Color?, val bubble: Color?, val subtle: Color?)
+
+/**
+ * A TEMA theme: the background colors of the app. Null colors keep the default dark palette.
+ * [tint] is laid over the chat wallpaper, so a lighter theme also lightens the wallpaper.
+ */
+data class TemaTheme(
+    val name: String,
+    val isLight: Boolean,
+    val canvas: Color?,
+    val card: Color?,
+    val soft: Color?,
+    val tint: Color?,
+)
 
 /** A glow color for highlighted messages. */
 data class TemaHighlightColor(val name: String, val color: Color)
@@ -37,6 +51,36 @@ object TemaLook {
     private const val KEY_WALLPAPER = "wallpaper_v2"
     private const val KEY_HIGHLIGHT = "highlight_v1"
     private const val KEY_GLOW = "glow_v1"
+    private const val KEY_THEME = "theme_v1"
+
+    /** The themes of Settings → Appearance, as in the prototype. */
+    val themes = listOf(
+        TemaTheme("Тёмная", isLight = false, canvas = null, card = null, soft = null, tint = null),
+        TemaTheme("Графит", isLight = false, canvas = Color(0xFF18181D), card = Color(0xFF27272F), soft = Color(0xFF30303A), tint = Color(0x12FFFFFF)),
+        TemaTheme("Синяя", isLight = false, canvas = Color(0xFF0F1626), card = Color(0xFF1B2438), soft = Color(0xFF243048), tint = Color(0x29466EBE)),
+        TemaTheme("Светлая", isLight = true, canvas = Color(0xFFF4F4F8), card = Color.White, soft = Color.White, tint = null),
+    )
+
+    /** Light versions of the wallpapers, in the same order, for the light theme. */
+    private val lightWallpapers = listOf(
+        listOf(Color(0xFFF4F4F8), Color(0xFFF4F4F8)),
+        listOf(Color(0xFFF3EEFC), Color(0xFFF4F4F8), Color(0xFFEFEFF4)),
+        listOf(Color(0xFFEEF0F8), Color(0xFFDDE3F5)),
+        listOf(Color(0xFFFBEFF3), Color(0xFFF8E3E3), Color(0xFFF6E8DA)),
+        listOf(Color(0xFFE6F3F8), Color(0xFFD7EBF2)),
+        listOf(Color(0xFFEAF3EC), Color(0xFFDCEBDF)),
+        listOf(Color(0xFFEEF0F8), Color(0xFFE0ECF5), Color(0xFFEAE3F5)),
+    )
+
+    var themeIndex by mutableIntStateOf(0)
+        private set
+
+    val theme: TemaTheme get() = themes[themeIndex]
+
+    fun setTheme(context: Context, index: Int) {
+        themeIndex = index.coerceIn(themes.indices)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_THEME, themeIndex).apply()
+    }
 
     val accents = listOf(
         TemaAccent("Фиолетовый", Color(0xFF8B5CF6), Color(0xFF6D3FE0), Color(0xFF231A3D)),
@@ -96,6 +140,7 @@ object TemaLook {
         wallpaperIndex = prefs.getInt(KEY_WALLPAPER, 1).coerceIn(wallpapers.indices)
         highlightIndex = prefs.getInt(KEY_HIGHLIGHT, 0).coerceIn(highlightColors.indices)
         glowIndex = prefs.getInt(KEY_GLOW, 1).coerceIn(glows.indices)
+        themeIndex = prefs.getInt(KEY_THEME, 0).coerceIn(themes.indices)
     }
 
     fun setHighlight(context: Context, index: Int) {
@@ -127,16 +172,54 @@ object TemaLook {
     val accent: TemaAccent get() = accents[accentIndex]
 
     /** Bubbles of the other people: a neutral graphite, as in the prototype. */
-    val otherBubble: Color get() = if (accent.strong == null) Color(0xFF23232F) else Color(0xFF23232F)
+    val otherBubble: Color get() = if (theme.isLight) Color.White else theme.soft ?: Color(0xFF23232F)
 
-    fun wallpaperBrush(): Brush? = wallpapers[wallpaperIndex].colors?.let { Brush.verticalGradient(it) }
+    /** The chat background: the chosen wallpaper, in its light version for the light theme, lightened by the theme tint. */
+    fun wallpaperBrush(): Brush? {
+        if (theme.isLight) return Brush.verticalGradient(lightWallpapers[wallpaperIndex.coerceIn(lightWallpapers.indices)])
+        val colors = wallpapers[wallpaperIndex].colors ?: return null
+        val tint = theme.tint ?: return Brush.verticalGradient(colors)
+        return Brush.verticalGradient(colors.map { tint.compositeOver(it) })
+    }
+
+    /** Applies the chosen accent to the light palette, for the light theme. */
+    fun applyToLight(colors: SemanticColors): SemanticColors {
+        val strong = accent.strong ?: return colors
+        val subtle = strong.copy(alpha = 0.14f).compositeOver(Color.White)
+        return colors.copy(
+            bgCanvasDefault = theme.canvas ?: colors.bgCanvasDefault,
+            bgAccentRest = strong,
+            bgAccentHovered = strong,
+            bgAccentPressed = strong,
+            bgAccentSubtle = subtle,
+            bgActionPrimaryRest = strong,
+            bgActionPrimaryHovered = strong,
+            bgActionPrimaryPressed = strong.copy(alpha = 0.8f),
+            bgBadgeAccent = strong,
+            borderAccentPrimary = strong,
+            borderAccentSubtle = strong.copy(alpha = 0.6f),
+            iconAccentPrimary = strong,
+            iconAccentTertiary = strong,
+            textActionAccent = strong,
+            gradientActionStop1 = strong,
+            gradientActionStop2 = strong,
+            gradientActionStop3 = strong.copy(alpha = 0.8f),
+            gradientActionStop4 = strong.copy(alpha = 0.6f),
+        )
+    }
 
     /** Applies the chosen accent to the dark palette. */
     fun applyTo(colors: SemanticColors): SemanticColors {
         val a = accent
         val strong = a.strong ?: return colors
         val subtle = a.subtle ?: colors.bgAccentSubtle
+        val t = theme
         return colors.copy(
+            // Graphite and Blue are lighter than the default dark theme.
+            bgCanvasDefault = t.canvas ?: colors.bgCanvasDefault,
+            bgCanvasDefaultLevel1 = t.card ?: colors.bgCanvasDefaultLevel1,
+            bgSubtleSecondary = t.card ?: colors.bgSubtleSecondary,
+            bgSubtlePrimary = t.soft ?: colors.bgSubtlePrimary,
             bgAccentRest = strong,
             bgAccentHovered = strong,
             bgAccentPressed = strong,

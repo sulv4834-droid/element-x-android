@@ -11,6 +11,7 @@ package io.element.android.features.forward.impl
 import android.os.Parcelable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.bumble.appyx.core.composable.Children
 import com.bumble.appyx.core.modality.BuildContext
@@ -22,6 +23,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.forward.api.ForwardEntryPoint
+import io.element.android.features.forward.api.TemaForwardSelectMore
 import io.element.android.libraries.architecture.NodeInputs
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.architecture.inputs
@@ -31,6 +33,7 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.roomselect.api.RoomSelectEntryPoint
 import io.element.android.libraries.roomselect.api.RoomSelectMode
+import io.element.android.libraries.roomselect.api.RoomSelectTemaSignals
 import kotlinx.parcelize.Parcelize
 
 private const val MAX_NUMBER_OF_ROOMS = 5
@@ -93,6 +96,13 @@ class ForwardMessagesNode(
 
     @Composable
     override fun View(modifier: Modifier) {
+        // TEMA: «Select more messages» closes this screen and checks these messages in the chat, so more can be added.
+        LaunchedEffect(Unit) {
+            RoomSelectTemaSignals.selectMore.collect {
+                TemaForwardSelectMore.requests.tryEmit(inputs.eventIds)
+                callback.onDone(emptyList())
+            }
+        }
         Box(modifier = modifier) {
             // Will render to room select screen
             Children(

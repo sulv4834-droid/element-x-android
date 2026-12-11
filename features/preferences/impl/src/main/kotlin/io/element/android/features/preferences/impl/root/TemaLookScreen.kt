@@ -69,6 +69,14 @@ internal fun TemaLookDialog(onDismiss: () -> Unit) {
                 ) {
                     LookPreview()
                     LookGroup {
+                        LookRow(stringResource(R.string.screen_tema_look_theme), TemaLook.theme.name)
+                        Segmented(
+                            labels = TemaLook.themes.map { it.name },
+                            selected = TemaLook.themeIndex,
+                            onSelect = { TemaLook.setTheme(context, it) },
+                        )
+                    }
+                    LookGroup {
                         LookRow(stringResource(R.string.screen_tema_accent_title), TemaLook.accent.name)
                         ColorDots(
                             colors = TemaLook.accents.map { it.strong ?: Color.Gray },
@@ -84,31 +92,11 @@ internal fun TemaLookDialog(onDismiss: () -> Unit) {
                             onSelect = { TemaLook.setHighlight(context, it) },
                         )
                         LookRow(stringResource(R.string.screen_tema_look_glow), TemaLook.glows[TemaLook.glowIndex].name)
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            TemaLook.glows.forEachIndexed { index, glow ->
-                                val on = index == TemaLook.glowIndex
-                                Box(
-                                    Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (on) ElementTheme.colors.bgAccentRest else ElementTheme.colors.bgCanvasDefault)
-                                        .clickable { TemaLook.setGlow(context, index) }
-                                        .padding(vertical = 10.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = glow.name,
-                                        style = if (on) ElementTheme.typography.fontBodyMdMedium else ElementTheme.typography.fontBodyMdRegular,
-                                        color = if (on) Color.White else ElementTheme.colors.textPrimary,
-                                    )
-                                }
-                            }
-                        }
+                        Segmented(
+                            labels = TemaLook.glows.map { it.name },
+                            selected = TemaLook.glowIndex,
+                            onSelect = { TemaLook.setGlow(context, it) },
+                        )
                     }
                     Text(
                         text = stringResource(R.string.screen_tema_look_note),
@@ -170,6 +158,37 @@ private fun SampleBubble(text: String, mine: Boolean, glow: Boolean) {
             .padding(horizontal = 12.dp, vertical = 9.dp)
     ) {
         Text(text = text, style = ElementTheme.typography.fontBodyMdRegular, color = if (mine) Color.White else ElementTheme.colors.textPrimary)
+    }
+}
+
+/** A row of equal buttons where one is chosen, like «Слабая · Средняя · Сильная». */
+@Composable
+private fun Segmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        labels.forEachIndexed { index, label ->
+            val on = index == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (on) ElementTheme.colors.bgAccentRest else ElementTheme.colors.bgCanvasDefault)
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = if (on) ElementTheme.typography.fontBodyMdMedium else ElementTheme.typography.fontBodyMdRegular,
+                    color = if (on) Color.White else ElementTheme.colors.textPrimary,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

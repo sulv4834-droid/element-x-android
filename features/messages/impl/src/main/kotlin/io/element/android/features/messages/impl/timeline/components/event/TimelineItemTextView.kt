@@ -8,7 +8,17 @@
 
 package io.element.android.features.messages.impl.timeline.components.event
 
+import android.text.Spanned
 import android.text.SpannedString
+import android.text.style.URLSpan
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.LocalContentColor
@@ -140,6 +150,40 @@ private fun LegacyRendererTextView(
     modifier: Modifier = Modifier,
 ) {
     val text = getTextWithResolvedMentions(content)
+    // TEMA: plain text, with links at most, is drawn by Compose inside a SelectionContainer, so a long press selects words
+    // in place with the phone's own handles and its Copy / Select all menu. Formatted text keeps the rich text view.
+    val selectableLinks = remember(text) { text.temaPlainLinks() }
+    if (selectableLinks != null) {
+        val currentOnLinkClick by rememberUpdatedState(onLinkClick)
+        val linkColor = ElementTheme.colors.textLinkExternal
+        val annotated = remember(text, selectableLinks, linkColor) {
+            buildAnnotatedString {
+                append(text.toString())
+                selectableLinks.forEach { (range, url) ->
+                    val linkText = text.subSequence(range.first, range.last + 1).toString()
+                    addLink(
+                        LinkAnnotation.Clickable(
+                            tag = url,
+                            styles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
+                        ) { currentOnLinkClick(Link(url = url, text = linkText)) },
+                        range.first,
+                        range.last + 1,
+                    )
+                }
+            }
+        }
+        Box(modifier.semantics { contentDescription = content.plainText }) {
+            SelectionContainer {
+                androidx.compose.material3.Text(
+                    text = annotated,
+                    style = LocalTextStyle.current,
+                    color = LocalContentColor.current,
+                    onTextLayout = ContentAvoidingLayout.measureLastTextLine(onContentLayoutChange = onContentLayoutChange),
+                )
+            }
+        }
+        return
+    }
     Box(
         modifier
             .semantics { contentDescription = content.plainText }
@@ -154,6 +198,22 @@ private fun LegacyRendererTextView(
             releaseOnDetach = false,
         )
     }
+}
+
+/**
+ * TEMA: the links of a text that only has links as formatting, as ranges and urls; an empty list for plain text,
+ * and null when the text has any other formatting (bold, mentions…), which the rich text view must draw.
+ */
+private fun CharSequence.temaPlainLinks(): List<Pair<IntRange, String>>? {
+    val spanned = this as? Spanned ?: return emptyList()
+    val links = mutableListOf<Pair<IntRange, String>>()
+    spanned.getSpans(0, spanned.length, Any::class.java).forEach { span ->
+        if (span !is URLSpan) return null
+        val start = spanned.getSpanStart(span)
+        val end = spanned.getSpanEnd(span)
+        if (start in 0 until end) links += (start until end) to span.url
+    }
+    return links
 }
 
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)

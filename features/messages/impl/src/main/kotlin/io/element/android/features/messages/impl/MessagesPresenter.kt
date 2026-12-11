@@ -181,8 +181,17 @@ class MessagesPresenter(
         val voiceMessageComposerState = voiceMessageComposerPresenter.present()
         val timelineState = timelinePresenter.present()
         LaunchedEffect(Unit) {
+            // TEMA: a swipe to the right opens «Forward to» at once.
             TemaSwipeForward.requests.collect { eventId ->
-                timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, eventId))
+                navigator.forwardEvents(listOf(eventId))
+            }
+        }
+        LaunchedEffect(Unit) {
+            // TEMA: back from «Forward to» with «Select more messages»: the messages stay checked and more can be added.
+            io.element.android.features.forward.api.TemaForwardSelectMore.requests.collect { eventIds ->
+                val first = eventIds.firstOrNull() ?: return@collect
+                timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, first))
+                eventIds.drop(1).forEach { timelineState.eventSink(TimelineEvent.ToggleSelection(it)) }
             }
         }
         val timelineProtectionState = timelineProtectionPresenter.present()
@@ -450,8 +459,9 @@ class MessagesPresenter(
             }
             TimelineItemAction.ViewSource -> handleShowDebugInfoAction(targetEvent)
             TimelineItemAction.Forward -> {
+                // TEMA: «Forward» opens «Forward to» at once; more messages can be added from there.
                 val eventId = targetEvent.eventId ?: return@launch
-                timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, eventId))
+                navigator.forwardEvents(listOf(eventId))
             }
             TimelineItemAction.Share -> TemaShareRequests.requests.tryEmit(targetEvent)
             TimelineItemAction.ReportContent -> handleReportAction(targetEvent)

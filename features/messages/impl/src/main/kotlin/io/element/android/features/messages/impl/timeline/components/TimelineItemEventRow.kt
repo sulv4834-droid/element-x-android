@@ -220,7 +220,8 @@ fun TimelineItemEventRow(
             timelineProtectionState = timelineProtectionState,
             onContentClick = onContentClick,
             onGalleryItemClick = onGalleryItemClick,
-            onLongClick = onLongClick,
+            // TEMA: a long press on media, voice or a poll does nothing; a tap opens the menu.
+            onLongClick = {},
             onLinkClick = onLinkClick,
             onLinkLongClick = onLinkLongClick,
             eventSink = eventSink,
@@ -645,7 +646,8 @@ private fun TimelineItemEventRowContent(
             } else {
                 onContentClick
             },
-            onLongClick = onLongClick,
+            // TEMA: a long press does nothing on the bubble; on text it selects words in place (see TimelineItemTextView).
+            onLongClick = null,
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: Color.Transparent.takeIf {
                 (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||
@@ -668,7 +670,7 @@ private fun TimelineItemEventRowContent(
                         event = event,
                         timelineMode = timelineMode,
                         timelineProtectionState = timelineProtectionState,
-                        onMessageLongClick = onLongClick,
+                        onMessageLongClick = {},
                         inReplyToClick = inReplyToClick,
                         eventSink = eventSink,
                         eventContentView = eventContentView,
@@ -679,7 +681,7 @@ private fun TimelineItemEventRowContent(
                     event = event,
                     timelineMode = timelineMode,
                     timelineProtectionState = timelineProtectionState,
-                    onMessageLongClick = onLongClick,
+                    onMessageLongClick = {},
                     inReplyToClick = inReplyToClick,
                     eventSink = eventSink,
                     eventContentView = eventContentView,

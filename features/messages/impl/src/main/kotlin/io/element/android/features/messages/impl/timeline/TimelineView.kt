@@ -244,7 +244,14 @@ fun TimelineView(
         ProvideTimelineEventRendererConfig(composeLocalTimelineEventRendererConfig) {
         val temaWallpaper = io.element.android.libraries.designsystem.theme.TemaLook.wallpaperBrush()
         val temaNotes = LocalTemaInlineNotes.current
-        Box(if (temaWallpaper != null && !ElementTheme.isLightTheme) modifier.background(temaWallpaper).temaDoodles() else modifier) {
+        Box(
+            when {
+                temaWallpaper == null -> modifier
+                // The light theme shows its light wallpaper without the doodles.
+                ElementTheme.isLightTheme -> modifier.background(temaWallpaper)
+                else -> modifier.background(temaWallpaper).temaDoodles()
+            }
+        ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

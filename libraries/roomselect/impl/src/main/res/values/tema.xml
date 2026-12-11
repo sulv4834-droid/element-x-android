@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_forward_select_more">"Select more messages"</string>
+    <string name="screen_tema_forward_recent">"Recent"</string>
+    <string name="screen_tema_forward_send_count">"Send (%1$d)"</string>
+</resources>

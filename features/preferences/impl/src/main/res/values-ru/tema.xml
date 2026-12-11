@@ -29,4 +29,5 @@
     <string name="screen_tema_look_sample_1">"Завтра в 10 у входа"</string>
     <string name="screen_tema_look_sample_2">"Не забудьте документы!"</string>
     <string name="screen_tema_look_sample_3">"Понял, спасибо"</string>
+    <string name="screen_tema_look_theme">"Тема"</string>
 </resources>

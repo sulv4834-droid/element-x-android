@@ -74,7 +74,7 @@ fun MessageEventBubble(
     state: BubbleState,
     interactionSource: MutableInteractionSource,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     customBackgroundColor: Color? = null,
     borderColor: Color? = null,
@@ -91,7 +91,7 @@ fun MessageEventBubble(
                 indication = ripple(focusRingShape = bubbleShape),
                 interactionSource = interactionSource
             )
-            .onKeyboardContextMenuAction(onLongClick)
+            .then(if (onLongClick != null) Modifier.onKeyboardContextMenuAction(onLongClick) else Modifier)
     }
 
     val cutTopStart = state.cutTopStart
@@ -174,7 +174,19 @@ fun MessageEventBubble(
                 LocalTemaMineBubble provides (state.isMine && customBackgroundColor == null),
                 LocalTemaBubbleColor provides backgroundBubbleColor,
             ) {
-                content()
+                // TEMA: in the light theme own messages keep their colored bubble, so their content is drawn with the dark colors (white text).
+                if (state.isMine && customBackgroundColor == null && io.element.android.compound.theme.ElementTheme.isLightTheme) {
+                    io.element.android.compound.theme.ElementTheme(
+                        theme = io.element.android.compound.theme.Theme.Dark,
+                        applySystemBarsUpdate = false,
+                        compoundDark = io.element.android.libraries.designsystem.theme.TemaLook.applyTo(
+                            io.element.android.compound.tokens.generated.compoundColorsDark
+                        ),
+                        content = { content() },
+                    )
+                } else {
+                    content()
+                }
             }
         }
     }

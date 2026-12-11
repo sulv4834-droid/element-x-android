@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_tema_forward_select_more">"Выбрать ещё сообщения"</string>
+    <string name="screen_tema_forward_recent">"Недавние"</string>
+    <string name="screen_tema_forward_send_count">"Отправить (%1$d)"</string>
+</resources>

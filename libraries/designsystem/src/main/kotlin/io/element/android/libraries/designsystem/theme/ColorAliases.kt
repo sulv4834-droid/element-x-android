@@ -38,12 +38,12 @@ val SemanticColors.placeholderBackground
 // This color is not present in Semantic color, so put hard-coded value for now
 @OptIn(CoreColorToken::class)
 val SemanticColors.messageFromMeBackground
-    get() = if (isLight) LightColorTokens.colorGray400 else TemaLook.accent.bubble ?: DarkColorTokens.colorGreen600
+    get() = TemaLook.accent.bubble ?: if (isLight) LightColorTokens.colorGray400 else DarkColorTokens.colorGreen600
 
 // This color is not present in Semantic color, so put hard-coded value for now
 @OptIn(CoreColorToken::class)
 val SemanticColors.messageFromOtherBackground
-    get() = if (isLight) LightColorTokens.colorGray300 else TemaLook.otherBubble
+    get() = if (isLight) Color.White else TemaLook.otherBubble
 
 // This color is not present in Semantic color, so put hard-coded value for now
 @OptIn(CoreColorToken::class)

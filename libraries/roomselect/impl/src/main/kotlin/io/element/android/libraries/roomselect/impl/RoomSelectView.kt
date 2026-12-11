@@ -10,7 +10,21 @@ package io.element.android.libraries.roomselect.impl
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.libraries.designsystem.theme.components.Button
+import io.element.android.libraries.designsystem.theme.components.Icon
+import io.element.android.libraries.roomselect.api.RoomSelectTemaSignals
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -118,6 +132,15 @@ fun RoomSelectView(
         }
     }
 
+    // TEMA: in Forward mode a tap on a chat sends at once, unless some chats are already checked with their circle.
+    val isForward = state.mode is RoomSelectMode.Forward
+    var isSubmitted by remember { mutableStateOf(false) }
+    fun submitOnce(roomIds: List<RoomId>) {
+        if (isSubmitted || roomIds.isEmpty()) return
+        isSubmitted = true
+        onSubmit(roomIds)
+    }
+
     var canHandleBack by remember { mutableStateOf(true) }
     fun onBackButton() {
         if (canHandleBack) {
@@ -182,13 +205,27 @@ fun RoomSelectView(
                     )
                 },
                 actions = {
-                    TextButton(
-                        text = stringResource(CommonStrings.action_send),
-                        enabled = state.selectedRooms.isNotEmpty(),
-                        onClick = { onSubmit(state.selectedRooms.map { it.roomId }) }
-                    )
+                    if (!isForward) {
+                        TextButton(
+                            text = stringResource(CommonStrings.action_send),
+                            enabled = state.selectedRooms.isNotEmpty(),
+                            onClick = { onSubmit(state.selectedRooms.map { it.roomId }) }
+                        )
+                    }
                 }
             )
+        },
+        bottomBar = {
+            if (isForward && state.selectedRooms.isNotEmpty()) {
+                Button(
+                    text = stringResource(R.string.screen_tema_forward_send_count, state.selectedRooms.size),
+                    onClick = { submitOnce(state.selectedRooms.map { it.roomId }) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
         },
         contentWindowInsets = scaffoldScrollableContentInsets,
     ) { paddingValues ->
@@ -217,6 +254,9 @@ fun RoomSelectView(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 placeholder = stringResource(CommonStrings.action_search),
             )
+            if (isForward) {
+                SelectMoreMessagesRow(onClick = { RoomSelectTemaSignals.selectMore.tryEmit(Unit) })
+            }
             if (state.showAccountSwitch) {
                 // Keep this space outside the collapsing section, so that the section does not touch the search field when it is collapsing
                 Spacer(modifier = Modifier.height(8.dp))
@@ -265,12 +305,12 @@ fun RoomSelectView(
                                     hasDivider = false,
                                 )
                             }
-                            roomSummaryItems(state = state, rooms = state.suggestions, keyPrefix = "suggestion_")
+                            roomSummaryItems(state = state, rooms = state.suggestions, keyPrefix = "suggestion_", onSendNow = { submitOnce(listOf(it)) })
                         }
                         if (rooms.isNotEmpty()) {
                             item {
                                 val headerText = if (state.displayedSearchQuery.isBlank()) {
-                                    stringResource(CommonStrings.common_header_rooms)
+                                    if (isForward) stringResource(R.string.screen_tema_forward_recent) else stringResource(CommonStrings.common_header_rooms)
                                 } else {
                                     stringResource(CommonStrings.common_results_for, state.displayedSearchQuery)
                                 }
@@ -279,7 +319,7 @@ fun RoomSelectView(
                                     hasDivider = false,
                                 )
                             }
-                            roomSummaryItems(state = state, rooms = rooms)
+                            roomSummaryItems(state = state, rooms = rooms, onSendNow = { submitOnce(listOf(it)) })
                         }
                     }
                 }
@@ -291,14 +331,100 @@ fun RoomSelectView(
 private fun LazyListScope.roomSummaryItems(
     state: RoomSelectState,
     rooms: ImmutableList<SelectRoomInfo>,
+    onSendNow: (RoomId) -> Unit,
     keyPrefix: String = "",
 ) {
+    val isForward = state.mode is RoomSelectMode.Forward
     items(rooms, key = { "$keyPrefix${it.roomId.value}" }) { roomSummary ->
-        RoomSummaryView(
-            roomInfo = roomSummary,
-            isSelected = state.selectedRooms.any { it.roomId == roomSummary.roomId },
-            onSelection = { state.eventSink(RoomSelectEvent.ToggleSelectedRoom(it)) },
-            canBeSelected = state.canSelectMoreRooms,
+        val isSelected = state.selectedRooms.any { it.roomId == roomSummary.roomId }
+        fun toggle() = state.eventSink(RoomSelectEvent.ToggleSelectedRoom(roomSummary))
+        if (isForward) {
+            RoomSummaryView(
+                roomInfo = roomSummary,
+                isSelected = isSelected,
+                onSelection = {
+                    // Nothing checked yet: send to this chat at once. Otherwise the tap checks or unchecks it.
+                    if (state.selectedRooms.isEmpty()) onSendNow(roomSummary.roomId) else toggle()
+                },
+                canBeSelected = state.canSelectMoreRooms,
+                trailing = ListItemContent.Custom {
+                    SelectCircle(
+                        isSelected = isSelected,
+                        enabled = isSelected || state.canSelectMoreRooms,
+                        onClick = ::toggle,
+                    )
+                },
+            )
+        } else {
+            RoomSummaryView(
+                roomInfo = roomSummary,
+                isSelected = isSelected,
+                onSelection = { state.eventSink(RoomSelectEvent.ToggleSelectedRoom(it)) },
+                canBeSelected = state.canSelectMoreRooms,
+            )
+        }
+    }
+}
+
+/** TEMA: the round check on the right of a chat in «Forward to»; a tap on it checks the chat without sending. */
+@Composable
+private fun SelectCircle(isSelected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .then(
+                    if (isSelected) {
+                        Modifier.background(ElementTheme.colors.bgAccentRest)
+                    } else {
+                        Modifier.border(2.dp, ElementTheme.colors.borderInteractivePrimary, CircleShape)
+                    }
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isSelected) {
+                Icon(
+                    imageVector = CompoundIcons.Check(),
+                    contentDescription = null,
+                    tint = androidx.compose.ui.graphics.Color.White,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+/** TEMA: under the search field of «Forward to»: back to the chat to check more messages. */
+@Composable
+private fun SelectMoreMessagesRow(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(ElementTheme.colors.bgSubtleSecondary)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = CompoundIcons.CheckCircleSolid(),
+            contentDescription = null,
+            tint = ElementTheme.colors.iconAccentPrimary,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = stringResource(R.string.screen_tema_forward_select_more),
+            style = ElementTheme.typography.fontBodyLgMedium,
+            color = ElementTheme.colors.textActionAccent,
         )
     }
 }
@@ -371,6 +497,7 @@ private fun RoomSummaryView(
     isSelected: Boolean,
     canBeSelected: Boolean,
     onSelection: (SelectRoomInfo) -> Unit,
+    trailing: ListItemContent? = null,
 ) {
     ListItem(
         onClick = { onSelection(roomInfo) },
@@ -385,7 +512,7 @@ private fun RoomSummaryView(
                 ),
             )
         },
-        trailingContent = ListItemContent.Checkbox(
+        trailingContent = trailing ?: ListItemContent.Checkbox(
             checked = isSelected,
             enabled = isSelected || canBeSelected,
         ),
