@@ -9,7 +9,8 @@ workflows:
       vars:
         # Screenshots kept in Git LFS are not needed to build the APK.
         GIT_LFS_SKIP_SMUDGE: 1
-        GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options=-Xmx2g"
+        # The Kotlin compiler runs inside Gradle with one shared heap, instead of a separate 2 GB daemon that spent its time on GC.
+        GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
     cache:
       cache_paths:
         - ~/.gradle/caches
@@ -25,7 +26,7 @@ workflows:
       - name: Point Gradle to the Android SDK
         script: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
       - name: Assemble debug APK
-        script: ./gradlew :app:assembleGplayDebug --no-daemon --max-workers=4 --stacktrace
+        script: ./gradlew :app:assembleGplayDebug --no-daemon --max-workers=4 -Pkotlin.compiler.execution.strategy=in-process -Pkotlin.incremental=false --stacktrace
       - name: Name the APKs
         script: |
           cp app/build/outputs/apk/gplay/debug/*-arm64-v8a-debug.apk TEMA.apk
