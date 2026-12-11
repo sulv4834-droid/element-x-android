@@ -58,13 +58,14 @@ services:
     volumes:
       - ./livekit.yaml:/etc/livekit.yaml
   lk-jwt:
-    image: ghcr.io/element-hq/lk-jwt-service:latest
+    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
     restart: unless-stopped
     environment:
       LIVEKIT_JWT_BIND: ":8080"
       LIVEKIT_URL: "wss://77-216-202-188.sslip.io/livekit/sfu"
       LIVEKIT_KEY: "${LK_KEY}"
       LIVEKIT_SECRET: "${LK_SECRET}"
+      LIVEKIT_FULL_ACCESS_HOMESERVERS: "77-216-202-188.sslip.io"
       LIVEKIT_LOCAL_HOMESERVERS: "77-216-202-188.sslip.io"
 volumes:
   caddy_data:
