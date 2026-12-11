@@ -229,9 +229,6 @@ class DefaultActionListPresenter(
             if (timelineItem.content.canBeCopied()) {
                 add(TimelineItemAction.CopyText)
             }
-            if (timelineItem.content is TimelineItemTextBasedContent) {
-                add(TimelineItemAction.SelectText)
-            }
             if (!timelineItem.isMine) {
                 add(TimelineItemAction.ReportContent)
             }
