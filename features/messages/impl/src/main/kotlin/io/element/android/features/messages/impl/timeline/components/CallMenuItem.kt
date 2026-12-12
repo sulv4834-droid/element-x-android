@@ -67,17 +67,15 @@ private fun StandByCallMenuItem(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
-        // Only show voice call in DMs
-        if (roomCallState.isDM) {
-            IconButton(
-                onClick = { onJoinCallClick(true) },
-                enabled = roomCallState.canStartCall,
-            ) {
-                Icon(
-                    imageVector = CompoundIcons.VoiceCallSolid(),
-                    contentDescription = stringResource(CommonStrings.a11y_start_voice_call),
-                )
-            }
+        // TEMA: the voice call button is shown in groups too, as in the prototype.
+        IconButton(
+            onClick = { onJoinCallClick(true) },
+            enabled = roomCallState.canStartCall,
+        ) {
+            Icon(
+                imageVector = CompoundIcons.VoiceCallSolid(),
+                contentDescription = stringResource(CommonStrings.a11y_start_voice_call),
+            )
         }
         IconButton(
             onClick = { onJoinCallClick(false) },
