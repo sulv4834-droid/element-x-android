@@ -100,7 +100,7 @@ private object HtmlToDomCleaner {
         )
         .addAttributes("a", "href", "data-mention-type", "contenteditable")
         .addAttributes("ol", "start")
-        .addAttributes("span", "data-tema-expires", "data-tema-timer", "data-tema-reminder", "data-tema-vanish")
+        .addAttributes("span", "data-tema-expires", "data-tema-timer", "data-tema-reminder", "data-tema-vanish", "data-mx-maths")
 }
 
 /** Custom Html to DOM parser, based on the one included in the rich text editor library. */

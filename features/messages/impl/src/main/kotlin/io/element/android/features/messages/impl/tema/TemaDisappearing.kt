@@ -61,13 +61,13 @@ object TemaDisappearing {
 /** The time at which this message disappears, or null if it does not. */
 fun TimelineItemEventContent.temaExpiresAt(): Long? {
     val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return null
-    return document.selectFirst("span[${TemaExpiry.ATTRIBUTE}]")?.attr(TemaExpiry.ATTRIBUTE)?.toLongOrNull()
+    return TemaExpiry.expiresAt(document.html())
 }
 
 /** For a TEMA reminder ("Уведомление"): [TemaReminder.FOR_ALL] or [TemaReminder.ONLY_ME]; null for any other message. */
 fun TimelineItemEventContent.temaReminder(): String? {
     val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return null
-    return document.selectFirst("span[${TemaReminder.ATTRIBUTE}]")?.attr(TemaReminder.ATTRIBUTE)
+    return TemaReminder.kind(document.html())
 }
 
 /** The current time, updated every second while [active]. */
@@ -224,7 +224,7 @@ fun TemaVanishIndicator(
 /** The text of a chat-wide setting message, or null if this content is not one. */
 fun TimelineItemEventContent.temaTimerNoticeText(): String? {
     val text = this as? TimelineItemTextBasedContent ?: return null
-    if (text.htmlDocument?.selectFirst("span[${TemaExpiry.TIMER_ATTRIBUTE}]") != null) return text.plainText
+    if (TemaExpiry.timerSetting(text.htmlDocument?.html()) != null) return text.plainText
     // Older setting messages, also when their marker did not survive: recognised by their text.
     val plain = text.plainText.trimStart()
     val isOldSetting = plain.startsWith("⏱ Исчезающие сообщения включены") ||

@@ -17,19 +17,29 @@ package io.element.android.libraries.matrix.api.tema
 object TemaExpiry {
     const val ATTRIBUTE = "data-tema-expires"
 
+    /**
+     * Invisible TEMA marks. The server-side SDK cleans message HTML and drops unknown attributes such as `data-tema-…`,
+     * so every mark is also written in `data-mx-maths` (an attribute the cleaning keeps), as `tema:<name>=<value>`.
+     * Both forms are read.
+     */
+    fun mark(name: String, value: String): String =
+        "<span data-tema-$name=\"$value\" data-mx-maths=\"tema:$name=$value\"></span>"
+
+    /** The value of the mark [name] in [html], or null. */
+    fun readMark(html: String?, name: String): String? {
+        if (html == null || !html.contains(name)) return null
+        return Regex("""(?:data-tema-$name="|tema:$name=)([^"&<]*)""").find(html)?.groupValues?.get(1)
+    }
+
     /** Marker of the chat-wide setting message: `<span data-tema-timer="900"></span>`, 0 meaning off. */
     const val TIMER_ATTRIBUTE = "data-tema-timer"
-    private val timerRegex = Regex("""$TIMER_ATTRIBUTE="(\d+)"""")
 
     /** The chat-wide lifetime announced by this message: seconds, 0 when turned off, null when it is not a setting message. */
-    fun timerSetting(html: String?): Long? {
-        if (html == null || !html.contains(TIMER_ATTRIBUTE)) return null
-        return timerRegex.find(html)?.groupValues?.get(1)?.toLongOrNull()
-    }
+    fun timerSetting(html: String?): Long? = readMark(html, "timer")?.toLongOrNull()
 
     /** HTML body of the message that tells everyone in the chat the new setting. */
     fun timerAnnouncementHtml(text: String, seconds: Long?): String =
-        text.escapeHtml() + "<span $TIMER_ATTRIBUTE=\"${seconds ?: 0}\"></span>"
+        text.escapeHtml() + mark("timer", "${seconds ?: 0}")
 
     /** "5 мин", "1 ч"… for the setting message and the menus. */
     fun longLabel(seconds: Long): String = when {
@@ -40,18 +50,14 @@ object TemaExpiry {
     /** The lifetimes offered in the app, in seconds: 5 min, 15 min, 1 h, 3 h, 24 h. */
     val LIFETIMES_SECONDS = listOf(300L, 900L, 3_600L, 10_800L, 86_400L)
 
-    private val markerRegex = Regex("""$ATTRIBUTE="(\d+)"""")
 
     /** The expiry time written in [html], or null if the message does not disappear. */
-    fun expiresAt(html: String?): Long? {
-        if (html == null || !html.contains(ATTRIBUTE)) return null
-        return markerRegex.find(html)?.groupValues?.get(1)?.toLongOrNull()
-    }
+    fun expiresAt(html: String?): Long? = readMark(html, "expires")?.toLongOrNull()
 
     /** Returns the HTML body to send so the message disappears at [expiresAtMillis]. */
     fun withMarker(plainText: String, html: String?, expiresAtMillis: Long): String {
         val base = html ?: plainText.escapeHtml().replace("\n", "<br>")
-        return "$base<span $ATTRIBUTE=\"$expiresAtMillis\"></span>"
+        return base + mark("expires", "$expiresAtMillis")
     }
 
     /**
@@ -60,21 +66,19 @@ object TemaExpiry {
      * Each TEMA app follows the most recently changed setting it sees, so no "turned on/off" message is needed.
      */
     const val SETTING_ATTRIBUTE = "data-tema-vanish"
-    private val settingRegex = Regex("""$SETTING_ATTRIBUTE="(\d+)@(\d+)"""")
 
     /** (seconds, changedAtMillis) carried by this message, or null. */
     fun setting(html: String?): Pair<Long, Long>? {
-        if (html == null || !html.contains(SETTING_ATTRIBUTE)) return null
-        val match = settingRegex.find(html) ?: return null
-        val seconds = match.groupValues[1].toLongOrNull() ?: return null
-        val changedAt = match.groupValues[2].toLongOrNull() ?: return null
+        val parts = readMark(html, "vanish")?.split("@") ?: return null
+        val seconds = parts.getOrNull(0)?.toLongOrNull() ?: return null
+        val changedAt = parts.getOrNull(1)?.toLongOrNull() ?: return null
         return seconds to changedAt
     }
 
     /** Adds the invisible setting marker (see [SETTING_ATTRIBUTE]) to a message. */
     fun withSetting(plainText: String, html: String?, seconds: Long, changedAtMillis: Long): String {
         val base = html ?: plainText.escapeHtml().replace("\n", "<br>")
-        return "$base<span $SETTING_ATTRIBUTE=\"$seconds@$changedAtMillis\"></span>"
+        return base + mark("vanish", "$seconds@$changedAtMillis")
     }
 
     /** Short label for a lifetime: "5m", "1h"... in Russian. */
@@ -147,17 +151,13 @@ object TemaReminder {
     const val ATTRIBUTE = "data-tema-reminder"
     const val FOR_ALL = "all"
     const val ONLY_ME = "me"
-    private val regex = Regex("""$ATTRIBUTE="(\w+)"""")
 
     /** [FOR_ALL], [ONLY_ME], or null when this is not a reminder. */
-    fun kind(html: String?): String? {
-        if (html == null || !html.contains(ATTRIBUTE)) return null
-        return regex.find(html)?.groupValues?.get(1)
-    }
+    fun kind(html: String?): String? = TemaExpiry.readMark(html, "reminder")
 
     /** The HTML body of a reminder: the marker, then the user's formatted text. */
     fun html(textHtml: String, onlyMe: Boolean): String =
-        "<span $ATTRIBUTE=\"${if (onlyMe) ONLY_ME else FOR_ALL}\"></span>$textHtml"
+        TemaExpiry.mark("reminder", if (onlyMe) ONLY_ME else FOR_ALL) + textHtml
 }
 
 /** The formatted (HTML) body of a text-like message, or null. */
