@@ -173,6 +173,8 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.tema
  * the chat-wide "disappearing messages" setting messages, and "only me" reminders sent by someone else.
  */
 fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.temaIsHiddenFromOthers(isOutgoing: Boolean): Boolean {
+    val body = (this as? io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType)?.body.orEmpty().trimStart()
+    if (body.startsWith("⏱ Исчезающие сообщения в") || body.startsWith("⏱ Disappearing messages are o")) return true
     val html = temaHtml() ?: return false
     if (TemaExpiry.timerSetting(html) != null) return true
     return !isOutgoing && TemaReminder.kind(html) == TemaReminder.ONLY_ME

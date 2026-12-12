@@ -224,6 +224,12 @@ fun TemaVanishIndicator(
 /** The text of a chat-wide setting message, or null if this content is not one. */
 fun TimelineItemEventContent.temaTimerNoticeText(): String? {
     val text = this as? TimelineItemTextBasedContent ?: return null
-    val document = text.htmlDocument ?: return null
-    return if (document.selectFirst("span[${TemaExpiry.TIMER_ATTRIBUTE}]") != null) text.plainText else null
+    if (text.htmlDocument?.selectFirst("span[${TemaExpiry.TIMER_ATTRIBUTE}]") != null) return text.plainText
+    // Older setting messages, also when their marker did not survive: recognised by their text.
+    val plain = text.plainText.trimStart()
+    val isOldSetting = plain.startsWith("⏱ Исчезающие сообщения включены") ||
+        plain.startsWith("⏱ Исчезающие сообщения выключены") ||
+        plain.startsWith("⏱ Disappearing messages are on") ||
+        plain.startsWith("⏱ Disappearing messages are off")
+    return if (isOldSetting) text.plainText else null
 }
