@@ -53,6 +53,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 object TemaDisappearing {
     val lifetimeSeconds = MutableStateFlow<Long?>(null)
+
+    /** The chat's setting to carry invisibly in each sent message: (seconds, 0 = off; changedAtMillis). Null if never set. */
+    val setting = MutableStateFlow<Pair<Long, Long>?>(null)
 }
 
 /** The time at which this message disappears, or null if it does not. */

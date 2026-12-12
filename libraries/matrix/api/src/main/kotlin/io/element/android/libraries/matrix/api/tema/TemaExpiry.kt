@@ -54,6 +54,29 @@ object TemaExpiry {
         return "$base<span $ATTRIBUTE=\"$expiresAtMillis\"></span>"
     }
 
+    /**
+     * The chat-wide setting travels invisibly inside every message sent in the chat:
+     * `<span data-tema-vanish="900@1767225600000"></span>` = lifetime in seconds (0 = off) @ when it was changed.
+     * Each TEMA app follows the most recently changed setting it sees, so no "turned on/off" message is needed.
+     */
+    const val SETTING_ATTRIBUTE = "data-tema-vanish"
+    private val settingRegex = Regex("""$SETTING_ATTRIBUTE="(\d+)@(\d+)"""")
+
+    /** (seconds, changedAtMillis) carried by this message, or null. */
+    fun setting(html: String?): Pair<Long, Long>? {
+        if (html == null || !html.contains(SETTING_ATTRIBUTE)) return null
+        val match = settingRegex.find(html) ?: return null
+        val seconds = match.groupValues[1].toLongOrNull() ?: return null
+        val changedAt = match.groupValues[2].toLongOrNull() ?: return null
+        return seconds to changedAt
+    }
+
+    /** Adds the invisible setting marker (see [SETTING_ATTRIBUTE]) to a message. */
+    fun withSetting(plainText: String, html: String?, seconds: Long, changedAtMillis: Long): String {
+        val base = html ?: plainText.escapeHtml().replace("\n", "<br>")
+        return "$base<span $SETTING_ATTRIBUTE=\"$seconds@$changedAtMillis\"></span>"
+    }
+
     /** Short label for a lifetime: "5m", "1h"... in Russian. */
     fun shortLabel(seconds: Long): String = when {
         seconds < 3_600 -> "${seconds / 60}м"
@@ -96,6 +119,12 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.te
         else -> null
     }
     return TemaExpiry.expiresAt(html)
+}
+
+/** The chat-wide disappearing setting carried invisibly by this message: (seconds, changedAt), or null. */
+fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.temaVanishSetting(): Pair<Long, Long>? {
+    val message = this as? io.element.android.libraries.matrix.api.timeline.item.event.MessageContent ?: return null
+    return TemaExpiry.setting(message.type.temaHtml())
 }
 
 /** The chat-wide disappearing setting announced by this event: seconds, 0 for off, or null if it is not such a message. */

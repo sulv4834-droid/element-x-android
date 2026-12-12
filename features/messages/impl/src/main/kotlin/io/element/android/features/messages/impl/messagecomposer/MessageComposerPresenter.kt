@@ -595,9 +595,13 @@ class MessageComposerPresenter(
         // Reset composer right away
         resetComposer(markdownTextEditorState, richTextEditorState, fromEdit = capturedMode is MessageComposerMode.Edit)
         // TEMA: with disappearing messages on, the message carries the time at which it disappears.
-        val sendHtml = TemaDisappearing.lifetimeSeconds.value?.let { lifetime ->
+        val expiringHtml = TemaDisappearing.lifetimeSeconds.value?.let { lifetime ->
             TemaExpiry.withMarker(message.markdown, message.html, System.currentTimeMillis() + lifetime * 1000)
         } ?: message.html
+        // TEMA: the chat's disappearing setting travels invisibly with the message, so the others' apps follow it.
+        val sendHtml = TemaDisappearing.setting.value?.let { (seconds, changedAt) ->
+            TemaExpiry.withSetting(message.markdown, expiringHtml, seconds, changedAt)
+        } ?: expiringHtml
         when (capturedMode) {
             is MessageComposerMode.Attachment,
             is MessageComposerMode.Normal -> timelineController.invokeOnCurrentTimeline {

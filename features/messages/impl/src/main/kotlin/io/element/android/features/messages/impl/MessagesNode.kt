@@ -10,8 +10,7 @@ package io.element.android.features.messages.impl
 
 import kotlinx.coroutines.flow.first
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
-import io.element.android.libraries.matrix.api.tema.temaTimerSetting
-import io.element.android.libraries.matrix.api.tema.TemaExpiry
+import io.element.android.libraries.matrix.api.tema.temaVanishSetting
 import android.app.Activity
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -361,18 +360,28 @@ class MessagesNode(
         val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
         val disappearingSeconds = disappearingTimers[room.roomId.value]
         LaunchedEffect(disappearingSeconds) { TemaDisappearing.lifetimeSeconds.value = disappearingSeconds }
-        // TEMA: follow the chat-wide setting announced by any member (the latest announcement wins).
+        // TEMA: the chat-wide setting travels invisibly inside messages; the most recently changed one wins.
+        val vanishPrefs = remember { context.getSharedPreferences("tema_vanish_setting", android.content.Context.MODE_PRIVATE) }
+        val roomKey = room.roomId.value
         LaunchedEffect(room.roomId) {
+            vanishPrefs.getString(roomKey, null)?.split("@")?.let { parts ->
+                val seconds = parts.getOrNull(0)?.toLongOrNull()
+                val changedAt = parts.getOrNull(1)?.toLongOrNull()
+                if (seconds != null && changedAt != null) TemaDisappearing.setting.value = seconds to changedAt
+            }
             room.liveTimeline.timelineItems.collect { items ->
-                val latest = items.asReversed()
+                val latest = items
                     .filterIsInstance<MatrixTimelineItem.Event>()
-                    .firstNotNullOfOrNull { it.event.content.temaTimerSetting() }
+                    .mapNotNull { it.event.content.temaVanishSetting() }
+                    .maxByOrNull { it.second }
                     ?: return@collect
-                val seconds = latest.takeIf { it > 0 }
-                if (disappearingMessagesStore.timersFlow().first()[room.roomId.value] != seconds) {
-                    if (seconds != null) disappearingMessagesStore.addExpiringRoom(room.roomId.value)
-                    disappearingMessagesStore.setTimer(room.roomId.value, seconds)
-                }
+                val local = TemaDisappearing.setting.value
+                if (local != null && local.second >= latest.second) return@collect
+                TemaDisappearing.setting.value = latest
+                vanishPrefs.edit().putString(roomKey, "${latest.first}@${latest.second}").apply()
+                val seconds = latest.first.takeIf { it > 0 }
+                if (seconds != null) disappearingMessagesStore.addExpiringRoom(roomKey)
+                disappearingMessagesStore.setTimer(roomKey, seconds)
             }
         }
         val temaExtras = TemaComposerExtras(
@@ -388,17 +397,10 @@ class MessagesNode(
                 sessionCoroutineScope.launch {
                     if (seconds != null) disappearingMessagesStore.addExpiringRoom(room.roomId.value)
                     disappearingMessagesStore.setTimer(room.roomId.value, seconds)
-                    // The setting is for the whole chat: a small message tells every member's app to switch too.
-                    val text = if (seconds != null) {
-                        context.getString(R.string.screen_tema_vanish_announce_on, TemaExpiry.longLabel(seconds))
-                    } else {
-                        context.getString(R.string.screen_tema_vanish_announce_off)
-                    }
-                    room.liveTimeline.sendMessage(
-                        body = text,
-                        htmlBody = TemaExpiry.timerAnnouncementHtml(text, seconds),
-                        intentionalMentions = emptyList(),
-                    )
+                    // The setting is for the whole chat: it goes invisibly with the next messages, no message is sent for it.
+                    val changedAt = System.currentTimeMillis()
+                    TemaDisappearing.setting.value = (seconds ?: 0L) to changedAt
+                    vanishPrefs.edit().putString(roomKey, "${seconds ?: 0L}@$changedAt").apply()
                 }
             },
             onCircleClick = { showCircleRecorder = true },
@@ -469,6 +471,7 @@ class MessagesNode(
             onDispose {
                 TemaHiddenMode.enabled.value = false
                 TemaDisappearing.lifetimeSeconds.value = null
+                TemaDisappearing.setting.value = null
             }
         }
         val textToSelect by TemaTextSelection.request.collectAsState()
