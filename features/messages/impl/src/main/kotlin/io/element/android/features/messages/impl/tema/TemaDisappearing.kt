@@ -9,7 +9,6 @@ package io.element.android.features.messages.impl.tema
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
@@ -35,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.R
@@ -198,23 +198,22 @@ fun TemaVanishIndicator(
         else -> "${(seconds + 3_599) / 3_600} ч"
     }
     Column(
-        modifier = modifier.width(34.dp),
+        modifier = modifier.width(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .size(22.dp)
+                .size(13.dp)
                 .clip(CircleShape)
-                .background(Color(0x38FF3C6E))
-                .padding(3.dp)
-                .shadow(elevation = 4.dp, shape = CircleShape, ambientColor = Color(0x80FF3C6E), spotColor = Color(0x80FF3C6E))
+                .background(Color(0x33FF3C6E))
+                .padding(2.dp)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Color(0xFFFF9A00), Color(0xFFFF2D78)))),
         )
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             text = label,
-            style = ElementTheme.typography.fontBodyXsMedium,
+            style = ElementTheme.typography.fontBodyXsMedium.copy(fontSize = 9.sp),
             color = Color(0xFFFF6A5A),
             maxLines = 1,
         )
