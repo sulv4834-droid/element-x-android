@@ -153,7 +153,10 @@ object TemaProfile {
         val rooms = try {
             val list = client.roomDirectoryService.createRoomDirectoryList(scope)
             list.filter(filter = null, batchSize = 100, viaServerName = null).getOrThrow()
-            var result = withTimeoutOrNull(10_000) { list.state.first { it.items.isNotEmpty() || !it.hasMoreToLoad } }
+            // The list reports "nothing more to load" as soon as the request returns, before its rooms arrive,
+            // so wait for the rooms themselves; an empty directory just waits out the timeout.
+            var result = withTimeoutOrNull(6_000) { list.state.first { it.items.isNotEmpty() } }
+                ?: withTimeoutOrNull(1_000) { list.state.first() }
             var pages = 0
             while (result != null && result.hasMoreToLoad && pages++ < 20) {
                 val before = result.items.size
