@@ -108,3 +108,48 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.te
     }
     return TemaExpiry.timerSetting(html)
 }
+
+/**
+ * TEMA reminders ("Уведомление"): a message the phone sends to the chat at a chosen time.
+ * `<span data-tema-reminder="all">` — a normal message for everyone, shown with the "🔔 Уведомление" label;
+ * `<span data-tema-reminder="me">` — a hidden message: TEMA shows it only to the person who sent it.
+ */
+object TemaReminder {
+    const val ATTRIBUTE = "data-tema-reminder"
+    const val FOR_ALL = "all"
+    const val ONLY_ME = "me"
+    private val regex = Regex("""$ATTRIBUTE="(\w+)"""")
+
+    /** [FOR_ALL], [ONLY_ME], or null when this is not a reminder. */
+    fun kind(html: String?): String? {
+        if (html == null || !html.contains(ATTRIBUTE)) return null
+        return regex.find(html)?.groupValues?.get(1)
+    }
+
+    /** The HTML body of a reminder: the marker, then the user's formatted text. */
+    fun html(textHtml: String, onlyMe: Boolean): String =
+        "<span $ATTRIBUTE=\"${if (onlyMe) ONLY_ME else FOR_ALL}\"></span>$textHtml"
+}
+
+/** The formatted (HTML) body of a text-like message, or null. */
+fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.temaHtml(): String? = when (this) {
+    is io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType -> formatted?.body
+    is io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType -> formatted?.body
+    is io.element.android.libraries.matrix.api.timeline.item.event.EmoteMessageType -> formatted?.body
+    else -> null
+}
+
+/**
+ * True for TEMA messages that must not show up for this user outside the chat screen (room list, notifications):
+ * the chat-wide "disappearing messages" setting messages, and "only me" reminders sent by someone else.
+ */
+fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.temaIsHiddenFromOthers(isOutgoing: Boolean): Boolean {
+    val html = temaHtml() ?: return false
+    if (TemaExpiry.timerSetting(html) != null) return true
+    return !isOutgoing && TemaReminder.kind(html) == TemaReminder.ONLY_ME
+}
+
+fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.temaReminderKind(): String? {
+    val message = this as? io.element.android.libraries.matrix.api.timeline.item.event.MessageContent ?: return null
+    return TemaReminder.kind(message.type.temaHtml())
+}

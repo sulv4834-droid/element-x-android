@@ -69,7 +69,7 @@ class DefaultChatToolsStore(
 
     override fun scheduledFlow(): Flow<List<ScheduledMessage>> = store.data.map { prefs ->
         decode(prefs[scheduledKey]).mapNotNull { f ->
-            if (f.size != 7) return@mapNotNull null
+            if (f.size != 7 && f.size != 8) return@mapNotNull null
             ScheduledMessage(
                 id = f[0],
                 sessionId = f[1],
@@ -78,6 +78,7 @@ class DefaultChatToolsStore(
                 text = f[4],
                 atMillis = f[5].toLongOrNull() ?: return@mapNotNull null,
                 onlyMe = f[6].toBoolean(),
+                reminderHtml = f.getOrNull(7)?.ifEmpty { null },
             )
         }.sortedBy { it.atMillis }
     }
@@ -93,11 +94,15 @@ class DefaultChatToolsStore(
     private suspend fun editScheduled(transform: (List<ScheduledMessage>) -> List<ScheduledMessage>) {
         store.edit { prefs ->
             val current = decode(prefs[scheduledKey]).mapNotNull { f ->
-                if (f.size != 7) null else ScheduledMessage(f[0], f[1], f[2], f[3].ifEmpty { null }, f[4], f[5].toLongOrNull() ?: 0L, f[6].toBoolean())
+                if (f.size != 7 && f.size != 8) {
+                    null
+                } else {
+                    ScheduledMessage(f[0], f[1], f[2], f[3].ifEmpty { null }, f[4], f[5].toLongOrNull() ?: 0L, f[6].toBoolean(), f.getOrNull(7)?.ifEmpty { null })
+                }
             }
             prefs[scheduledKey] = encode(
                 transform(current).map {
-                    listOf(it.id, it.sessionId, it.roomId, it.roomName.orEmpty(), it.text, it.atMillis.toString(), it.onlyMe.toString())
+                    listOf(it.id, it.sessionId, it.roomId, it.roomName.orEmpty(), it.text, it.atMillis.toString(), it.onlyMe.toString(), it.reminderHtml.orEmpty())
                 }
             )
         }

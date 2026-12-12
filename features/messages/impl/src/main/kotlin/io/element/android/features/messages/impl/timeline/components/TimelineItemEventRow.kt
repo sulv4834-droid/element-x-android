@@ -13,7 +13,11 @@ import io.element.android.features.messages.impl.timeline.model.event.canBeForwa
 import io.element.android.features.messages.impl.tema.TemaSwipeForward
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import io.element.android.features.messages.impl.tema.temaExpiresAt
-import io.element.android.features.messages.impl.tema.TemaExpiryBadge
+import io.element.android.features.messages.impl.tema.TemaVanishIndicator
+import io.element.android.features.messages.impl.tema.temaReminder
+import io.element.android.libraries.matrix.api.tema.TemaReminder
+import io.element.android.features.messages.impl.R
+import androidx.compose.ui.draw.drawWithContent
 import io.element.android.features.messages.impl.tema.isTemaCircle
 import androidx.compose.ui.layout.layout
 import io.element.android.features.messages.impl.utils.containsOnlyEmojis
@@ -657,16 +661,37 @@ private fun TimelineItemEventRowContent(
             },
             borderColor = borderColor,
         ) {
-            // TEMA: a disappearing message shows when it goes away in its top-right corner.
-            val temaExpiresAt = remember(event.content) { event.content.temaExpiresAt() }
-            if (temaExpiresAt != null && event.content !is TimelineItemRedactedContent) {
-                Column {
-                    TemaExpiryBadge(
-                        expiresAt = temaExpiresAt,
-                        tint = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textSecondary,
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .padding(top = 6.dp, end = 8.dp, start = 8.dp),
+            // TEMA: a reminder ("Уведомление") carries a small label on top; an "only me" one says that only I see it.
+            val temaReminder = remember(event.content) { event.content.temaReminder() }
+            if (temaReminder != null) {
+                val dashColor = if (LocalTemaMineBubble.current || !ElementTheme.isLightTheme) Color.White.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.3f)
+                Column(
+                    modifier = if (temaReminder == TemaReminder.ONLY_ME) {
+                        Modifier.drawWithContent {
+                            drawContent()
+                            val stroke = 1.5.dp.toPx()
+                            drawRoundRect(
+                                color = dashColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                                size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                    width = stroke,
+                                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                                ),
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (temaReminder == TemaReminder.ONLY_ME) R.string.screen_tema_reminder_label_me else R.string.screen_tema_reminder_label
+                        ),
+                        style = ElementTheme.typography.fontBodySmMedium,
+                        color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textSecondary,
+                        modifier = Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp),
                     )
                     MessageEventBubbleContent(
                         event = event,
@@ -689,6 +714,15 @@ private fun TimelineItemEventRowContent(
                     eventContentView = eventContentView,
                 )
             }
+        }
+
+        // TEMA: a disappearing message has a bright dot with the time left beside it (left of mine, right of others').
+        val temaExpiresAt = remember(event.content) { event.content.temaExpiresAt() }
+        if (temaExpiresAt != null && event.content !is TimelineItemRedactedContent) {
+            TemaVanishIndicator(
+                expiresAt = temaExpiresAt,
+                modifier = Modifier.layoutId(EventRowLayoutId.TemaVanish),
+            )
         }
 
         // Pin icon
@@ -754,6 +788,7 @@ private fun TimelineItemEventRowContentLayout(
         val pinIconPlaceable = measure(EventRowLayoutId.PinIcon)
         val reactionsPlaceable = measure(EventRowLayoutId.Reactions)
         val selectionIndicatorPlaceable = measure(EventRowLayoutId.SelectionIndicator)
+        val temaVanishPlaceable = measure(EventRowLayoutId.TemaVanish)
 
         // The message bubble is placed below the sender, and overlaps it if the top start corner is cut out
         val messageTopMargin = if (cutTopStart) NEGATIVE_MARGIN_FOR_BUBBLE.roundToPx() else 0
@@ -797,6 +832,14 @@ private fun TimelineItemEventRowContentLayout(
                 x = if (isMine) width - reactionsPlaceable.width else 0,
                 y = reactionsY,
             )
+            temaVanishPlaceable?.placeRelative(
+                x = if (isMine) {
+                    messageX - 6.dp.roundToPx() - temaVanishPlaceable.width
+                } else {
+                    messageX + messagePlaceable.width + 6.dp.roundToPx()
+                },
+                y = messageBottom - temaVanishPlaceable.height,
+            )
         }
     }
 }
@@ -807,6 +850,7 @@ private enum class EventRowLayoutId {
     PinIcon,
     Reactions,
     SelectionIndicator,
+    TemaVanish,
 }
 
 @Composable

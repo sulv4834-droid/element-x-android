@@ -9,7 +9,8 @@
 package io.element.android.features.messages.impl.timeline.components
 
 import androidx.compose.runtime.remember
-import io.element.android.features.messages.impl.tema.TemaTimerNotice
+import io.element.android.features.messages.impl.tema.temaReminder
+import io.element.android.libraries.matrix.api.tema.TemaReminder
 import io.element.android.features.messages.impl.tema.rememberTemaNow
 import io.element.android.features.messages.impl.tema.temaTimerNoticeText
 import io.element.android.features.messages.impl.tema.temaExpiresAt
@@ -202,12 +203,14 @@ private fun TimelineItemRowContent(
     // TEMA: technical room changes (who joined, settings changed) are not shown in the chat.
     if (timelineItem is TimelineItem.GroupedEvents) return
     if (timelineItem is TimelineItem.Event && timelineItem.content is TimelineItemStateContent) return
-    // TEMA: "disappearing messages on/off" is shown as a centered line, not as a message bubble.
+    // TEMA: "disappearing messages on/off" setting messages only carry the setting: they are not shown in the chat.
     val temaTimerNotice = remember(timelineItem) { (timelineItem as? TimelineItem.Event)?.content?.temaTimerNoticeText() }
-    if (temaTimerNotice != null) {
-        TemaTimerNotice(text = temaTimerNotice, modifier = modifier)
-        return
+    if (temaTimerNotice != null) return
+    // TEMA: an "only me" reminder is seen only by the person who sent it.
+    val temaHiddenReminder = remember(timelineItem) {
+        (timelineItem as? TimelineItem.Event)?.let { !it.isMine && it.content.temaReminder() == TemaReminder.ONLY_ME } == true
     }
+    if (temaHiddenReminder) return
     Box(modifier) {
         when (timelineItem) {
             is TimelineItem.Virtual -> {

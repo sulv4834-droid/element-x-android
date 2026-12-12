@@ -24,7 +24,7 @@ import io.element.android.libraries.preferences.api.store.ChatToolsStore
 import io.element.android.libraries.preferences.api.store.ScheduledMessage
 import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
 import io.element.android.features.messages.impl.tema.PrivateNotesDialog
-import io.element.android.features.messages.impl.tema.ScheduleMessageDialogs
+import io.element.android.features.messages.impl.tema.TemaReminderSheet
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
@@ -417,8 +417,9 @@ class MessagesNode(
             )
         }
         if (showSchedule) {
-            ScheduleMessageDialogs(
-                onSchedule = { text, atMillis, onlyMe ->
+            // TEMA "Добавить уведомление": the phone sends it to this chat at the chosen time (or as soon as it is back online).
+            TemaReminderSheet(
+                onAdd = { plain, html, atMillis, onlyMe ->
                     showSchedule = false
                     toolsScope.launch {
                         chatToolsStore.addScheduled(
@@ -427,12 +428,14 @@ class MessagesNode(
                                 sessionId = room.sessionId.value,
                                 roomId = room.roomId.value,
                                 roomName = room.info().name,
-                                text = text,
+                                text = plain,
                                 atMillis = atMillis,
                                 onlyMe = onlyMe,
+                                reminderHtml = html,
                             )
                         )
-                        Toast.makeText(context, context.getString(R.string.screen_tema_schedule_done), Toast.LENGTH_SHORT).show()
+                        val whenText = java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault()).format(atMillis)
+                        Toast.makeText(context, context.getString(R.string.screen_tema_reminder_done, whenText), Toast.LENGTH_SHORT).show()
                     }
                 },
                 onDismiss = { showSchedule = false },

@@ -48,6 +48,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.LocationMessa
 import io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerMessageType
+import io.element.android.libraries.matrix.api.tema.temaIsHiddenFromOthers
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
@@ -177,6 +178,10 @@ class DefaultNotifiableEventResolver(
         }
         when (val content = this.content) {
             is NotificationContent.MessageLike.RoomMessage -> {
+                // TEMA: no notification for setting messages or for someone else's "only me" reminder.
+                if (content.messageType.temaIsHiddenFromOthers(isOutgoing = content.senderId == userId)) {
+                    throw NotificationResolverException.EventFilteredOut
+                }
                 val showMediaPreview = client.mediaPreviewService.getMediaPreviewValue().isPreviewEnabled(roomJoinRule)
                 val senderDisambiguatedDisplayName = getDisambiguatedDisplayName(content.senderId)
                 val imageMimeType = content.getImageMimetype()

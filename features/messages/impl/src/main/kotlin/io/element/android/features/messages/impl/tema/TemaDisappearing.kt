@@ -8,6 +8,11 @@
 package io.element.android.features.messages.impl.tema
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +43,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.matrix.api.tema.TemaExpiry
+import io.element.android.libraries.matrix.api.tema.TemaReminder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -53,6 +59,12 @@ object TemaDisappearing {
 fun TimelineItemEventContent.temaExpiresAt(): Long? {
     val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return null
     return document.selectFirst("span[${TemaExpiry.ATTRIBUTE}]")?.attr(TemaExpiry.ATTRIBUTE)?.toLongOrNull()
+}
+
+/** For a TEMA reminder ("Уведомление"): [TemaReminder.FOR_ALL] or [TemaReminder.ONLY_ME]; null for any other message. */
+fun TimelineItemEventContent.temaReminder(): String? {
+    val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return null
+    return document.selectFirst("span[${TemaReminder.ATTRIBUTE}]")?.attr(TemaReminder.ATTRIBUTE)
 }
 
 /** The current time, updated every second while [active]. */
@@ -167,69 +179,41 @@ fun TemaDisappearingBanner(
 }
 
 /**
- * Small badge in the top-right corner of a disappearing message: an hourglass and when it goes away —
- * "14 мин" when less than an hour is left, otherwise the clock time ("до 18:40"). Updated every 20 seconds, no ticking.
+ * Beside a disappearing message (left of my own, right of others'): a bright round dot and, under it,
+ * how long is left — "45 с", "14 мин", "3 ч". Like the prototype, updated every second.
  */
 @Composable
-fun TemaExpiryBadge(
+fun TemaVanishIndicator(
     expiresAt: Long,
-    tint: Color,
     modifier: Modifier = Modifier,
 ) {
-    val now = rememberTemaNow(active = true, intervalMillis = 20_000)
-    val left = expiresAt - now
+    val now = rememberTemaNow(active = true)
+    val seconds = ((expiresAt - now + 999) / 1000).coerceAtLeast(0)
     val label = when {
-        left < 60_000 -> stringResource(R.string.screen_tema_vanish_badge_soon)
-        left < 3_600_000 -> stringResource(R.string.screen_tema_vanish_badge_minutes, ((left + 59_999) / 60_000).toInt())
-        else -> stringResource(
-            R.string.screen_tema_vanish_badge_until,
-            java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(expiresAt)),
-        )
+        seconds < 60 -> "$seconds с"
+        seconds < 3_600 -> "${(seconds + 59) / 60} мин"
+        else -> "${(seconds + 3_599) / 3_600} ч"
     }
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(tint.copy(alpha = 0.12f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier.width(34.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = CompoundIcons.Time(),
-            contentDescription = stringResource(R.string.screen_tema_vanish_title),
-            tint = tint,
-            modifier = Modifier.size(11.dp),
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(Color(0x38FF3C6E))
+                .padding(3.dp)
+                .shadow(elevation = 4.dp, shape = CircleShape, ambientColor = Color(0x80FF3C6E), spotColor = Color(0x80FF3C6E))
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(Color(0xFFFF9A00), Color(0xFFFF2D78)))),
         )
-        Spacer(Modifier.width(3.dp))
+        Spacer(Modifier.height(3.dp))
         Text(
             text = label,
             style = ElementTheme.typography.fontBodyXsMedium,
-            color = tint,
+            color = Color(0xFFFF6A5A),
             maxLines = 1,
-        )
-    }
-}
-
-/** The chat-wide "disappearing messages on / off" message, drawn as a centered line like a system event. */
-@Composable
-fun TemaTimerNotice(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = text,
-            style = ElementTheme.typography.fontBodySmRegular,
-            color = ElementTheme.colors.textSecondary,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(ElementTheme.colors.bgSubtleSecondary)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
         )
     }
 }

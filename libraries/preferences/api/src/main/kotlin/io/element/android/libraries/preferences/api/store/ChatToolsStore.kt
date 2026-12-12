@@ -42,6 +42,11 @@ data class ScheduledMessage(
     val atMillis: Long,
     /** True: only a notification on this phone. False: the text is sent to the chat at that time. */
     val onlyMe: Boolean,
+    /**
+     * TEMA "Уведомление": the formatted text. When set, the message is sent to the chat as a reminder,
+     * hidden from the others when [onlyMe] is true (and this phone also shows a notification).
+     */
+    val reminderHtml: String? = null,
 )
 
 data class PrivateNote(val id: String, val text: String, val createdAtMillis: Long)

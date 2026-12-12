@@ -44,7 +44,7 @@
     <string name="screen_tema_attach_quick">Открыть шаблоны</string>
     <string name="screen_tema_attach_stickers">Стикеры</string>
     <string name="screen_tema_attach_hidden">Скрытый</string>
-    <string name="screen_tema_attach_later">Добавить напоминание</string>
+    <string name="screen_tema_attach_later">Уведомление</string>
     <string name="screen_tema_attach_highlights">Важное</string>
     <string name="screen_tema_attach_notes">Заметки</string>
     <string name="screen_tema_attach_format">Формат</string>
@@ -62,7 +62,7 @@
     <string name="screen_tema_vanish_title">Исчезающие сообщения</string>
     <string name="screen_tema_vanish_subtitle">Для всех в чате. Касается только новых сообщений: каждое исчезнет через выбранное время после отправки.</string>
     <string name="screen_tema_vanish_off">Выкл</string>
-    <string name="screen_tema_vanish_banner">Новые сообщения исчезнут через %1$s · нажмите, чтобы выключить</string>
+    <string name="screen_tema_vanish_banner">Новые сообщения исчезнут через %1$s</string>
     <string name="screen_tema_share_failed">Не удалось поделиться сообщением</string>
     <string name="screen_tema_attach_circle">Видеокружок</string>
     <string name="screen_tema_circle_hint">Нажмите красную кнопку, чтобы записать кружок</string>
@@ -75,4 +75,22 @@
     <string name="screen_tema_select_text_action">Выделить текст</string>
     <string name="screen_tema_picker_emoji">Эмодзи</string>
     <string name="screen_tema_picker_stickers">Стикеры</string>
+    <string name="screen_tema_reminder_label">🔔 Уведомление</string>
+    <string name="screen_tema_reminder_label_me">🔔 Уведомление · видно только вам</string>
+    <string name="screen_tema_reminder_title">Добавить уведомление</string>
+    <string name="screen_tema_reminder_text_hint">Текст уведомления — придёт сообщением в этот чат…</string>
+    <string name="screen_tema_reminder_format_hint">Выделите текст — появится панель форматирования, как в поле ввода чата.</string>
+    <string name="screen_tema_reminder_when">КОГДА ПРИСЛАТЬ</string>
+    <string name="screen_tema_reminder_in_1min">Через 1 мин</string>
+    <string name="screen_tema_reminder_in_1h">Через 1 час</string>
+    <string name="screen_tema_reminder_in_1d">Через 1 день</string>
+    <string name="screen_tema_reminder_who">КОМУ ВИДНО</string>
+    <string name="screen_tema_reminder_only_me">Только мне</string>
+    <string name="screen_tema_reminder_everyone">Всем участникам чата</string>
+    <string name="screen_tema_reminder_only_me_hint">Сообщение придёт как скрытое: увидите только вы, даже собеседник его не заметит.</string>
+    <string name="screen_tema_reminder_everyone_hint">Сообщение придёт обычным сообщением: его увидят все участники чата.</string>
+    <string name="screen_tema_reminder_add">Добавить уведомление</string>
+    <string name="screen_tema_reminder_done">Уведомление придёт %1$s</string>
+    <string name="screen_tema_reminder_past">Выберите время в будущем</string>
+    <string name="screen_tema_reminder_empty">Введите текст уведомления</string>
 </resources>

@@ -44,7 +44,7 @@
     <string name="screen_tema_attach_quick">Open templates</string>
     <string name="screen_tema_attach_stickers">Stickers</string>
     <string name="screen_tema_attach_hidden">Hidden</string>
-    <string name="screen_tema_attach_later">Add reminder</string>
+    <string name="screen_tema_attach_later">Reminder</string>
     <string name="screen_tema_attach_highlights">Starred</string>
     <string name="screen_tema_attach_notes">Notes</string>
     <string name="screen_tema_attach_format">Format</string>
@@ -62,7 +62,7 @@
     <string name="screen_tema_vanish_title">Disappearing messages</string>
     <string name="screen_tema_vanish_subtitle">For everyone in the chat. Only new messages: each one disappears the chosen time after it is sent.</string>
     <string name="screen_tema_vanish_off">Off</string>
-    <string name="screen_tema_vanish_banner">New messages disappear after %1$s · tap to turn off</string>
+    <string name="screen_tema_vanish_banner">New messages disappear after %1$s</string>
     <string name="screen_tema_share_failed">Could not share this message</string>
     <string name="screen_tema_attach_circle">Video circle</string>
     <string name="screen_tema_circle_hint">Tap the red button to record a circle</string>
@@ -75,4 +75,22 @@
     <string name="screen_tema_select_text_action">Select text</string>
     <string name="screen_tema_picker_emoji">Emoji</string>
     <string name="screen_tema_picker_stickers">Stickers</string>
+    <string name="screen_tema_reminder_label">🔔 Reminder</string>
+    <string name="screen_tema_reminder_label_me">🔔 Reminder · only you can see it</string>
+    <string name="screen_tema_reminder_title">Add reminder</string>
+    <string name="screen_tema_reminder_text_hint">Reminder text — it arrives as a message in this chat…</string>
+    <string name="screen_tema_reminder_format_hint">Select text to show the formatting bar, like in the chat input.</string>
+    <string name="screen_tema_reminder_when">WHEN TO SEND</string>
+    <string name="screen_tema_reminder_in_1min">In 1 min</string>
+    <string name="screen_tema_reminder_in_1h">In 1 hour</string>
+    <string name="screen_tema_reminder_in_1d">In 1 day</string>
+    <string name="screen_tema_reminder_who">WHO SEES IT</string>
+    <string name="screen_tema_reminder_only_me">Only me</string>
+    <string name="screen_tema_reminder_everyone">Everyone in the chat</string>
+    <string name="screen_tema_reminder_only_me_hint">Arrives as a hidden message: only you will see it, the other person won\'t notice it.</string>
+    <string name="screen_tema_reminder_everyone_hint">Arrives as a normal message: everyone in the chat will see it.</string>
+    <string name="screen_tema_reminder_add">Add reminder</string>
+    <string name="screen_tema_reminder_done">Reminder will arrive %1$s</string>
+    <string name="screen_tema_reminder_past">Pick a time in the future</string>
+    <string name="screen_tema_reminder_empty">Enter the reminder text</string>
 </resources>

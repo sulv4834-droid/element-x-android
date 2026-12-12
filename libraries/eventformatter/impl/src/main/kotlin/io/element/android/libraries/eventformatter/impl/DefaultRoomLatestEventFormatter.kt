@@ -39,6 +39,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.RoomMembershi
 import io.element.android.libraries.matrix.api.timeline.item.event.StateContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerMessageType
+import io.element.android.libraries.matrix.api.tema.temaIsHiddenFromOthers
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecryptContent
 import io.element.android.libraries.matrix.api.timeline.item.event.UnknownContent
@@ -88,7 +89,12 @@ class DefaultRoomLatestEventFormatter(
         senderDisambiguatedDisplayName: String
     ): CharSequence? {
         return when (content) {
-            is MessageContent -> content.process(senderDisambiguatedDisplayName, isDmRoom, isOutgoing)
+            // TEMA: setting messages and others' "only me" reminders are not shown in the room list.
+            is MessageContent -> if (content.type.temaIsHiddenFromOthers(isOutgoing)) {
+                null
+            } else {
+                content.process(senderDisambiguatedDisplayName, isDmRoom, isOutgoing)
+            }
             is RedactedContent -> {
                 val message = sp.getString(CommonStrings.common_message_removed)
                 message.prefixIfNeeded(senderDisambiguatedDisplayName, isDmRoom, isOutgoing)
