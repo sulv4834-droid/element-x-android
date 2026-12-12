@@ -57,6 +57,7 @@ if ! grep -q "^$WEB" Caddyfile; then
   cat >> Caddyfile <<EOF
 
 $WEB {
+  encode zstd gzip
   root * /srv/element-web
   file_server
   header {
