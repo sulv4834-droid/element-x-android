@@ -45,9 +45,5 @@ data class WidgetMessage(
 
         @SerialName("content_loaded")
         ContentLoaded,
-
-        // TEMA: turns the camera or the microphone of the call on or off.
-        @SerialName("io.element.device_mute")
-        DeviceMute,
     }
 }

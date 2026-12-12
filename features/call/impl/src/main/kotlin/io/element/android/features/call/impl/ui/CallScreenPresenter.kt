@@ -132,16 +132,6 @@ class CallScreenPresenter(
                                 close(callWidgetDriver.value, navigator)
                             } else if (parsedMessage.action == WidgetMessage.Action.ContentLoaded) {
                                 isWidgetLoaded = true
-                                // TEMA: an audio call starts without the camera, in groups too.
-                                if (callData.isAudioCall) {
-                                    sendCameraOff(parsedMessage.widgetId, interceptor)
-                                    coroutineScope.launch {
-                                        delay(2.seconds)
-                                        sendCameraOff(parsedMessage.widgetId, interceptor)
-                                    }
-                                }
-                            } else if (parsedMessage.action == WidgetMessage.Action.Join && callData.isAudioCall) {
-                                sendCameraOff(parsedMessage.widgetId, interceptor)
                             }
                         }
                     }
@@ -252,20 +242,6 @@ class CallScreenPresenter(
 
     private fun parseMessage(message: String): WidgetMessage? {
         return widgetMessageSerializer.deserialize(message).getOrNull()
-    }
-
-    /** TEMA: asks Element Call to turn the camera off, for audio calls (Element Call has no voice mode for groups). */
-    private fun sendCameraOff(widgetId: String, messageInterceptor: WidgetMessageInterceptor) {
-        val message = WidgetMessage(
-            direction = WidgetMessage.Direction.ToWidget,
-            widgetId = widgetId,
-            requestId = "widgetapi-${clock.epochMillis()}",
-            action = WidgetMessage.Action.DeviceMute,
-            data = kotlinx.serialization.json.buildJsonObject {
-                put("video_enabled", kotlinx.serialization.json.JsonPrimitive(false))
-            },
-        )
-        messageInterceptor.sendMessage(widgetMessageSerializer.serialize(message))
     }
 
     private fun sendHangupMessage(widgetId: String, messageInterceptor: WidgetMessageInterceptor) {
