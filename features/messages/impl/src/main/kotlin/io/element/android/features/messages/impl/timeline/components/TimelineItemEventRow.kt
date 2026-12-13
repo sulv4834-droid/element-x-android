@@ -228,8 +228,9 @@ fun TimelineItemEventRow(
             timelineProtectionState = timelineProtectionState,
             onContentClick = onContentClick,
             onGalleryItemClick = onGalleryItemClick,
-            // TEMA: a long press on media, voice or a poll does nothing; a tap opens the menu.
-            onLongClick = {},
+            // TEMA: on photos, videos and files a tap opens them, so a long press opens the message menu
+            // (reactions, highlight, reply, forward…). On voice and polls a tap already opens the menu.
+            onLongClick = if (event.content is TimelineItemVoiceContent || event.content is TimelineItemPollContent) ({}) else onLongClick,
             onLinkClick = onLinkClick,
             onLinkLongClick = onLinkLongClick,
             eventSink = eventSink,
@@ -674,8 +675,15 @@ private fun TimelineItemEventRowContent(
             } else {
                 onContentClick
             },
-            // TEMA: a long press does nothing on the bubble; on text it selects words in place (see TimelineItemTextView).
-            onLongClick = null,
+            // TEMA: on text a long press selects words in place (see TimelineItemTextView), so the bubble ignores it;
+            // on photos, videos and files it opens the menu, because their tap opens the file.
+            onLongClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent ||
+                event.content is TimelineItemPollContent
+            ) {
+                null
+            } else {
+                onLongClick
+            },
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
             customBackgroundColor = dangerousContentBubbleColor ?: (if (ElementTheme.isLightTheme) Color(0xFFFFE3BD) else Color(0xFF4A3418)).takeIf { temaHiddenMessage } ?: Color.Transparent.takeIf {
                 (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||
