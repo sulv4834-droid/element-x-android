@@ -86,14 +86,24 @@ fun TimelineItemTextView(
         // natively with Compose. Otherwise fall back to the legacy rich text editor view below.
         val messageTree = content.messageTree
         if (LocalTimelineEventRendererConfig.current.isComposeRendererEnabled && messageTree != null) {
-            NewRendererTextView(
-                plainText = content.plainText,
-                messageTree = messageTree,
-                onLinkClick = onLinkClick,
-                onLinkLongClick = onLinkLongClick,
-                modifier = modifier,
-                onContentLayoutChange = onContentLayoutChange
-            )
+            // TEMA: this renderer is the one used by default, so text is selectable here too: a long press selects
+            // words in place with handles and «Скопировать · Выделить · Отправить» above them.
+            val toolbar = remember { TemaTextToolbar() }
+            Box {
+                CompositionLocalProvider(LocalTextToolbar provides toolbar) {
+                    SelectionContainer {
+                        NewRendererTextView(
+                            plainText = content.plainText,
+                            messageTree = messageTree,
+                            onLinkClick = onLinkClick,
+                            onLinkLongClick = onLinkLongClick,
+                            modifier = modifier,
+                            onContentLayoutChange = onContentLayoutChange
+                        )
+                    }
+                }
+                TemaTextToolbarPopup(toolbar)
+            }
         } else {
             LegacyRendererTextView(
                 content = content,
