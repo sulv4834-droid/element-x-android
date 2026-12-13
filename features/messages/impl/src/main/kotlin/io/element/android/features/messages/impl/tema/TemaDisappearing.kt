@@ -145,7 +145,7 @@ fun TemaDisappearingPicker(
     }
 }
 
-/** Thin bar above the composer while disappearing messages are on; tap it to turn them off. */
+/** Thin bar above the composer while disappearing messages are on: only a hint, it is turned off from the + menu. */
 @Composable
 fun TemaDisappearingBanner(
     seconds: Long?,
@@ -158,7 +158,6 @@ fun TemaDisappearingBanner(
         modifier = modifier
             .fillMaxWidth()
             .background(Color(0x24FFA028))
-            .clickable(onClick = onTurnOff)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -174,12 +173,6 @@ fun TemaDisappearingBanner(
             style = ElementTheme.typography.fontBodySmMedium,
             color = yellow,
             modifier = Modifier.weight(1f),
-        )
-        Icon(
-            imageVector = CompoundIcons.Close(),
-            contentDescription = stringResource(R.string.screen_tema_vanish_off),
-            tint = yellow,
-            modifier = Modifier.size(16.dp),
         )
     }
 }
