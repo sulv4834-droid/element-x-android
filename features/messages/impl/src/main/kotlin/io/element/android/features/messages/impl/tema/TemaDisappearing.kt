@@ -224,6 +224,12 @@ fun TemaHiddenModeBar(
     }
 }
 
+/** For a forwarded message: the name of its first author, or null. */
+fun TimelineItemEventContent.temaForwardedFrom(): String? {
+    val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return null
+    return TemaExpiry.readMark(document.html(), "fwd")
+}
+
 /** True for a message sent in hidden-message mode: only its sender sees it. */
 fun TimelineItemEventContent.temaIsHiddenMessage(): Boolean {
     val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return false

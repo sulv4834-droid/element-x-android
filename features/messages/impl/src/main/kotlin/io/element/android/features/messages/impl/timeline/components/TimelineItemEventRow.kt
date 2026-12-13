@@ -16,6 +16,7 @@ import io.element.android.features.messages.impl.tema.temaExpiresAt
 import io.element.android.features.messages.impl.tema.TemaVanishIndicator
 import io.element.android.features.messages.impl.tema.temaReminder
 import io.element.android.features.messages.impl.tema.temaIsHiddenMessage
+import io.element.android.features.messages.impl.tema.temaForwardedFrom
 import io.element.android.libraries.matrix.api.tema.TemaReminder
 import io.element.android.features.messages.impl.R
 import androidx.compose.ui.draw.drawWithContent
@@ -677,7 +678,8 @@ private fun TimelineItemEventRowContent(
         ) {
             // TEMA: a reminder ("Уведомление") carries a small label on top; an "only me" one says that only I see it.
             val temaReminder = remember(event.content) { event.content.temaReminder() }
-            if (temaReminder != null || temaHiddenMessage) {
+            val temaForwardedFrom = remember(event.content) { event.content.temaForwardedFrom() }
+            if (temaReminder != null || temaHiddenMessage || temaForwardedFrom != null) {
                 val dashColor = when {
                     temaHiddenMessage -> Color(0xCCFFAA3C)
                     LocalTemaMineBubble.current || !ElementTheme.isLightTheme -> Color.White.copy(alpha = 0.45f)
@@ -703,6 +705,16 @@ private fun TimelineItemEventRowContent(
                         Modifier
                     }
                 ) {
+                    if (temaForwardedFrom != null) {
+                        Text(
+                            text = stringResource(R.string.screen_tema_forwarded_from, temaForwardedFrom),
+                            style = ElementTheme.typography.fontBodySmMedium,
+                            color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textActionAccent,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp),
+                        )
+                    }
                     if (temaHiddenMessage) {
                         Row(
                             modifier = Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp),
@@ -721,7 +733,7 @@ private fun TimelineItemEventRowContent(
                                 color = Color(0xFFFFB547),
                             )
                         }
-                    } else {
+                    } else if (temaReminder != null) {
                         Text(
                             text = stringResource(
                                 if (temaReminder == TemaReminder.ONLY_ME) R.string.screen_tema_reminder_label_me else R.string.screen_tema_reminder_label

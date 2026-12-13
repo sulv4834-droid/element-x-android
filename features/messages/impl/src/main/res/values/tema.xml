@@ -99,4 +99,5 @@
     <string name="screen_tema_hidden_bar_off">Turn off</string>
     <string name="screen_tema_hidden_label">Not visible to the other person</string>
     <string name="screen_tema_hidden_placeholder">Hidden message — the other person won\'t see it</string>
+    <string name="screen_tema_forwarded_from">↪ Forwarded from %1$s</string>
 </resources>

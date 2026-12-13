@@ -15,7 +15,14 @@ import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.ForwardEventException
 import io.element.android.libraries.matrix.impl.roomlist.roomOrNull
 import kotlinx.coroutines.withTimeout
+import io.element.android.libraries.matrix.api.tema.TemaExpiry
+import org.matrix.rustcomponents.sdk.MessageFormat
+import org.matrix.rustcomponents.sdk.MessageType
 import org.matrix.rustcomponents.sdk.MsgLikeKind
+import org.matrix.rustcomponents.sdk.ProfileDetails
+import org.matrix.rustcomponents.sdk.RoomMessageEventContentWithoutRelation
+import org.matrix.rustcomponents.sdk.messageEventContentFromHtml
+import org.matrix.rustcomponents.sdk.messageEventContentFromHtmlAsEmote
 import org.matrix.rustcomponents.sdk.RoomListService
 import org.matrix.rustcomponents.sdk.Timeline
 import org.matrix.rustcomponents.sdk.TimelineItemContent
@@ -47,7 +54,8 @@ class RoomContentForwarder(
             val timelineEvent = fromTimeline.getEventTimelineItemByEventId(eventId.value)
             val content = timelineEvent.content as? TimelineItemContent.MsgLike ?: throw ForwardEventException(toRoomIds)
             val message = content.content.kind as? MsgLikeKind.Message ?: throw ForwardEventException(toRoomIds)
-            contentWithoutRelationFromMessage(message.content)
+            val senderName = (timelineEvent.senderProfile as? ProfileDetails.Ready)?.displayName ?: timelineEvent.sender
+            temaForwardedContent(message.content.msgType, senderName) ?: contentWithoutRelationFromMessage(message.content)
         }
         val targetRooms = toRoomIds.toSet().mapNotNull { roomId -> roomListService.roomOrNull(roomId) }
         val failedForwardingTo = mutableSetOf<RoomId>()
@@ -70,6 +78,40 @@ class RoomContentForwarder(
 
         if (failedForwardingTo.isNotEmpty()) {
             throw ForwardEventException(failedForwardingTo.toList())
+        }
+    }
+}
+
+/**
+ * TEMA: a forwarded text message carries an invisible "forwarded from <name>" mark, so TEMA shows «↪ Переслано от …».
+ * A message that was already forwarded keeps its first author. Other kinds of message are forwarded unchanged (null).
+ */
+private fun temaForwardedContent(type: MessageType, senderName: String): RoomMessageEventContentWithoutRelation? {
+    val (body, formatted, isEmote) = when (type) {
+        is MessageType.Text -> Triple(type.content.body, type.content.formatted, false)
+        is MessageType.Notice -> Triple(type.content.body, type.content.formatted, false)
+        is MessageType.Emote -> Triple(type.content.body, type.content.formatted, true)
+        else -> return null
+    }
+    val original = formatted?.takeIf { it.format == MessageFormat.Html }?.body ?: body.temaEscapeHtml().replace("\n", "<br>")
+    // The copy does not inherit the original's own marks (disappearing time, hidden, reminder…), only who wrote it first.
+    val html = original.replace(Regex("""<span[^>]*(?:data-tema-|"tema:)(?!fwd)[^>]*>\s*</span>"""), "")
+    val markedHtml = if (TemaExpiry.readMark(html, "fwd") != null) {
+        html
+    } else {
+        html + TemaExpiry.mark("fwd", senderName.filterNot { it == '"' || it == '&' || it == '<' || it == '>' })
+    }
+    return if (isEmote) messageEventContentFromHtmlAsEmote(body, markedHtml) else messageEventContentFromHtml(body, markedHtml)
+}
+
+private fun String.temaEscapeHtml(): String = buildString {
+    for (c in this@temaEscapeHtml) {
+        when (c) {
+            '<' -> append("&lt;")
+            '>' -> append("&gt;")
+            '&' -> append("&amp;")
+            '"' -> append("&quot;")
+            else -> append(c)
         }
     }
 }
