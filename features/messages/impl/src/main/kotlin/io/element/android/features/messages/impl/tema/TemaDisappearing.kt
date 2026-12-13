@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -145,7 +146,7 @@ fun TemaDisappearingPicker(
     }
 }
 
-/** Thin bar above the composer while disappearing messages are on: only a hint, it is turned off from the + menu. */
+/** Thin bar above the composer while disappearing messages are on; its cross turns them off. */
 @Composable
 fun TemaDisappearingBanner(
     seconds: Long?,
@@ -158,7 +159,7 @@ fun TemaDisappearingBanner(
         modifier = modifier
             .fillMaxWidth()
             .background(Color(0x24FFA028))
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -174,6 +175,21 @@ fun TemaDisappearingBanner(
             color = yellow,
             modifier = Modifier.weight(1f),
         )
+        // Only the cross turns disappearing messages off; the rest of the bar is a hint.
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onTurnOff),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = CompoundIcons.Close(),
+                contentDescription = stringResource(R.string.screen_tema_vanish_off),
+                tint = yellow,
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }
 
@@ -253,7 +269,7 @@ fun TemaVanishIndicator(
         else -> "${(seconds + 3_599) / 3_600} ч"
     }
     Column(
-        modifier = modifier.width(28.dp),
+        modifier = modifier.widthIn(min = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -271,6 +287,7 @@ fun TemaVanishIndicator(
             style = ElementTheme.typography.fontBodyXsMedium.copy(fontSize = 9.sp),
             color = Color(0xFFFF6A5A),
             maxLines = 1,
+            softWrap = false,
         )
     }
 }

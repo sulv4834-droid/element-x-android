@@ -670,7 +670,7 @@ private fun TimelineItemEventRowContent(
             // TEMA: a long press does nothing on the bubble; on text it selects words in place (see TimelineItemTextView).
             onLongClick = null,
             // TEMA: a message of only emoji is a sticker, drawn without a bubble.
-            customBackgroundColor = dangerousContentBubbleColor ?: Color(0xFF4A3418).takeIf { temaHiddenMessage } ?: Color.Transparent.takeIf {
+            customBackgroundColor = dangerousContentBubbleColor ?: (if (ElementTheme.isLightTheme) Color(0xFFFFE3BD) else Color(0xFF4A3418)).takeIf { temaHiddenMessage } ?: Color.Transparent.takeIf {
                 (event.content as? TimelineItemTextContent)?.let { it.formattedBody.toString() == it.body && it.body.replace(" ", "").containsOnlyEmojis() } == true ||
                     (event.content as? TimelineItemVideoContent)?.isTemaCircle() == true
             },
@@ -735,14 +735,14 @@ private fun TimelineItemEventRowContent(
                             Icon(
                                 imageVector = CompoundIcons.VisibilityOff(),
                                 contentDescription = null,
-                                tint = Color(0xFFFFB547),
+                                tint = io.element.android.features.messages.impl.tema.temaYellow(),
                                 modifier = Modifier.size(14.dp),
                             )
                             Spacer(Modifier.width(5.dp))
                             Text(
                                 text = stringResource(R.string.screen_tema_hidden_label),
                                 style = ElementTheme.typography.fontBodySmMedium,
-                                color = Color(0xFFFFB547),
+                                color = io.element.android.features.messages.impl.tema.temaYellow(),
                             )
                         }
                     } else if (temaReminder != null) {
