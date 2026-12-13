@@ -24,6 +24,9 @@ sealed interface MessagesEvent {
     data object ShowLiveLocationShare : MessagesEvent
     data object MarkAsFullyReadAndExit : MessagesEvent
     data object ConfirmSelectionAction : MessagesEvent
+
+    /** TEMA: reply to the only selected message (the reply arrow in the selection bar). */
+    data object ReplyToSelected : MessagesEvent
 }
 
 enum class InviteDialogAction {

@@ -302,6 +302,9 @@ fun MessagesView(
                                 onConfirmClick = {
                                     state.eventSink(MessagesEvent.ConfirmSelectionAction)
                                 },
+                                onReplyClick = {
+                                    state.eventSink(MessagesEvent.ReplyToSelected)
+                                },
                             )
                         }
                         state.timelineState.timelineMode is Timeline.Mode.Thread -> {

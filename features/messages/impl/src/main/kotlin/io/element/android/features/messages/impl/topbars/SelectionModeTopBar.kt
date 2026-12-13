@@ -39,6 +39,7 @@ fun SelectionModeTopBar(
     onCancelClick: () -> Unit,
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onReplyClick: (() -> Unit)? = null,
 ) {
     val a11ySelectedCount = pluralStringResource(R.plurals.screen_room_selection_count, selectedCount, selectedCount)
     TopAppBar(
@@ -61,6 +62,15 @@ fun SelectionModeTopBar(
             }
         },
         actions = {
+            // TEMA: reply arrow, usable only when exactly one message is selected.
+            if (onReplyClick != null) {
+                IconButton(
+                    onClick = onReplyClick,
+                    enabled = selectedCount == 1,
+                ) {
+                    Icon(imageVector = CompoundIcons.Reply(), contentDescription = stringResource(CommonStrings.action_reply))
+                }
+            }
             IconButton(
                 onClick = onConfirmClick,
                 enabled = selectedCount > 0,

@@ -308,6 +308,24 @@ class MessagesPresenter(
                         }
                     }
                 }
+                MessagesEvent.ReplyToSelected -> {
+                    val selectedId = timelineState.selectedEventIdsInTimelineOrder().singleOrNull()
+                    val target = timelineState.timelineItems
+                        .filterIsInstance<TimelineItem.Event>()
+                        .firstOrNull { it.eventId != null && it.eventId == selectedId }
+                    if (target != null) {
+                        timelineState.eventSink(TimelineEvent.ExitSelectionMode)
+                        localCoroutineScope.handleTimelineAction(
+                            action = TimelineItemAction.Reply,
+                            targetEvent = target,
+                            composerState = composerState,
+                            enableTextFormatting = composerState.showTextFormatting,
+                            timelineState = timelineState,
+                            timelineProtectionState = timelineProtectionState,
+                            redactEventAction = redactEventAction,
+                        )
+                    }
+                }
                 is MessagesEvent.ConfirmRedact -> {
                     val confirming = redactEventAction.value as? MessagesState.ConfirmingRedaction
                     redactEventAction.value = AsyncAction.Uninitialized
