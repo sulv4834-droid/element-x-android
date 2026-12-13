@@ -187,6 +187,12 @@ class MessagesPresenter(
             }
         }
         LaunchedEffect(Unit) {
+            // TEMA: a tap beside a message checks it and opens the selection to forward several messages.
+            io.element.android.features.messages.impl.tema.TemaSideSelect.requests.collect { eventId ->
+                timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, eventId))
+            }
+        }
+        LaunchedEffect(Unit) {
             // TEMA: back from «Forward to» with «Select more messages»: the messages stay checked and more can be added.
             io.element.android.features.forward.api.TemaForwardSelectMore.pending.collect { eventIds ->
                 if (eventIds == null) return@collect

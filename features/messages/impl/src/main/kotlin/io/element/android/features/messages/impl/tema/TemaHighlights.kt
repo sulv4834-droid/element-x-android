@@ -66,6 +66,11 @@ object TemaSwipeForward {
     val requests = kotlinx.coroutines.flow.MutableSharedFlow<io.element.android.libraries.matrix.api.core.EventId>(extraBufferCapacity = 4)
 }
 
+/** TEMA: a tap in the empty space beside a message starts picking messages, with that one checked. */
+object TemaSideSelect {
+    val requests = kotlinx.coroutines.flow.MutableSharedFlow<io.element.android.libraries.matrix.api.core.EventId>(extraBufferCapacity = 4)
+}
+
 /** Glow color around the bubble of a highlighted message, null when it is not highlighted. */
 val LocalTemaBubbleGlow = staticCompositionLocalOf<Color?> { null }
 

@@ -292,9 +292,20 @@ fun TimelineItemEventRow(
     // The glow uses the color chosen on this phone in Settings → Appearance, whoever highlighted the message.
     val temaGlowColor = io.element.android.libraries.designsystem.theme.TemaLook.highlight
     CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { temaGlowColor }) {
+    // TEMA: a tap in the empty space beside the bubble (the bubble itself takes its own taps) starts picking messages.
+    val canSideSelect = !selectionData.isSelectionModeActive && event.eventId != null && event.isRemote && event.content.canBeForwarded()
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (canSideSelect) {
+                    Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                        event.eventId?.let { io.element.android.features.messages.impl.tema.TemaSideSelect.requests.tryEmit(it) }
+                    }
+                } else {
+                    Modifier
+                }
+            )
             .padding(vertical = temaHighlightSpacing)
             .semantics { customActions = accessibilityActions }
     ) {
