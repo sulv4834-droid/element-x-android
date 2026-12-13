@@ -284,6 +284,13 @@ class MessageComposerPresenter(
             }
         }
 
+        LaunchedEffect(Unit) {
+            // TEMA: a picked quick reply goes into the message field.
+            io.element.android.features.messages.impl.tema.TemaComposerInsert.requests.collect { text ->
+                markdownTextEditorState.insertText(text)
+            }
+        }
+
         fun handleEvent(event: MessageComposerEvent) {
             when (event) {
                 MessageComposerEvent.ToggleFullScreenState -> isFullScreen.value = !isFullScreen.value

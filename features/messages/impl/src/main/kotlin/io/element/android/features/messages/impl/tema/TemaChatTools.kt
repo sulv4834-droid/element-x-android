@@ -57,6 +57,8 @@ data class TemaComposerExtras(
     /** Pending scheduled reminders of this chat, shown in a thin strip under the header. */
     val reminders: List<io.element.android.libraries.preferences.api.store.ScheduledMessage> = emptyList(),
     val onCancelReminder: (String) -> Unit = {},
+    val onEditReminder: (io.element.android.libraries.preferences.api.store.ScheduledMessage) -> Unit = {},
+    val onQuickRepliesClick: () -> Unit = {},
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }

@@ -18,6 +18,13 @@ interface ChatToolsStore {
     suspend fun saveQuickReply(reply: QuickReply, previousKey: String? = null)
     suspend fun deleteQuickReply(key: String)
 
+    /** Folders of quick replies (two levels: folder → replies). */
+    fun quickReplyFoldersFlow(): Flow<List<QuickReplyFolder>>
+    suspend fun saveQuickReplyFolder(folder: QuickReplyFolder)
+
+    /** Deletes the folder and the replies in it. */
+    suspend fun deleteQuickReplyFolder(id: String)
+
     fun scheduledFlow(): Flow<List<ScheduledMessage>>
     suspend fun addScheduled(message: ScheduledMessage)
     suspend fun removeScheduled(id: String)
@@ -31,7 +38,11 @@ interface ChatToolsStore {
     suspend fun removeHighlight(roomId: String, eventId: String)
 }
 
-data class QuickReply(val key: String, val text: String)
+/** [folderId] is the [QuickReplyFolder.id] the reply is in; empty for replies saved before folders existed. */
+data class QuickReply(val key: String, val text: String, val folderId: String = "")
+
+/** A folder of quick replies; [colorIndex] picks its color from the app's palette. */
+data class QuickReplyFolder(val id: String, val name: String, val colorIndex: Int)
 
 data class ScheduledMessage(
     val id: String,

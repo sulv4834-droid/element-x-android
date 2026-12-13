@@ -20,17 +20,25 @@ import io.element.android.libraries.preferences.api.store.PreferenceDataStoreFac
 import io.element.android.libraries.preferences.api.store.MessageHighlight
 import io.element.android.libraries.preferences.api.store.PrivateNote
 import io.element.android.libraries.preferences.api.store.QuickReply
+import io.element.android.libraries.preferences.api.store.QuickReplyFolder
 import io.element.android.libraries.preferences.api.store.ScheduledMessage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 
 private val DEFAULT_QUICK_REPLIES = listOf(
-    QuickReply("привет", "Привет! Рад тебя слышать 🙂"),
-    QuickReply("занят", "Сейчас занят, отвечу чуть позже."),
-    QuickReply("спасибо", "Спасибо большое! 🙏"),
-    QuickReply("созвон", "Давай созвонимся вечером, после 19:00?"),
-    QuickReply("еду", "Уже еду, буду минут через 15."),
+    QuickReply("привет", "Привет! Рад тебя слышать 🙂", "f_hello"),
+    QuickReply("занят", "Сейчас занят, отвечу чуть позже.", "f_calls"),
+    QuickReply("спасибо", "Спасибо большое! 🙏", "f_bye"),
+    QuickReply("созвон", "Давай созвонимся вечером, после 19:00?", "f_calls"),
+    QuickReply("еду", "Уже еду, буду минут через 15.", "f_meet"),
+)
+
+private val DEFAULT_QUICK_FOLDERS = listOf(
+    QuickReplyFolder("f_hello", "Приветствие", 0),
+    QuickReplyFolder("f_meet", "Встречи", 1),
+    QuickReplyFolder("f_calls", "Звонки", 2),
+    QuickReplyFolder("f_bye", "Завершение", 3),
 )
 
 @SingleIn(AppScope::class)
@@ -41,6 +49,8 @@ class DefaultChatToolsStore(
     private val store = preferenceDataStoreFactory.create("tema_chat_tools")
     private val quickKey = stringPreferencesKey("quick_replies")
     private val quickInitKey = booleanPreferencesKey("quick_replies_init")
+    private val foldersKey = stringPreferencesKey("quick_folders")
+    private val foldersInitKey = booleanPreferencesKey("quick_folders_init")
     private val scheduledKey = stringPreferencesKey("scheduled")
     private fun notesKey(roomId: String) = stringPreferencesKey("notes_$roomId")
 
@@ -59,10 +69,38 @@ class DefaultChatToolsStore(
         editQuick { list -> list.filterNot { it.key == key } }
     }
 
+    override fun quickReplyFoldersFlow(): Flow<List<QuickReplyFolder>> = store.data.map { prefs ->
+        if (prefs[foldersInitKey] != true) DEFAULT_QUICK_FOLDERS else decodeFolders(prefs[foldersKey])
+    }
+
+    override suspend fun saveQuickReplyFolder(folder: QuickReplyFolder) {
+        store.edit { prefs ->
+            val current = if (prefs[foldersInitKey] != true) DEFAULT_QUICK_FOLDERS else decodeFolders(prefs[foldersKey])
+            val index = current.indexOfFirst { it.id == folder.id }
+            val updated = if (index >= 0) current.toMutableList().also { it[index] = folder } else current + folder
+            prefs[foldersKey] = encode(updated.map { listOf(it.id, it.name, it.colorIndex.toString()) })
+            prefs[foldersInitKey] = true
+        }
+    }
+
+    override suspend fun deleteQuickReplyFolder(id: String) {
+        store.edit { prefs ->
+            val current = if (prefs[foldersInitKey] != true) DEFAULT_QUICK_FOLDERS else decodeFolders(prefs[foldersKey])
+            prefs[foldersKey] = encode(current.filterNot { it.id == id }.map { listOf(it.id, it.name, it.colorIndex.toString()) })
+            prefs[foldersInitKey] = true
+            val replies = if (prefs[quickInitKey] != true) DEFAULT_QUICK_REPLIES else decodeQuick(prefs[quickKey])
+            prefs[quickKey] = encode(replies.filterNot { it.folderId == id }.map { listOf(it.key, it.text, it.folderId) })
+            prefs[quickInitKey] = true
+        }
+    }
+
+    private fun decodeFolders(value: String?): List<QuickReplyFolder> =
+        decode(value).mapNotNull { f -> if (f.size != 3) null else QuickReplyFolder(f[0], f[1], f[2].toIntOrNull() ?: 0) }
+
     private suspend fun editQuick(transform: (List<QuickReply>) -> List<QuickReply>) {
         store.edit { prefs ->
             val current = if (prefs[quickInitKey] != true) DEFAULT_QUICK_REPLIES else decodeQuick(prefs[quickKey])
-            prefs[quickKey] = encode(transform(current).map { listOf(it.key, it.text) })
+            prefs[quickKey] = encode(transform(current).map { listOf(it.key, it.text, it.folderId) })
             prefs[quickInitKey] = true
         }
     }
@@ -154,7 +192,13 @@ class DefaultChatToolsStore(
         }
 
     private fun decodeQuick(value: String?): List<QuickReply> =
-        decode(value).mapNotNull { f -> if (f.size != 2) null else QuickReply(f[0], f[1]) }
+        decode(value).mapNotNull { f ->
+            when (f.size) {
+                2 -> QuickReply(f[0], f[1])
+                3 -> QuickReply(f[0], f[1], f[2])
+                else -> null
+            }
+        }
 
     // Each record is one line, its fields Base64-encoded and separated by '|'.
     private fun encode(records: List<List<String>>): String =

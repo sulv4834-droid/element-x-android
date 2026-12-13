@@ -73,11 +73,14 @@ import java.util.Locale
 fun TemaReminderSheet(
     onAdd: (plain: String, html: String, atMillis: Long, onlyMe: Boolean) -> Unit,
     onDismiss: () -> Unit,
+    editing: io.element.android.libraries.preferences.api.store.ScheduledMessage? = null,
 ) {
     val context = LocalContext.current
-    var value by remember { mutableStateOf(TextFieldValue("")) }
-    var atMillis by remember { mutableLongStateOf(System.currentTimeMillis() + 86_400_000L) }
-    var onlyMe by remember { mutableStateOf(true) }
+    var value by remember {
+        mutableStateOf(TextFieldValue(editing?.let { TemaMarkup.fromHtml(it.reminderHtml) ?: it.text }.orEmpty()))
+    }
+    var atMillis by remember { mutableLongStateOf(editing?.atMillis ?: (System.currentTimeMillis() + 86_400_000L)) }
+    var onlyMe by remember { mutableStateOf(editing?.onlyMe ?: true) }
     val emptyText = stringResource(R.string.screen_tema_reminder_empty)
     val pastText = stringResource(R.string.screen_tema_reminder_past)
 
@@ -94,7 +97,7 @@ fun TemaReminderSheet(
                 .padding(bottom = 12.dp)
         ) {
             Text(
-                text = stringResource(R.string.screen_tema_reminder_title),
+                text = stringResource(if (editing != null) R.string.screen_tema_reminder_edit_title else R.string.screen_tema_reminder_title),
                 style = ElementTheme.typography.fontHeadingSmMedium,
                 color = ElementTheme.colors.textPrimary,
                 modifier = Modifier.padding(bottom = 12.dp),
@@ -202,7 +205,7 @@ fun TemaReminderSheet(
                 )
             )
             Button(
-                text = stringResource(R.string.screen_tema_reminder_add),
+                text = stringResource(if (editing != null) R.string.screen_tema_reminder_save else R.string.screen_tema_reminder_add),
                 onClick = {
                     val plain = TemaMarkup.toPlain(value.text).trim()
                     when {
@@ -300,6 +303,19 @@ object TemaMarkup {
     private val italic = Regex("""__(.+?)__""", RegexOption.DOT_MATCHES_ALL)
     private val strike = Regex("""~~(.+?)~~""", RegexOption.DOT_MATCHES_ALL)
 
+    /** The field markup of a reminder's HTML (b / i / del / br), or null. */
+    fun fromHtml(html: String?): String? {
+        if (html == null) return null
+        return html
+            .replace(Regex("""<span[^>]*>\s*</span>"""), "")
+            .replace(Regex("(?i)<br\\s*/?>"), "\n")
+            .replace(Regex("(?i)</?(b|strong)>"), "**")
+            .replace(Regex("(?i)</?(i|em)>"), "__")
+            .replace(Regex("(?i)</?(del|s|strike)>"), "~~")
+            .replace(Regex("<[^>]+>"), "")
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&")
+    }
+
     fun toPlain(text: String): String = text.replace(bold, "$1").replace(italic, "$1").replace(strike, "$1")
 
     fun toHtml(text: String): String {
@@ -354,6 +370,7 @@ private val ReminderOrange = androidx.compose.ui.graphics.Color(0xFFFFB547)
 fun TemaReminderStrip(
     reminders: List<io.element.android.libraries.preferences.api.store.ScheduledMessage>,
     onCancel: (String) -> Unit,
+    onEdit: (io.element.android.libraries.preferences.api.store.ScheduledMessage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (reminders.isEmpty()) return
@@ -366,6 +383,8 @@ fun TemaReminderStrip(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(androidx.compose.ui.graphics.Color(0x1FFFA028))
+                    // A tap on the reminder opens it for editing.
+                    .clickable { onEdit(reminder) }
                     .padding(start = 12.dp, end = 4.dp, top = 1.dp, bottom = 1.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

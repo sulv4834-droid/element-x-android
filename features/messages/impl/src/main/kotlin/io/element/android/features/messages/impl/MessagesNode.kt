@@ -24,6 +24,8 @@ import io.element.android.libraries.preferences.api.store.ScheduledMessage
 import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
 import io.element.android.features.messages.impl.tema.PrivateNotesDialog
 import io.element.android.features.messages.impl.tema.TemaReminderSheet
+import io.element.android.features.messages.impl.tema.TemaQuickRepliesSheet
+import io.element.android.features.messages.impl.tema.TemaComposerInsert
 import io.element.android.features.messages.impl.tema.TemaComposerExtras
 import android.widget.Toast
 import java.util.UUID
@@ -348,6 +350,9 @@ class MessagesNode(
         val isDark = ElementTheme.isLightTheme.not()
         val canUseOverlay = !isTalkbackActive() && !hasExternalKeyboard()
         val quickReplies by remember { chatToolsStore.quickRepliesFlow() }.collectAsState(initial = emptyList())
+        val quickFolders by remember { chatToolsStore.quickReplyFoldersFlow() }.collectAsState(initial = emptyList())
+        var showQuickReplies by remember { mutableStateOf(false) }
+        var editingReminder by remember { mutableStateOf<ScheduledMessage?>(null) }
         val notes by remember { chatToolsStore.notesFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         var showSchedule by remember { mutableStateOf(false) }
         var showNotes by remember { mutableStateOf(false) }
@@ -391,6 +396,11 @@ class MessagesNode(
         val temaExtras = TemaComposerExtras(
             quickReplies = quickReplies,
             reminders = reminders,
+            onEditReminder = { reminder ->
+                editingReminder = reminder
+                showSchedule = true
+            },
+            onQuickRepliesClick = { showQuickReplies = true },
             onCancelReminder = { id ->
                 toolsScope.launch { chatToolsStore.removeScheduled(id) }
                 Toast.makeText(context, context.getString(R.string.screen_tema_reminder_cancelled), Toast.LENGTH_SHORT).show()
@@ -430,9 +440,14 @@ class MessagesNode(
         if (showSchedule) {
             // TEMA "Добавить уведомление": the phone sends it to this chat at the chosen time (or as soon as it is back online).
             TemaReminderSheet(
+                editing = editingReminder,
                 onAdd = { plain, html, atMillis, onlyMe ->
                     showSchedule = false
+                    val replaced = editingReminder
+                    editingReminder = null
                     toolsScope.launch {
+                        // Editing a reminder replaces it: the old one is dropped, so nothing comes at the old time.
+                        if (replaced != null) chatToolsStore.removeScheduled(replaced.id)
                         chatToolsStore.addScheduled(
                             ScheduledMessage(
                                 id = UUID.randomUUID().toString(),
@@ -446,10 +461,32 @@ class MessagesNode(
                             )
                         )
                         val whenText = java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault()).format(atMillis)
-                        Toast.makeText(context, context.getString(R.string.screen_tema_reminder_done, whenText), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            context.getString(if (replaced != null) R.string.screen_tema_reminder_changed else R.string.screen_tema_reminder_done, whenText),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     }
                 },
-                onDismiss = { showSchedule = false },
+                onDismiss = {
+                    showSchedule = false
+                    editingReminder = null
+                },
+            )
+        }
+        if (showQuickReplies) {
+            TemaQuickRepliesSheet(
+                folders = quickFolders,
+                replies = quickReplies,
+                onPick = { text ->
+                    showQuickReplies = false
+                    TemaComposerInsert.requests.tryEmit(text)
+                },
+                onSaveFolder = { folder -> toolsScope.launch { chatToolsStore.saveQuickReplyFolder(folder) } },
+                onDeleteFolder = { id -> toolsScope.launch { chatToolsStore.deleteQuickReplyFolder(id) } },
+                onSaveReply = { reply, previousKey -> toolsScope.launch { chatToolsStore.saveQuickReply(reply, previousKey) } },
+                onDeleteReply = { key -> toolsScope.launch { chatToolsStore.deleteQuickReply(key) } },
+                onDismiss = { showQuickReplies = false },
             )
         }
         if (showCircleRecorder) {

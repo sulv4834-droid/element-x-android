@@ -338,6 +338,7 @@ fun MessagesView(
                             TemaReminderStrip(
                                 reminders = temaExtras.reminders,
                                 onCancel = temaExtras.onCancelReminder,
+                                onEdit = temaExtras.onEditReminder,
                             )
                         }
                     }

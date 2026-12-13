@@ -100,4 +100,17 @@
     <string name="screen_tema_hidden_label">Не видно собеседнику</string>
     <string name="screen_tema_hidden_placeholder">Скрытое сообщение — собеседник не увидит</string>
     <string name="screen_tema_forwarded_from">Переслано от %1$s</string>
+    <string name="screen_tema_reminder_edit_title">Изменить уведомление</string>
+    <string name="screen_tema_reminder_save">Сохранить</string>
+    <string name="screen_tema_reminder_changed">Уведомление изменено · %1$s</string>
+    <string name="screen_tema_qr_title">Быстрые ответы</string>
+    <string name="screen_tema_qr_back">Назад</string>
+    <string name="screen_tema_qr_edit">Редактировать</string>
+    <string name="screen_tema_qr_close">Закрыть</string>
+    <string name="screen_tema_qr_new_folder">Новая папка</string>
+    <string name="screen_tema_qr_new_reply">Новый ответ</string>
+    <string name="screen_tema_qr_empty">Пока пусто</string>
+    <string name="screen_tema_qr_rename">Изменить</string>
+    <string name="screen_tema_qr_delete">Удалить</string>
+    <string name="screen_tema_qr_no_folder">Без папки</string>
 </resources>

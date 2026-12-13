@@ -183,38 +183,8 @@ private fun AttachmentSourcePickerMenu(
             onCreatePollClick()
         }
         MenuRow(CompoundIcons.Notifications(), R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) }
-        MenuRow(CompoundIcons.ListBulleted(), R.string.screen_tema_attach_quick) {
-            expanded = if (expanded == "quick") null else "quick"
-        }
-        if (expanded == "quick") {
-            extras.quickReplies.forEach { reply ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            state.eventSink(MessageComposerEvent.InsertEmoji(reply.text))
-                            state.eventSink(MessageComposerEvent.DismissAttachmentMenu)
-                        }
-                        .padding(start = 56.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "/" + reply.key,
-                        style = ElementTheme.typography.fontBodyMdMedium,
-                        color = ElementTheme.colors.textActionAccent,
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = reply.text,
-                        style = ElementTheme.typography.fontBodyMdRegular,
-                        color = ElementTheme.colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
+        // TEMA: quick replies open in their own sheet: folders → replies, with editing behind the gear.
+        MenuRow(CompoundIcons.ListBulleted(), R.string.screen_tema_attach_quick) { dismissThen(extras.onQuickRepliesClick) }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier
