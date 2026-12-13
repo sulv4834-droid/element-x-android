@@ -355,6 +355,10 @@ class MessagesNode(
         var showCircleRecorder by remember { mutableStateOf(false) }
         val hiddenModeEnabled by TemaHiddenMode.enabled.collectAsState()
         val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
+        val allScheduled by remember { chatToolsStore.scheduledFlow() }.collectAsState(initial = emptyList())
+        val reminders = remember(allScheduled) {
+            allScheduled.filter { it.roomId == room.roomId.value && it.sessionId == room.sessionId.value }.sortedBy { it.atMillis }
+        }
         val highlightRequest by TemaHighlightRequests.request.collectAsState()
         val toolsScope = rememberCoroutineScope()
         val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
@@ -386,6 +390,11 @@ class MessagesNode(
         }
         val temaExtras = TemaComposerExtras(
             quickReplies = quickReplies,
+            reminders = reminders,
+            onCancelReminder = { id ->
+                toolsScope.launch { chatToolsStore.removeScheduled(id) }
+                Toast.makeText(context, context.getString(R.string.screen_tema_reminder_cancelled), Toast.LENGTH_SHORT).show()
+            },
             onScheduleClick = { showSchedule = true },
             onNoteClick = { showNotes = true },
             onHighlightsClick = { showHighlights = true },

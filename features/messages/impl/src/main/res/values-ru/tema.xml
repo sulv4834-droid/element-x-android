@@ -93,4 +93,6 @@
     <string name="screen_tema_reminder_done">Уведомление придёт %1$s</string>
     <string name="screen_tema_reminder_past">Выберите время в будущем</string>
     <string name="screen_tema_reminder_empty">Введите текст уведомления</string>
+    <string name="screen_tema_reminder_cancelled">Уведомление отменено</string>
+    <string name="screen_tema_reminder_cancel">Отменить уведомление</string>
 </resources>

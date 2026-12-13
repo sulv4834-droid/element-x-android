@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -340,5 +341,110 @@ private class TemaMarkupTransformation(private val markerColor: androidx.compose
             }
         }
         return TransformedText(styled, OffsetMapping.Identity)
+    }
+}
+
+private val ReminderOrange = androidx.compose.ui.graphics.Color(0xFFFFB547)
+
+/**
+ * Thin strip under the chat header, like the prototype: the nearest pending reminder (time, text, an eye when only I see it,
+ * ✕ to cancel). With several, a "+N ⌄" button opens the list of all of them, nearest first.
+ */
+@Composable
+fun TemaReminderStrip(
+    reminders: List<io.element.android.libraries.preferences.api.store.ScheduledMessage>,
+    onCancel: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (reminders.isEmpty()) return
+    var expanded by remember { mutableStateOf(false) }
+    val shown = if (expanded && reminders.size > 1) reminders else reminders.take(1)
+    val format = remember { SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        shown.forEachIndexed { index, reminder ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(androidx.compose.ui.graphics.Color(0x1FFFA028))
+                    .padding(start = 12.dp, end = 4.dp, top = 1.dp, bottom = 1.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                io.element.android.libraries.designsystem.theme.components.Icon(
+                    imageVector = io.element.android.compound.tokens.generated.CompoundIcons.Notifications(),
+                    contentDescription = null,
+                    tint = ReminderOrange,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(
+                    text = format.format(reminder.atMillis),
+                    style = ElementTheme.typography.fontBodySmMedium.copy(fontWeight = FontWeight.Bold),
+                    color = ReminderOrange,
+                    maxLines = 1,
+                )
+                Text(
+                    text = reminder.text,
+                    style = ElementTheme.typography.fontBodySmRegular,
+                    color = ElementTheme.colors.textPrimary.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (reminder.onlyMe) {
+                    io.element.android.libraries.designsystem.theme.components.Icon(
+                        imageVector = io.element.android.compound.tokens.generated.CompoundIcons.VisibilityOff(),
+                        contentDescription = stringResource(R.string.screen_tema_reminder_label_me),
+                        tint = ReminderOrange,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                if (index == 0 && reminders.size > 1) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(androidx.compose.ui.graphics.Color(0x2EFFA028))
+                            .clickable { expanded = !expanded }
+                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "+${reminders.size - 1}",
+                            style = ElementTheme.typography.fontBodyXsMedium.copy(fontWeight = FontWeight.Bold),
+                            color = ReminderOrange,
+                        )
+                        io.element.android.libraries.designsystem.theme.components.Icon(
+                            imageVector = if (expanded) {
+                                io.element.android.compound.tokens.generated.CompoundIcons.ChevronUp()
+                            } else {
+                                io.element.android.compound.tokens.generated.CompoundIcons.ChevronDown()
+                            },
+                            contentDescription = null,
+                            tint = ReminderOrange,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onCancel(reminder.id) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    io.element.android.libraries.designsystem.theme.components.Icon(
+                        imageVector = io.element.android.compound.tokens.generated.CompoundIcons.Close(),
+                        contentDescription = stringResource(R.string.screen_tema_reminder_cancel),
+                        tint = ElementTheme.colors.iconSecondary,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(androidx.compose.ui.graphics.Color(0x2EFFA028))
+            )
+        }
     }
 }

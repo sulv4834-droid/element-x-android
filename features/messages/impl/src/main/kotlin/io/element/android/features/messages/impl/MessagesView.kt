@@ -69,6 +69,7 @@ import io.element.android.features.location.api.LiveLocationSharingBanner
 import io.element.android.features.messages.api.timeline.voicemessages.composer.VoiceMessageComposerEvent
 import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
 import io.element.android.features.messages.impl.tema.TemaDisappearingBanner
+import io.element.android.features.messages.impl.tema.TemaReminderStrip
 import io.element.android.features.messages.impl.actionlist.ActionListEvent
 import io.element.android.features.messages.impl.actionlist.ActionListView
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemAction
@@ -311,7 +312,7 @@ fun MessagesView(
                                 onBackClick = onBackClick,
                             )
                         }
-                        else -> {
+                        else -> Column {
                             MessagesViewTopBar(
                                 roomName = state.roomName,
                                 roomAvatar = state.roomAvatar,
@@ -330,6 +331,12 @@ fun MessagesView(
                                         onThreadsListClick = onThreadsListClick
                                     )
                                 }
+                            )
+                            // TEMA: the nearest pending reminder, with a list of the others behind the arrow.
+                            val temaExtras = LocalTemaComposerExtras.current
+                            TemaReminderStrip(
+                                reminders = temaExtras.reminders,
+                                onCancel = temaExtras.onCancelReminder,
                             )
                         }
                     }

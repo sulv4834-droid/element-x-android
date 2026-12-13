@@ -93,4 +93,6 @@
     <string name="screen_tema_reminder_done">Reminder will arrive %1$s</string>
     <string name="screen_tema_reminder_past">Pick a time in the future</string>
     <string name="screen_tema_reminder_empty">Enter the reminder text</string>
+    <string name="screen_tema_reminder_cancelled">Reminder cancelled</string>
+    <string name="screen_tema_reminder_cancel">Cancel reminder</string>
 </resources>
