@@ -32,6 +32,7 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -293,16 +294,22 @@ fun TimelineItemEventRow(
     // The glow uses the color chosen on this phone in Settings → Appearance, whoever highlighted the message.
     val temaGlowColor = io.element.android.libraries.designsystem.theme.TemaLook.highlight
     CompositionLocalProvider(LocalTemaBubbleGlow provides temaHighlightIndex?.let { temaGlowColor }) {
-    // TEMA: a tap in the empty space beside the bubble (the bubble itself takes its own taps) starts picking messages.
+    // TEMA: a long press in the empty space beside the bubble (the bubble itself takes its own touches) starts picking messages.
     val canSideSelect = !selectionData.isSelectionModeActive && event.eventId != null && event.isRemote && event.content.canBeForwarded()
     Column(
         modifier = modifier
             .fillMaxWidth()
             .then(
                 if (canSideSelect) {
-                    Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                        event.eventId?.let { io.element.android.features.messages.impl.tema.TemaSideSelect.requests.tryEmit(it) }
-                    }
+                    // A long press, not a tap: a tap beside a message does nothing.
+                    Modifier.combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                        onLongClick = {
+                            event.eventId?.let { io.element.android.features.messages.impl.tema.TemaSideSelect.requests.tryEmit(it) }
+                        },
+                    )
                 } else {
                     Modifier
                 }

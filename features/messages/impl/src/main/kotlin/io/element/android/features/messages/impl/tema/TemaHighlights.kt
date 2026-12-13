@@ -66,7 +66,7 @@ object TemaSwipeForward {
     val requests = kotlinx.coroutines.flow.MutableSharedFlow<io.element.android.libraries.matrix.api.core.EventId>(extraBufferCapacity = 4)
 }
 
-/** TEMA: a tap in the empty space beside a message starts picking messages, with that one checked. */
+/** TEMA: a long press in the empty space beside a message starts picking messages, with that one checked. */
 object TemaSideSelect {
     val requests = kotlinx.coroutines.flow.MutableSharedFlow<io.element.android.libraries.matrix.api.core.EventId>(extraBufferCapacity = 4)
 }
