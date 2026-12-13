@@ -221,7 +221,8 @@ private fun AttachmentSourcePickerMenu(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(ElementTheme.colors.bgSubtleSecondary)
-                .clickable { extras.onHiddenModeChange(!extras.hiddenModeEnabled) }
+                // TEMA: like the prototype, the menu closes at once and the chat is ready to write in.
+                .clickable { dismissThen { extras.onHiddenModeChange(!extras.hiddenModeEnabled) } }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -247,7 +248,7 @@ private fun AttachmentSourcePickerMenu(
             Spacer(Modifier.width(12.dp))
             io.element.android.libraries.designsystem.theme.components.Switch(
                 checked = extras.hiddenModeEnabled,
-                onCheckedChange = { extras.onHiddenModeChange(it) },
+                onCheckedChange = { checked -> dismissThen { extras.onHiddenModeChange(checked) } },
             )
         }
         Spacer(Modifier.height(8.dp))

@@ -95,4 +95,8 @@
     <string name="screen_tema_reminder_empty">Enter the reminder text</string>
     <string name="screen_tema_reminder_cancelled">Reminder cancelled</string>
     <string name="screen_tema_reminder_cancel">Cancel reminder</string>
+    <string name="screen_tema_hidden_bar">Hidden message mode — the other person doesn\'t see what you write</string>
+    <string name="screen_tema_hidden_bar_off">Turn off</string>
+    <string name="screen_tema_hidden_label">Not visible to the other person</string>
+    <string name="screen_tema_hidden_placeholder">Hidden message — the other person won\'t see it</string>
 </resources>

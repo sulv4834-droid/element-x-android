@@ -95,4 +95,8 @@
     <string name="screen_tema_reminder_empty">Введите текст уведомления</string>
     <string name="screen_tema_reminder_cancelled">Уведомление отменено</string>
     <string name="screen_tema_reminder_cancel">Отменить уведомление</string>
+    <string name="screen_tema_hidden_bar">Режим «Скрытое сообщение» — собеседник не видит, что вы пишете</string>
+    <string name="screen_tema_hidden_bar_off">Выключить</string>
+    <string name="screen_tema_hidden_label">Не видно собеседнику</string>
+    <string name="screen_tema_hidden_placeholder">Скрытое сообщение — собеседник не увидит</string>
 </resources>

@@ -527,12 +527,8 @@ class MessageComposerPresenter(
     ) = launch {
         val message = currentComposerMessage(markdownTextEditorState, richTextEditorState, withMentions = true)
         val capturedMode = messageComposerContext.composerMode
-        // TEMA: in hidden-message mode the text becomes a private note and is not sent.
-        if (TemaHiddenMode.enabled.value && capturedMode is MessageComposerMode.Normal && message.markdown.isNotBlank()) {
-            TemaHiddenMode.notes.tryEmit(message.markdown.toString())
-            resetComposer(markdownTextEditorState, richTextEditorState, fromEdit = false)
-            return@launch
-        }
+        // TEMA: in hidden-message mode the message goes to the chat like any other, marked so only I see it (see below).
+        val temaHidden = TemaHiddenMode.enabled.value && capturedMode is MessageComposerMode.Normal
 
         val slashCommand = if (capturedMode is MessageComposerMode.Normal) {
             slashCommandService.parse(
@@ -599,9 +595,16 @@ class MessageComposerPresenter(
             TemaExpiry.withMarker(message.markdown, message.html, System.currentTimeMillis() + lifetime * 1000)
         } ?: message.html
         // TEMA: the chat's disappearing setting travels invisibly with the message, so the others' apps follow it.
-        val sendHtml = TemaDisappearing.setting.value?.let { (seconds, changedAt) ->
+        val sendHtml = (TemaDisappearing.setting.value?.let { (seconds, changedAt) ->
             TemaExpiry.withSetting(message.markdown, expiringHtml, seconds, changedAt)
-        } ?: expiringHtml
+        } ?: expiringHtml).let { html ->
+            if (temaHidden) {
+                (html ?: TemaExpiry.withMarker(message.markdown, null, 0).substringBefore("<span")) +
+                    TemaExpiry.mark(TemaExpiry.HIDDEN_MARK, "1")
+            } else {
+                html
+            }
+        }
         when (capturedMode) {
             is MessageComposerMode.Attachment,
             is MessageComposerMode.Normal -> timelineController.invokeOnCurrentTimeline {

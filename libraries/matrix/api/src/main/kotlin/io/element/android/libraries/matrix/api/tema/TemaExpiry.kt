@@ -25,6 +25,9 @@ object TemaExpiry {
     fun mark(name: String, value: String): String =
         "<span data-tema-$name=\"$value\" data-mx-maths=\"tema:$name=$value\"></span>"
 
+    /** Mark of a message sent in hidden-message mode: only its sender sees it. */
+    const val HIDDEN_MARK = "hidden"
+
     /** The value of the mark [name] in [html], or null. */
     fun readMark(html: String?, name: String): String? {
         if (html == null || !html.contains(name)) return null
@@ -177,7 +180,7 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.tema
     if (body.startsWith("⏱ Исчезающие сообщения в") || body.startsWith("⏱ Disappearing messages are o")) return true
     val html = temaHtml() ?: return false
     if (TemaExpiry.timerSetting(html) != null) return true
-    return !isOutgoing && TemaReminder.kind(html) == TemaReminder.ONLY_ME
+    return !isOutgoing && (TemaReminder.kind(html) == TemaReminder.ONLY_ME || TemaExpiry.readMark(html, TemaExpiry.HIDDEN_MARK) != null)
 }
 
 fun io.element.android.libraries.matrix.api.timeline.item.event.EventContent?.temaReminderKind(): String? {

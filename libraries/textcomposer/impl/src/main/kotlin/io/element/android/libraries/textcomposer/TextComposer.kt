@@ -157,7 +157,10 @@ fun TextComposer(
         .fillMaxSize()
         .height(IntrinsicSize.Min)
 
-    val placeholder = if (composerMode.inThread || composerMode is MessageComposerMode.Normal && isInThreadTimeline) {
+    val temaHiddenPlaceholder = LocalTemaComposerHidden.current
+    val placeholder = if (temaHiddenPlaceholder != null && composerMode is MessageComposerMode.Normal) {
+        temaHiddenPlaceholder
+    } else if (composerMode.inThread || composerMode is MessageComposerMode.Normal && isInThreadTimeline) {
         stringResource(id = CommonStrings.action_reply_in_thread)
     } else if (composerMode is MessageComposerMode.Attachment || composerMode is MessageComposerMode.EditCaption) {
         stringResource(id = R.string.rich_text_editor_composer_caption_placeholder)
@@ -664,6 +667,12 @@ private fun TextFormattingLayout(
     }
 }
 
+/**
+ * TEMA: the placeholder of hidden-message mode while it is on, null otherwise.
+ * When set, the input field turns orange and shows this placeholder.
+ */
+val LocalTemaComposerHidden = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+
 @Composable
 private fun TextInputBox(
     composerMode: MessageComposerMode,
@@ -674,14 +683,16 @@ private fun TextInputBox(
     textInput: @Composable () -> Unit,
 ) {
     val bgColor = ElementTheme.colors.bgSubtleSecondary
-    val borderColor = ElementTheme.colors.borderDisabled
+    val temaHidden = LocalTemaComposerHidden.current != null
+    val borderColor = if (temaHidden) androidx.compose.ui.graphics.Color(0xA6FFAA3C) else ElementTheme.colors.borderDisabled
     val roundedCorners = textInputRoundedCornerShape(composerMode = composerMode)
 
     Column(
         modifier = Modifier
             .clip(roundedCorners)
-            .border(0.5.dp, borderColor, roundedCorners)
+            .border(if (temaHidden) 1.5.dp else 0.5.dp, borderColor, roundedCorners)
             .background(color = bgColor)
+            .background(color = if (temaHidden) androidx.compose.ui.graphics.Color(0x21FFA028) else androidx.compose.ui.graphics.Color.Transparent)
             .requiredHeightIn(min = 42.dp)
             .fillMaxSize()
             .then(modifier),

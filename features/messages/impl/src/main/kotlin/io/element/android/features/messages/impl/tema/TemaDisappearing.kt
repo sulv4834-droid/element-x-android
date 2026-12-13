@@ -8,6 +8,7 @@
 package io.element.android.features.messages.impl.tema
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.height
@@ -152,9 +153,11 @@ fun TemaDisappearingBanner(
     modifier: Modifier = Modifier,
 ) {
     if (seconds == null) return
+    val yellow = temaYellow()
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .background(Color(0x24FFA028))
             .clickable(onClick = onTurnOff)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -162,23 +165,76 @@ fun TemaDisappearingBanner(
         Icon(
             imageVector = CompoundIcons.Time(),
             contentDescription = null,
-            tint = ElementTheme.colors.iconAccentPrimary,
+            tint = yellow,
             modifier = Modifier.size(16.dp),
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = stringResource(R.string.screen_tema_vanish_banner, TemaExpiry.longLabel(seconds)),
             style = ElementTheme.typography.fontBodySmMedium,
-            color = ElementTheme.colors.textActionAccent,
+            color = yellow,
             modifier = Modifier.weight(1f),
         )
         Icon(
             imageVector = CompoundIcons.Close(),
             contentDescription = stringResource(R.string.screen_tema_vanish_off),
-            tint = ElementTheme.colors.iconSecondary,
+            tint = yellow,
             modifier = Modifier.size(16.dp),
         )
     }
+}
+
+/** The TEMA yellow of the hidden / disappearing bars: brighter on dark themes, deeper on light ones to stay readable. */
+@Composable
+fun temaYellow(): Color = if (ElementTheme.isLightTheme) Color(0xFFC27400) else Color(0xFFFFB547)
+
+/** Bar above the composer while hidden-message mode is on, with a "Выключить" button. */
+@Composable
+fun TemaHiddenModeBar(
+    enabled: Boolean,
+    onTurnOff: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (!enabled) return
+    val yellow = temaYellow()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color(0x24FFA028))
+            .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = CompoundIcons.VisibilityOff(),
+            contentDescription = null,
+            tint = yellow,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.screen_tema_hidden_bar),
+            style = ElementTheme.typography.fontBodySmMedium,
+            color = yellow,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.screen_tema_hidden_bar_off),
+            style = ElementTheme.typography.fontBodySmMedium,
+            color = yellow,
+            modifier = Modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .border(1.dp, yellow.copy(alpha = 0.7f), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .clickable(onClick = onTurnOff)
+                .padding(horizontal = 11.dp, vertical = 5.dp),
+        )
+    }
+}
+
+/** True for a message sent in hidden-message mode: only its sender sees it. */
+fun TimelineItemEventContent.temaIsHiddenMessage(): Boolean {
+    val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return false
+    return TemaExpiry.readMark(document.html(), TemaExpiry.HIDDEN_MARK) != null
 }
 
 /**

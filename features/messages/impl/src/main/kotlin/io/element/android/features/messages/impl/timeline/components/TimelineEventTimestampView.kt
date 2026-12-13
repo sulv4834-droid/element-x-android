@@ -9,6 +9,7 @@
 package io.element.android.features.messages.impl.timeline.components
 
 import io.element.android.features.messages.impl.tema.temaReminder
+import io.element.android.features.messages.impl.tema.temaIsHiddenMessage
 import io.element.android.features.messages.impl.tema.LocalTemaMineBubble
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
@@ -123,7 +124,8 @@ fun TimelineEventTimestampView(
         // TEMA: ✓ sent, ✓✓ read (in a group: read by everyone), like WhatsApp; gray, next to the time of own messages.
         // TEMA: an "only me" reminder is never seen by the others, so it has no ticks.
         if (event.isMine && event.eventId != null && !hasError &&
-            event.content.temaReminder() != io.element.android.libraries.matrix.api.tema.TemaReminder.ONLY_ME
+            event.content.temaReminder() != io.element.android.libraries.matrix.api.tema.TemaReminder.ONLY_ME &&
+            !event.content.temaIsHiddenMessage()
         ) {
             val isRead = event.id in LocalTemaReadEvents.current
             Spacer(modifier = Modifier.width(3.dp))

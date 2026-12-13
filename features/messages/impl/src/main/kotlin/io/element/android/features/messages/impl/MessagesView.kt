@@ -70,6 +70,7 @@ import io.element.android.features.messages.api.timeline.voicemessages.composer.
 import io.element.android.features.messages.impl.tema.LocalTemaComposerExtras
 import io.element.android.features.messages.impl.tema.TemaDisappearingBanner
 import io.element.android.features.messages.impl.tema.TemaReminderStrip
+import io.element.android.features.messages.impl.tema.TemaHiddenModeBar
 import io.element.android.features.messages.impl.actionlist.ActionListEvent
 import io.element.android.features.messages.impl.actionlist.ActionListView
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemAction
@@ -746,6 +747,16 @@ private fun MessagesViewComposerBottomSheetContents(
                         seconds = temaExtras.disappearingSeconds,
                         onTurnOff = { temaExtras.onDisappearingChange(null) },
                     )
+                    TemaHiddenModeBar(
+                        enabled = temaExtras.hiddenModeEnabled,
+                        onTurnOff = { temaExtras.onHiddenModeChange(false) },
+                    )
+                    // TEMA: in hidden-message mode the input field turns orange, with its own placeholder.
+                    val temaHiddenPlaceholder = androidx.compose.ui.res.stringResource(R.string.screen_tema_hidden_placeholder)
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        io.element.android.libraries.textcomposer.LocalTemaComposerHidden provides
+                            if (temaExtras.hiddenModeEnabled) temaHiddenPlaceholder else null
+                    ) {
                     MessageComposerView(
                         state = state.composerState,
                         voiceMessageState = state.voiceMessageComposerState,
@@ -754,6 +765,7 @@ private fun MessagesViewComposerBottomSheetContents(
                             .fillMaxWidth()
                             .weight(1f),
                     )
+                    }
                     composerEmojiPicker(emojiPickerHeight)
                 }
             }
