@@ -8,12 +8,16 @@
 package io.element.android.features.forward.api
 
 import io.element.android.libraries.matrix.api.core.EventId
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * TEMA: the user left «Forward to» to pick more messages. The chat opens its selection mode
  * with these messages already checked.
  */
 object TemaForwardSelectMore {
-    val requests = MutableSharedFlow<List<EventId>>(extraBufferCapacity = 1)
+    /**
+     * Kept until the chat takes it: while «Forward to» is open the chat screen is not running,
+     * so a one-shot signal would be lost before the chat comes back.
+     */
+    val pending = MutableStateFlow<List<EventId>?>(null)
 }

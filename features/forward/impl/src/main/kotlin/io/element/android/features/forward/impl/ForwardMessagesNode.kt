@@ -99,7 +99,7 @@ class ForwardMessagesNode(
         // TEMA: «Select more messages» closes this screen and checks these messages in the chat, so more can be added.
         LaunchedEffect(Unit) {
             RoomSelectTemaSignals.selectMore.collect {
-                TemaForwardSelectMore.requests.tryEmit(inputs.eventIds)
+                TemaForwardSelectMore.pending.value = inputs.eventIds
                 callback.onDone(emptyList())
             }
         }

@@ -188,7 +188,9 @@ class MessagesPresenter(
         }
         LaunchedEffect(Unit) {
             // TEMA: back from «Forward to» with «Select more messages»: the messages stay checked and more can be added.
-            io.element.android.features.forward.api.TemaForwardSelectMore.requests.collect { eventIds ->
+            io.element.android.features.forward.api.TemaForwardSelectMore.pending.collect { eventIds ->
+                if (eventIds == null) return@collect
+                io.element.android.features.forward.api.TemaForwardSelectMore.pending.value = null
                 val first = eventIds.firstOrNull() ?: return@collect
                 timelineState.eventSink(TimelineEvent.EnterSelectionMode(SelectionAction.Forward, first))
                 eventIds.drop(1).forEach { timelineState.eventSink(TimelineEvent.ToggleSelection(it)) }
