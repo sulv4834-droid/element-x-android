@@ -221,7 +221,10 @@ fun TimelineItemEventRow(
         // Only pass down a custom clickable lambda if the content can be clicked separately
         val onContentClick = onEventClick.takeUnless { event.isWholeContentClickable }
 
-        CompositionLocalProvider(io.element.android.features.messages.impl.timeline.components.event.LocalTemaTextEvent provides event) {
+        CompositionLocalProvider(
+            io.element.android.features.messages.impl.timeline.components.event.LocalTemaTextEvent provides event,
+            io.element.android.features.messages.impl.timeline.components.event.LocalTemaOpenAttachment provides onEventClick,
+        ) {
         TimelineItemEventContentView(
             eventId = event.eventId,
             content = event.content,
@@ -670,7 +673,10 @@ private fun TimelineItemEventRowContent(
             interactionSource = interactionSource,
             // TEMA: like the prototype, a tap on a text message opens its menu, and a long press lets the user select text.
             // A poll opens its menu on a tap too; a tap on an answer still votes, because the answer takes the tap first.
-            onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent || event.content is TimelineItemPollContent) {
+            // Files: only their icon and name open them (see TimelineItemAttachmentView); a tap elsewhere opens the menu.
+            onClick = if (event.content is TimelineItemTextBasedContent || event.content is TimelineItemVoiceContent ||
+                event.content is TimelineItemPollContent || event.content is TimelineItemFileContent || event.content is TimelineItemAudioContent
+            ) {
                 onLongClick
             } else {
                 onContentClick

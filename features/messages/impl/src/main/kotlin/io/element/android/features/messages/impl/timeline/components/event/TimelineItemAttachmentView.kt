@@ -9,6 +9,8 @@
 package io.element.android.features.messages.impl.timeline.components.event
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +35,11 @@ import io.element.android.libraries.ui.common.layout.ContentAvoidingLayoutData
  * package-private, you should only use TimelineItemFileView and TimelineItemAudioView.
  * https://www.figma.com/design/G1xy0HDZKJf5TCRFmKb5d5/Compound-Android-Components?node-id=2019-8180
  */
+/**
+ * TEMA: opens the file. Only the file's icon and name open it; a tap elsewhere on the message opens the message menu.
+ */
+val LocalTemaOpenAttachment = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
 @Composable
 fun TimelineItemAttachmentView(
     icon: ImageVector,
@@ -69,6 +76,8 @@ private fun TimelineItemAttachmentHeaderView(
 ) {
     val iconSize = 36.dp
     val spacing = 8.dp
+    val open = LocalTemaOpenAttachment.current
+    val openModifier = if (open != null) Modifier.clickable(onClick = open) else Modifier
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -77,6 +86,8 @@ private fun TimelineItemAttachmentHeaderView(
         Box(
             modifier = Modifier
                 .size(iconSize)
+                .clip(RoundedCornerShape(4.dp))
+                .then(openModifier)
                 .background(ElementTheme.colors.bgCanvasDefault, RoundedCornerShape(4.dp)),
             contentAlignment = Alignment.Center,
         ) {
@@ -94,7 +105,7 @@ private fun TimelineItemAttachmentHeaderView(
                 )
             }
         }
-        Column {
+        Column(modifier = Modifier.clip(RoundedCornerShape(4.dp)).then(openModifier)) {
             Text(
                 text = filename,
                 color = ElementTheme.colors.textPrimary,
