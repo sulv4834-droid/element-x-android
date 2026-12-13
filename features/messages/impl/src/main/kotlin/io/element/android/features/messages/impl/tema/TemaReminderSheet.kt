@@ -80,7 +80,9 @@ fun TemaReminderSheet(
     val emptyText = stringResource(R.string.screen_tema_reminder_empty)
     val pastText = stringResource(R.string.screen_tema_reminder_past)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, scrollable = false) {
+    // Opens fully expanded, so the keyboard never covers the text field (no half-open state to pull up by hand).
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, scrollable = false, sheetState = sheetState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
