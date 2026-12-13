@@ -706,14 +706,26 @@ private fun TimelineItemEventRowContent(
                     }
                 ) {
                     if (temaForwardedFrom != null) {
-                        Text(
-                            text = stringResource(R.string.screen_tema_forwarded_from, temaForwardedFrom),
-                            style = ElementTheme.typography.fontBodySmMedium,
-                            color = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textActionAccent,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        val forwardedColor = if (LocalTemaMineBubble.current) Color.White.copy(alpha = 0.85f) else ElementTheme.colors.textActionAccent
+                        Row(
                             modifier = Modifier.padding(top = 8.dp, start = 12.dp, end = 12.dp),
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = CompoundIcons.Forward(),
+                                contentDescription = null,
+                                tint = forwardedColor,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.screen_tema_forwarded_from, temaForwardedFrom),
+                                style = ElementTheme.typography.fontBodySmMedium,
+                                color = forwardedColor,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     if (temaHiddenMessage) {
                         Row(
