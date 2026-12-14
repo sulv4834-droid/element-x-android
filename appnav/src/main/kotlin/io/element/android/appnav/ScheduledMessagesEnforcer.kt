@@ -147,11 +147,11 @@ object TemaScheduledSender {
     }
 
     private fun openChatIntent(context: Context, id: Int, deepLink: String): PendingIntent? {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            action = Intent.ACTION_VIEW
-            data = Uri.parse(deepLink)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        } ?: return null
+        // Same target as the message notifications (DefaultIntentProvider): MainActivity itself, not a launcher alias.
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLink)).apply {
+            setClassName(context, "io.element.android.x.MainActivity")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
         return PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
