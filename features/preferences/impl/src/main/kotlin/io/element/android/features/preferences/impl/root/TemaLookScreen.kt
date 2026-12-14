@@ -98,6 +98,11 @@ internal fun TemaLookDialog(onDismiss: () -> Unit) {
                             onSelect = { TemaLook.setGlow(context, it) },
                         )
                     }
+                    // TEMA: the app icon on the phone's home screen.
+                    LookGroup {
+                        LookRow(stringResource(R.string.screen_tema_look_app_icon), "")
+                        TemaAppIconPicker()
+                    }
                     Text(
                         text = stringResource(R.string.screen_tema_look_note),
                         style = ElementTheme.typography.fontBodySmRegular,

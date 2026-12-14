@@ -57,11 +57,10 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.ElementX.Splash"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!--
+              TEMA: the launcher entry lives in the activity-aliases ".TemaIcon0" … ".TemaIcon12" below,
+              one per app icon; Settings → Appearance enables the chosen one.
+            -->
             <!--
               OAuth redirection
             -->
@@ -124,6 +123,177 @@
                 <category android:name="android.intent.category.OPENABLE" />
             </intent-filter>
         </activity>
+
+        <!-- TEMA: app icon variants (only one is enabled; 0 is the default icon). -->
+        <activity-alias
+            android:name=".TemaIcon0"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_1"
+            android:roundIcon="@mipmap/ic_tema_1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon2"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_2"
+            android:roundIcon="@mipmap/ic_tema_2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon3"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_3"
+            android:roundIcon="@mipmap/ic_tema_3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon4"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_4"
+            android:roundIcon="@mipmap/ic_tema_4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon5"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_5"
+            android:roundIcon="@mipmap/ic_tema_5"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon6"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_6"
+            android:roundIcon="@mipmap/ic_tema_6"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon7"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_7"
+            android:roundIcon="@mipmap/ic_tema_7"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon8"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_8"
+            android:roundIcon="@mipmap/ic_tema_8"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon9"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_9"
+            android:roundIcon="@mipmap/ic_tema_9"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon10"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_10"
+            android:roundIcon="@mipmap/ic_tema_10"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon11"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_11"
+            android:roundIcon="@mipmap/ic_tema_11"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".TemaIcon12"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tema_12"
+            android:roundIcon="@mipmap/ic_tema_12"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!--
           The intent-filter element does not support the android:enabled attribute, so the
