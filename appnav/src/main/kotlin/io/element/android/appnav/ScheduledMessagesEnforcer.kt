@@ -10,6 +10,9 @@ package io.element.android.appnav
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.net.Uri
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,6 +23,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
+import io.element.android.libraries.deeplink.api.DeepLinkCreator
 import io.element.android.libraries.designsystem.utils.CommonDrawables
 import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.MatrixClient
@@ -52,6 +56,7 @@ class ScheduledMessagesEnforcer(
     @ApplicationContext private val context: Context,
     private val matrixClient: MatrixClient,
     private val chatToolsStore: ChatToolsStore,
+    private val deepLinkCreator: DeepLinkCreator,
 ) {
     private var job: Job? = null
 
@@ -66,7 +71,7 @@ class ScheduledMessagesEnforcer(
             }
             while (isActive) {
                 try {
-                    TemaScheduledSender.sendDue(context, matrixClient, chatToolsStore)
+                    TemaScheduledSender.sendDue(context, matrixClient, chatToolsStore, deepLinkCreator)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -99,7 +104,7 @@ object TemaScheduledSender {
     }
 
     /** Returns false if something due could not be sent yet (it will be retried). */
-    suspend fun sendDue(context: Context, matrixClient: MatrixClient, chatToolsStore: ChatToolsStore): Boolean = mutex.withLock {
+    suspend fun sendDue(context: Context, matrixClient: MatrixClient, chatToolsStore: ChatToolsStore, deepLinkCreator: DeepLinkCreator): Boolean = mutex.withLock {
         val now = System.currentTimeMillis()
         val due = chatToolsStore.scheduledFlow().first()
             .filter { it.sessionId == matrixClient.sessionId.value && it.atMillis <= now }
@@ -107,7 +112,7 @@ object TemaScheduledSender {
         due.forEach { item ->
             if (item.reminderHtml == null && item.onlyMe) {
                 // An older "remind me" item: only a notification on this phone.
-                showNotification(context, item.id.hashCode(), item.roomName, item.text)
+                showNotification(context, item.id.hashCode(), item.roomName, item.text, deepLinkCreator.create(matrixClient.sessionId, RoomId(item.roomId), null, null))
                 chatToolsStore.removeScheduled(item.id)
                 return@forEach
             }
@@ -130,7 +135,7 @@ object TemaScheduledSender {
                     .onSuccess {
                         chatToolsStore.removeScheduled(item.id)
                         // The sender's own phone gets no push for its own message, so an "only me" reminder rings here.
-                        if (item.onlyMe) showNotification(context, item.id.hashCode(), item.roomName, item.text)
+                        if (item.onlyMe) showNotification(context, item.id.hashCode(), item.roomName, item.text, deepLinkCreator.create(matrixClient.sessionId, RoomId(item.roomId), null, null))
                     }
                     .onFailure {
                         allSent = false
@@ -141,8 +146,17 @@ object TemaScheduledSender {
         allSent
     }
 
+    private fun openChatIntent(context: Context, id: Int, deepLink: String): PendingIntent? {
+        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+            action = Intent.ACTION_VIEW
+            data = Uri.parse(deepLink)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        } ?: return null
+        return PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
     @SuppressLint("MissingPermission")
-    private fun showNotification(context: Context, id: Int, title: String?, text: String) {
+    private fun showNotification(context: Context, id: Int, title: String?, text: String, deepLink: String) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Напоминания TEMA", NotificationManager.IMPORTANCE_HIGH))
@@ -153,6 +167,8 @@ object TemaScheduledSender {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
+            // A tap opens the chat the reminder belongs to.
+            .setContentIntent(openChatIntent(context, id, deepLink))
             .build()
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             NotificationManagerCompat.from(context).notify(id, notification)

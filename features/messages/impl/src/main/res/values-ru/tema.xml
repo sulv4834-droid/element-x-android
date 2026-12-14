@@ -113,4 +113,5 @@
     <string name="screen_tema_qr_rename">Изменить</string>
     <string name="screen_tema_qr_delete">Удалить</string>
     <string name="screen_tema_qr_no_folder">Без папки</string>
+    <string name="screen_tema_confirm_removal_message">Сообщение будет удалено у всех участников чата.</string>
 </resources>

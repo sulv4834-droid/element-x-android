@@ -31,6 +31,7 @@ class TemaReminderWorker(
     @ApplicationContext private val context: Context,
     private val matrixClientProvider: MatrixClientProvider,
     private val chatToolsStore: ChatToolsStore,
+    private val deepLinkCreator: io.element.android.libraries.deeplink.api.DeepLinkCreator,
 ) : CoroutineWorker(context, params) {
     companion object {
         const val SESSION_ID_PARAM = "session_id"
@@ -40,7 +41,7 @@ class TemaReminderWorker(
         val sessionId = inputData.getString(SESSION_ID_PARAM)?.let(::SessionId) ?: return Result.failure()
         val client = matrixClientProvider.getOrRestore(sessionId).getOrNull() ?: return Result.retry()
         return try {
-            if (TemaScheduledSender.sendDue(context, client, chatToolsStore)) Result.success() else Result.retry()
+            if (TemaScheduledSender.sendDue(context, client, chatToolsStore, deepLinkCreator)) Result.success() else Result.retry()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
