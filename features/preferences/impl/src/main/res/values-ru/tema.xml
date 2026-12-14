@@ -31,4 +31,9 @@
     <string name="screen_tema_look_sample_3">"Понял, спасибо"</string>
     <string name="screen_tema_look_theme">"Тема"</string>
     <string name="screen_tema_look_app_icon">Иконка приложения</string>
+    <string name="screen_tema_set_look">Оформление</string>
+    <string name="screen_tema_set_notifications">Уведомления и звонки</string>
+    <string name="screen_tema_set_privacy">Конфиденциальность и защита</string>
+    <string name="screen_tema_set_devices">Устройства и данные</string>
+    <string name="screen_tema_set_help">Помощь</string>
 </resources>

@@ -60,18 +60,18 @@ fun TemaSearchSettings(client: MatrixClient) {
     ListItem(
         content = { Text(stringResource(R.string.screen_tema_username_title)) },
         supportingContent = { Text(current.username?.let { "@$it" } ?: stringResource(R.string.screen_tema_username_none)) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Mention())),
+        leadingContent = io.element.android.libraries.designsystem.theme.temaSettingIcon(CompoundIcons.Mention(), io.element.android.libraries.designsystem.theme.TemaSettingColor.Profile),
         onClick = { dialog = "username" },
     )
     ListItem(
         content = { Text(stringResource(R.string.screen_tema_phone_title)) },
         supportingContent = { Text(current.phone ?: stringResource(R.string.screen_tema_phone_none)) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Mobile())),
+        leadingContent = io.element.android.libraries.designsystem.theme.temaSettingIcon(CompoundIcons.Mobile(), io.element.android.libraries.designsystem.theme.TemaSettingColor.Profile),
         onClick = { dialog = "phone" },
     )
     ListItem(
         content = { Text(stringResource(R.string.screen_tema_discoverable_title)) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Search())),
+        leadingContent = io.element.android.libraries.designsystem.theme.temaSettingIcon(CompoundIcons.Search(), io.element.android.libraries.designsystem.theme.TemaSettingColor.Profile),
         trailingContent = ListItemContent.Switch(checked = current.discoverable, enabled = settings != null),
         onClick = {
             val on = !current.discoverable

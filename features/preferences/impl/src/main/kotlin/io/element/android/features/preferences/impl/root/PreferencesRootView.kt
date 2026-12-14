@@ -23,6 +23,8 @@ import io.element.android.libraries.designsystem.components.dialogs.TextFieldDia
 import io.element.android.libraries.designsystem.components.dialogs.SingleSelectionDialog
 import io.element.android.libraries.designsystem.components.dialogs.ListOption
 import io.element.android.libraries.designsystem.theme.TemaLook
+import io.element.android.libraries.designsystem.theme.TemaSettingColor
+import io.element.android.libraries.designsystem.theme.temaSettingIcon
 import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -138,62 +140,139 @@ fun PreferencesRootView(
                 thickness = 8.dp,
                 color = ElementTheme.colors.bgSubtleSecondary,
             )
-            // Account settings section
-            PreferencesAccountView(
-                state = state.preferencesAccountState,
-                onSecureBackupClick = onSecureBackupClick,
-                onManageAccountClick = onManageAccountClick,
-                onLinkNewDeviceClick = onLinkNewDeviceClick,
-                onOpenRageShake = onOpenRageShake,
-                onModerationAndSafetyClick = onModerationAndSafetyClick,
-                onOpenNotificationSettings = onOpenNotificationSettings,
-                onSignOutClick = onSignOutClick,
-                onDeactivateClick = onDeactivateClick,
-                showSignOutItems = false,
+            // TEMA: settings grouped by topic, each topic with its own icon color.
+            val account = state.preferencesAccountState
+            TemaSection(R.string.screen_tema_set_look)
+            TemaLookItems()
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_settings_message_text_size_title)) },
+                leadingContent = temaSettingIcon(CompoundIcons.TextFormatting(), TemaSettingColor.Look),
+                trailingContent = ListItemContent.Text(state.messageTextSize.toString()),
+                onClick = onOpenMessageTextSize,
+            )
+
+            TemaSection(R.string.screen_tema_set_notifications)
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_notification_settings_title)) },
+                leadingContent = temaSettingIcon(CompoundIcons.Notifications(), TemaSettingColor.Notifications),
+                onClick = onOpenNotificationSettings,
             )
             ListItem(
                 content = { Text(stringResource(id = R.string.screen_tema_call_history_title)) },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VoiceCall())),
+                leadingContent = temaSettingIcon(CompoundIcons.VoiceCall(), TemaSettingColor.Notifications),
                 onClick = onOpenCallHistory,
             )
-            PreferenceSwitch(
-                title = stringResource(id = R.string.screen_tema_block_screenshots_title),
-                subtitle = stringResource(id = R.string.screen_tema_block_screenshots_subtitle),
-                icon = CompoundIcons.VisibilityOff(),
-                isChecked = isScreenshotBlocked,
-                onCheckedChange = onScreenshotBlockedChange,
-            )
+
+            TemaSection(R.string.screen_tema_set_privacy)
             HiddenChatsCodeItem(
                 hasCode = hasHiddenChatsCode,
                 onSetCode = onSetHiddenChatsCode,
             )
-            TemaLookItems()
-            // 'App settings' section
-            AppSettingsSection(
-                state = state,
-                onOpenMessageTextSize = onOpenMessageTextSize,
-                onOpenLockScreenSettings = onOpenLockScreenSettings,
-                onOpenMediaSettings = onOpenMediaSettings,
-                onOpenLocationSettings = onOpenLocationSettings,
+            ListItem(
+                content = { Text(stringResource(id = R.string.screen_tema_block_screenshots_title)) },
+                supportingContent = { Text(stringResource(id = R.string.screen_tema_block_screenshots_subtitle)) },
+                leadingContent = temaSettingIcon(CompoundIcons.TakePhoto(), TemaSettingColor.Privacy),
+                trailingContent = ListItemContent.Switch(checked = isScreenshotBlocked),
+                onClick = { onScreenshotBlockedChange(!isScreenshotBlocked) },
             )
-            // General section
-            GeneralSection(
-                state = state,
-                onOpenAbout = onOpenAbout,
-                onOpenAnalytics = onOpenAnalytics,
-                onOpenDeveloperSettings = onOpenDeveloperSettings,
-                onOpenLabs = onOpenLabs,
+            ListItem(
+                content = { Text(stringResource(id = CommonStrings.common_screen_lock)) },
+                leadingContent = temaSettingIcon(CompoundIcons.Lock(), TemaSettingColor.Privacy),
+                onClick = onOpenLockScreenSettings,
             )
-            // TEMA: «Remove this device», «Delete account» and «Emergency wipe» at the very bottom.
+            if (account.showSecureBackup) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.common_encryption)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Shield(), TemaSettingColor.Privacy),
+                    trailingContent = ListItemContent.Badge.takeIf { account.showSecureBackupBadge },
+                    onClick = onSecureBackupClick,
+                )
+            }
+            ListItem(
+                content = { Text(stringResource(id = CommonStrings.common_moderation_and_safety)) },
+                leadingContent = temaSettingIcon(CompoundIcons.Block(), TemaSettingColor.Privacy),
+                onClick = onModerationAndSafetyClick,
+            )
+
+            TemaSection(R.string.screen_tema_set_devices)
+            account.accountManagementUrl?.let { url ->
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.action_manage_account_and_devices)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Devices(), TemaSettingColor.Devices),
+                    trailingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.PopOut())),
+                    onClick = { onManageAccountClick(url) },
+                )
+            }
+            if (account.showLinkNewDevice) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.common_link_new_device)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Link(), TemaSettingColor.Devices),
+                    onClick = onLinkNewDeviceClick,
+                )
+            }
+            ListItem(
+                content = { Text(stringResource(id = CommonStrings.common_media_upload_quality)) },
+                leadingContent = temaSettingIcon(CompoundIcons.Image(), TemaSettingColor.Devices),
+                onClick = onOpenMediaSettings,
+            )
+            if (state.showLocationSettings) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.common_location_sharing)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.LocationPin(), TemaSettingColor.Devices),
+                    onClick = onOpenLocationSettings,
+                )
+            }
+
+            TemaSection(R.string.screen_tema_set_help)
+            if (account.canReportBug) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.common_report_a_problem)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.ChatProblem(), TemaSettingColor.Help),
+                    onClick = onOpenRageShake,
+                )
+            }
+            if (state.showAnalyticsSettings) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.common_analytics)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Chart(), TemaSettingColor.Help),
+                    onClick = onOpenAnalytics,
+                )
+            }
+            if (state.showLabsItem) {
+                ListItem(
+                    content = { Text(stringResource(id = R.string.screen_labs_title)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Labs(), TemaSettingColor.Help),
+                    onClick = onOpenLabs,
+                )
+            }
+            ListItem(
+                content = { Text(stringResource(id = CommonStrings.common_about)) },
+                leadingContent = temaSettingIcon(CompoundIcons.Info(), TemaSettingColor.Help),
+                onClick = onOpenAbout,
+            )
+            AnimatedVisibility(visible = state.showDeveloperSettings) {
+                DeveloperPreferencesView(onOpenDeveloperSettings)
+            }
+
+            // «Remove this device», «Delete account» and «Emergency wipe» at the very bottom, in red.
             HorizontalDivider(
-                thickness = 1.dp,
+                thickness = 8.dp,
                 color = ElementTheme.colors.bgSubtleSecondary,
             )
-            SignOutItems(
-                state = state.preferencesAccountState,
-                onSignOutClick = onSignOutClick,
-                onDeactivateClick = onDeactivateClick,
+            ListItem(
+                content = { Text(stringResource(id = CommonStrings.action_signout)) },
+                leadingContent = temaSettingIcon(CompoundIcons.SignOut(), TemaSettingColor.Danger),
+                style = ListItemStyle.Destructive,
+                onClick = onSignOutClick,
             )
+            if (account.canDeactivateAccount) {
+                ListItem(
+                    content = { Text(stringResource(id = CommonStrings.action_delete_account)) },
+                    leadingContent = temaSettingIcon(CompoundIcons.Delete(), TemaSettingColor.Danger),
+                    style = ListItemStyle.Destructive,
+                    onClick = onDeactivateClick,
+                )
+            }
             EmergencyWipeItem(onConfirm = onEmergencyWipeClick)
             // Version
             Footer(
@@ -411,7 +490,7 @@ private fun EmergencyWipeItem(onConfirm: () -> Unit) {
     ListItem(
         content = { Text(stringResource(id = R.string.screen_tema_wipe_title)) },
         supportingContent = { Text(stringResource(id = R.string.screen_tema_wipe_subtitle)) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Delete())),
+        leadingContent = temaSettingIcon(CompoundIcons.Warning(), TemaSettingColor.Danger),
         style = ListItemStyle.Destructive,
         onClick = { showConfirmation = true },
     )
@@ -441,7 +520,7 @@ private fun HiddenChatsCodeItem(
         supportingContent = {
             Text(stringResource(id = if (hasCode) R.string.screen_tema_hidden_chats_on else R.string.screen_tema_hidden_chats_off))
         },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.VisibilityOff())),
+        leadingContent = temaSettingIcon(CompoundIcons.VisibilityOff(), TemaSettingColor.Privacy),
         onClick = { showDialog = true },
     )
     if (showDialog) {
@@ -468,13 +547,13 @@ private fun TemaLookItems() {
     ListItem(
         content = { Text(stringResource(id = R.string.screen_tema_look_title)) },
         supportingContent = { Text(TemaLook.accent.name) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Theme())),
+        leadingContent = temaSettingIcon(CompoundIcons.Theme(), TemaSettingColor.Look),
         onClick = { dialog = "look" },
     )
     ListItem(
         content = { Text(stringResource(id = R.string.screen_tema_wallpaper_title)) },
         supportingContent = { Text(TemaLook.wallpapers[TemaLook.wallpaperIndex].name) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Image())),
+        leadingContent = temaSettingIcon(CompoundIcons.Image(), TemaSettingColor.Look),
         onClick = { dialog = "wallpaper" },
     )
     when (dialog) {
@@ -490,4 +569,19 @@ private fun TemaLookItems() {
             onDismissRequest = { dialog = null },
         )
     }
+}
+
+/** TEMA: a small grey section title in the settings list. */
+@Composable
+private fun TemaSection(title: Int) {
+    HorizontalDivider(
+        thickness = 8.dp,
+        color = ElementTheme.colors.bgSubtleSecondary,
+    )
+    Text(
+        text = stringResource(id = title),
+        style = ElementTheme.typography.fontBodySmMedium,
+        color = ElementTheme.colors.textSecondary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+    )
 }
