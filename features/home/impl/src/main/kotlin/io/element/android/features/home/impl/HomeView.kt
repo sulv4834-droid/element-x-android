@@ -209,7 +209,8 @@ private fun HomeScaffold(
     Scaffold(
         modifier = modifier,
         topBar = {
-            HomeTopBar(
+            // TEMA: the planner of the «Задачи» tab has its own header.
+            if (state.currentHomeNavigationBarItem != HomeNavigationBarItem.Tasks) HomeTopBar(
                 selectedNavigationItem = state.currentHomeNavigationBarItem,
                 currentUserAndNeighbors = state.currentUserAndNeighbors,
                 showAvatarIndicator = state.showAvatarIndicator,
@@ -247,10 +248,9 @@ private fun HomeScaffold(
                 modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
                 currentHomeNavigationBarItem = state.currentHomeNavigationBarItem,
                 totalUnreadCount = state.totalUnreadCount.toInt(),
-                showStartChatButton = state.currentHomeNavigationBarItem == HomeNavigationBarItem.Chats ||
-                    state.currentHomeNavigationBarItem == HomeNavigationBarItem.Tasks,
-                // TEMA: on the «Задачи» tab, «+» adds a personal task.
-                onStartChatClick = if (state.currentHomeNavigationBarItem == HomeNavigationBarItem.Tasks) LocalHomeTasksAdd.current else onStartChatClick,
+                // TEMA: the planner of the «Задачи» tab has its own «+».
+                showStartChatButton = state.currentHomeNavigationBarItem == HomeNavigationBarItem.Chats,
+                onStartChatClick = onStartChatClick,
                 onItemClick = { item ->
                     when {
                         item == HomeNavigationBarItem.You -> onOpenSettings()
@@ -348,10 +348,9 @@ private fun HomeScaffold(
 val LocalHomeCallsContent = staticCompositionLocalOf<@Composable (Modifier) -> Unit> { {} }
 
 /**
- * TEMA: the content of the tasks tab, and what its «+» does, provided by the node so that this view stays stateless.
+ * TEMA: the content of the tasks tab, provided by the node so that this view stays stateless.
  */
 val LocalHomeTasksContent = staticCompositionLocalOf<@Composable (Modifier) -> Unit> { {} }
-val LocalHomeTasksAdd = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * The content of the stories tab, provided by the node so that this view stays stateless.

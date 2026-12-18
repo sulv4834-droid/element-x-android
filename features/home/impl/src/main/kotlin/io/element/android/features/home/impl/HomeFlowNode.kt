@@ -14,6 +14,11 @@ import io.element.android.libraries.preferences.api.store.DisappearingMessagesSt
 import android.app.Activity
 import android.os.Parcelable
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import io.element.android.libraries.preferences.api.store.CallHistoryStore
 import io.element.android.features.preferences.impl.callhistory.CallHistoryList
@@ -22,7 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -227,17 +231,16 @@ class HomeFlowNode(
                 loadingJoinedRoomJob.value = AsyncData.Loading(job)
             }
 
-            var addingTask by remember { mutableStateOf(false) }
             CompositionLocalProvider(
                 LocalHomeTasksContent provides { modifier ->
-                    io.element.android.libraries.matrix.ui.tema.TemaTasksTab(
+                    // TEMA: Temur's planner; its own bottom bar sits above the app's floating bar.
+                    io.element.android.libraries.matrix.ui.tema.TemaPlannerTab(
                         client = matrixClient,
-                        adding = addingTask,
-                        onAddingChange = { addingTask = it },
-                        modifier = modifier,
+                        modifier = modifier
+                            .windowInsetsPadding(WindowInsets.navigationBars)
+                            .padding(bottom = 84.dp),
                     )
                 },
-                LocalHomeTasksAdd provides { addingTask = true },
                 LocalHomeStoriesContent provides { modifier ->
                     TemaStoriesTab(
                         client = matrixClient,
