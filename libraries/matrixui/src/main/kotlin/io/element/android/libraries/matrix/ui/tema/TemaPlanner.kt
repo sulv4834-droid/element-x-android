@@ -75,6 +75,13 @@ fun TemaPlannerTab(
         factory = { ctx ->
             WebView(ctx).apply {
                 holder[0] = this
+                // The planner lays itself out with 100vh / 100dvh: the WebView must fill the tab, or the viewport height
+                // is that of the content and the bottom bar, the week and the dialogs collapse to the top.
+                layoutParams = android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+                settings.textZoom = 100
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.allowFileAccess = false
