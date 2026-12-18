@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tema_wg_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/tema_wg_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/tema_wg_bg" android:contentDescription="@null"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/tema_wg_cal" android:layout_width="36dp" android:layout_height="36dp" android:padding="6dp" android:src="@drawable/tema_wg_cal" android:contentDescription="@string/screen_tema_widget_today"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <ImageView android:id="@+id/tema_wg_prev" android:layout_width="32dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/tema_wg_prev" android:contentDescription="@string/screen_tema_widget_prev"/>
+            <TextView android:id="@+id/tema_wg_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold"/>
+            <ImageView android:id="@+id/tema_wg_next" android:layout_width="32dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/tema_wg_next" android:contentDescription="@string/screen_tema_widget_next"/>
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <ImageView android:id="@+id/tema_wg_add" android:layout_width="40dp" android:layout_height="40dp" android:padding="6dp" android:src="@drawable/tema_wg_plus" android:contentDescription="@string/screen_tema_widget_add"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/tema_wg_day0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num0" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot0" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num1" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot1" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num2" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot2" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num3" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot3" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num4" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot4" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num5" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot5" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/tema_wg_day6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_dow6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"/>
+                <TextView android:id="@+id/tema_wg_num6" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginTop="2dp" android:gravity="center" android:textSize="16sp"/>
+                <ImageView android:id="@+id/tema_wg_dot6" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="2dp" android:src="@drawable/tema_wg_dot" android:contentDescription="@null"/>
+            </LinearLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/tema_wg_line" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="4dp" android:background="#4D8E8E99" android:contentDescription="@null"/>
+        <LinearLayout android:id="@+id/tema_wg_row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box0" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title0" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc0" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when0" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tema_wg_row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box1" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when1" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tema_wg_row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box2" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title2" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc2" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when2" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tema_wg_row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box3" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title3" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc3" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when3" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tema_wg_row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box4" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title4" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc4" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when4" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tema_wg_row5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/tema_wg_row" android:orientation="horizontal" android:paddingStart="4dp" android:paddingTop="6dp" android:paddingEnd="4dp" android:paddingBottom="6dp" android:visibility="gone">
+            <ImageView android:id="@+id/tema_wg_box5" android:layout_width="26dp" android:layout_height="26dp" android:padding="1dp" android:src="@drawable/tema_wg_box" android:contentDescription="@string/screen_tema_widget_tick"/>
+            <LinearLayout android:id="@+id/tema_wg_text5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/tema_wg_title5" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:textSize="16sp"/>
+                <TextView android:id="@+id/tema_wg_desc5" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textSize="13sp"/>
+                <TextView android:id="@+id/tema_wg_when5" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:textColor="#FF7CA7FF" android:textSize="13sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/tema_wg_more" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="42dp" android:paddingTop="4dp" android:textSize="13sp" android:visibility="gone"/>
+        <TextView android:id="@+id/tema_wg_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="18dp" android:paddingBottom="10dp" android:textSize="14sp" android:visibility="gone"/>
+    </LinearLayout>
+</FrameLayout>

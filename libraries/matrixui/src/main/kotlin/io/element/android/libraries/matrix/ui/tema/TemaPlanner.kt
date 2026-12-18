@@ -67,6 +67,15 @@ fun TemaPlannerTab(
             holder[0]?.evaluateJavascript("window.widgetResume&&window.widgetResume()", null)
         }
     }
+    // A tap on the widget («+», a task, a day) while the planner is already open.
+    val widgetRoute by TemaWidgetRoute.pending.collectAsState()
+    LaunchedEffect(widgetRoute) {
+        if (widgetRoute != null) holder[0]?.evaluateJavascript("window.widgetOpen&&window.widgetOpen()", null)
+    }
+    // A task ticked on the widget while the planner is open.
+    LaunchedEffect(Unit) {
+        TemaPlannerData.changes.collect { holder[0]?.evaluateJavascript("window.widgetResume&&window.widgetResume()", null) }
+    }
     DisposableEffect(Unit) {
         onDispose { holder[0]?.destroy() }
     }
@@ -94,6 +103,13 @@ fun TemaPlannerTab(
                 }
                 webChromeClient = object : WebChromeClient() {
                     override fun onJsPrompt(view: WebView, url: String?, message: String?, defaultValue: String?, result: JsPromptResult): Boolean {
+                        if (message == "widgetIme") {
+                            // «+» on the widget: the new task's title gets the keyboard at once.
+                            val imm = view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                            view.requestFocus()
+                            result.confirm(if (imm?.showSoftInput(view, 0) == true) "ok" else "")
+                            return true
+                        }
                         if (message == "hideKeyboard") {
                             // The planner asks for it when no field has the focus any more (after «✓» on the keyboard).
                             val imm = view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
@@ -164,9 +180,11 @@ private data class PlannerChange(val taskId: String, val title: String, val date
  */
 private class PlannerStore(context: Context, sessionId: String) {
     private val appContext = context.applicationContext
-    private val name = "tema_planner_" + sessionId.hashCode()
+    private val name = TemaPlannerData.storeName(sessionId)
     private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
-    private val db: JSONObject = runCatching { JSONObject(prefs.getString(DB, null) ?: "{}") }.getOrElse { JSONObject() }
+    private var db: JSONObject = readDb()
+
+    private fun readDb(): JSONObject = runCatching { JSONObject(prefs.getString(DB, null) ?: "{}") }.getOrElse { JSONObject() }
     private val signatures: JSONObject = runCatching { JSONObject(prefs.getString(SIGS, null) ?: "{}") }.getOrElse { JSONObject() }
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -178,6 +196,7 @@ private class PlannerStore(context: Context, sessionId: String) {
     private fun persist() {
         prefs.edit().putString(DB, db.toString()).putString(SIGS, signatures.toString()).commit()
         TemaPlannerReminders.reschedule(appContext, name, db)
+        TemaTasksWidget.updateAll(appContext)
     }
 
     private fun key(task: TemaTask) = CHAT_PREFIX + task.id
@@ -222,7 +241,19 @@ private class PlannerStore(context: Context, sessionId: String) {
     @Synchronized
     fun handle(context: Context, command: String, data: String, isLight: Boolean, onChatChange: (List<PlannerChange>) -> Unit): String {
         val result = when {
-            command == "all" -> db.toString()
+            command == "all" -> {
+                // The widget may have ticked something since: read the phone's copy again.
+                db = readDb()
+                val changes = chatChanges()
+                if (changes.isNotEmpty()) mainHandler.post { onChatChange(changes) }
+                db.toString()
+            }
+            command == "widgetRoute" -> TemaWidgetRoute.take().orEmpty()
+            command == "widgetOptions" -> TemaTasksWidget.options(context).toString()
+            command == "saveWidgetOptions" -> {
+                TemaTasksWidget.saveOptions(context, data)
+                "ok"
+            }
             command.startsWith("put/") -> {
                 db.put(command.removePrefix("put/"), data)
                 "ok"
@@ -233,7 +264,7 @@ private class PlannerStore(context: Context, sessionId: String) {
             }
             command.startsWith("bak/") -> "ok"
             command == "finishTask" || command == "restoreTask" -> {
-                finish(data, command == "finishTask")
+                TemaPlannerData.finish(db, data, command == "finishTask")
                 "ok"
             }
             command == "reschedule" || command == "movePlan" -> {
@@ -277,8 +308,48 @@ private class PlannerStore(context: Context, sessionId: String) {
         return result
     }
 
+    /** The chat tasks whose title, date, time, tick or 🔥 was changed in the planner. */
+    private fun chatChanges(): List<PlannerChange> {
+        val changes = mutableListOf<PlannerChange>()
+        db.keys().forEach { k ->
+            if (!k.startsWith(CHAT_PREFIX)) return@forEach
+            val taskId = k.removePrefix(CHAT_PREFIX)
+            val record = runCatching { JSONObject(db.getString(k)) }.getOrNull() ?: return@forEach
+            val title = record.optString("title")
+            val date = record.optString("date").ifEmpty { null }
+            val time = record.optString("time").ifEmpty { null }
+            val done = record.optBoolean("done")
+            val important = record.optBoolean("important")
+            val sig = signature(title, date, time, done, important)
+            if (signatures.optString(taskId) != sig) {
+                signatures.put(taskId, sig)
+                changes += PlannerChange(taskId, title, date, time, done, important)
+            }
+        }
+        if (changes.isNotEmpty()) persist()
+        return changes
+    }
+
+    companion object {
+        private const val DB = "db"
+        private const val SIGS = "sigs"
+        private const val APPEARANCE = "appearance"
+        private const val CHAT_PREFIX = "task-tm"
+        private val READ_ONLY = setOf(
+            "soundSettings", "doneTone", "soundTitle", "soundImportAvailable",
+        )
+    }
+}
+
+/** The planner's data on this phone, shared by its tab, its reminders and the Home screen widget. */
+internal object TemaPlannerData {
+    /** Ticks or unticks in [db] (from the widget) are announced here, so an open planner reloads. */
+    val changes = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    fun storeName(sessionId: String) = "tema_planner_" + sessionId.hashCode()
+
     /** Ticks a task; a repeating one moves to its next date instead, until its last date. */
-    private fun finish(id: String, done: Boolean) {
+    fun finish(db: JSONObject, id: String, done: Boolean) {
         val task = JSONObject(db.getString(id))
         val date = task.optString("date")
         if (done && task.optString("repeatUnit").isNotEmpty() && date.isNotEmpty()) {
@@ -337,35 +408,4 @@ private class PlannerStore(context: Context, sessionId: String) {
         }
     }
 
-    /** The chat tasks whose title, date, time, tick or 🔥 was changed in the planner. */
-    private fun chatChanges(): List<PlannerChange> {
-        val changes = mutableListOf<PlannerChange>()
-        db.keys().forEach { k ->
-            if (!k.startsWith(CHAT_PREFIX)) return@forEach
-            val taskId = k.removePrefix(CHAT_PREFIX)
-            val record = runCatching { JSONObject(db.getString(k)) }.getOrNull() ?: return@forEach
-            val title = record.optString("title")
-            val date = record.optString("date").ifEmpty { null }
-            val time = record.optString("time").ifEmpty { null }
-            val done = record.optBoolean("done")
-            val important = record.optBoolean("important")
-            val sig = signature(title, date, time, done, important)
-            if (signatures.optString(taskId) != sig) {
-                signatures.put(taskId, sig)
-                changes += PlannerChange(taskId, title, date, time, done, important)
-            }
-        }
-        if (changes.isNotEmpty()) persist()
-        return changes
-    }
-
-    companion object {
-        private const val DB = "db"
-        private const val SIGS = "sigs"
-        private const val APPEARANCE = "appearance"
-        private const val CHAT_PREFIX = "task-tm"
-        private val READ_ONLY = setOf(
-            "widgetOptions", "soundSettings", "widgetRoute", "doneTone", "soundTitle", "soundImportAvailable", "widgetIme",
-        )
-    }
 }

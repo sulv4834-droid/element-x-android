@@ -22,5 +22,17 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- TEMA: the «Задачи» widget of the Home screen. -->
+        <receiver
+            android:name="io.element.android.libraries.matrix.ui.tema.TemaTasksWidget"
+            android:exported="true"
+            android:label="@string/screen_tema_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tema_tasks_widget_info" />
+        </receiver>
     </application>
 </manifest>

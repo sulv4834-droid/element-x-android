@@ -43,4 +43,14 @@
   <string name="screen_tema_task_unpinned">"Задача откреплена от чата"</string>
   <string name="screen_tema_task_pinned">"Задача закреплена в чате"</string>
   <string name="screen_tema_task_reopened">"Задача снова в работе"</string>
+  <string name="screen_tema_widget_label">"Задачи TEMA"</string>
+  <string name="screen_tema_widget_description">"Ваши задачи на неделю"</string>
+  <string name="screen_tema_widget_tick">"Выполнить"</string>
+  <string name="screen_tema_widget_today">"Сегодня"</string>
+  <string name="screen_tema_widget_prev">"Прошлая неделя"</string>
+  <string name="screen_tema_widget_next">"Следующая неделя"</string>
+  <string name="screen_tema_widget_add">"Новая задача"</string>
+  <string name="screen_tema_widget_empty">"На этот день задач нет"</string>
+  <string name="screen_tema_widget_open">"Откройте TEMA → «Задачи» один раз, чтобы здесь появились задачи"</string>
+  <string name="screen_tema_widget_more">"Ещё %1$d"</string>
 </resources>

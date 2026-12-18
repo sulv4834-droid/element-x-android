@@ -55,6 +55,8 @@ class MainActivity : NodeActivity() {
         Timber.tag(loggerTag.value).d("onCreate, with savedInstanceState: ${savedInstanceState != null}")
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        // TEMA: a tap on the «Задачи» widget opens that tab.
+        io.element.android.libraries.matrix.ui.tema.TemaWidgetRoute.consume(intent)
         appBindings = bindings()
         setupLockManagement(appBindings.lockScreenService(), appBindings.lockScreenEntryPoint())
         enableEdgeToEdge()
@@ -153,6 +155,7 @@ class MainActivity : NodeActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Timber.tag(loggerTag.value).d("onNewIntent")
+        io.element.android.libraries.matrix.ui.tema.TemaWidgetRoute.consume(intent)
         // If the mainNode is not init yet, keep the intent for later.
         // It can happen when the activity is killed by the system. The methods are called in this order :
         // onCreate(savedInstanceState=true) -> onNewIntent -> onResume -> onMainNodeInit

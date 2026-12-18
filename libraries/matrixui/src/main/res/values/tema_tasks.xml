@@ -43,4 +43,14 @@
   <string name="screen_tema_task_unpinned">"Task unpinned from the chat"</string>
   <string name="screen_tema_task_pinned">"Task pinned in the chat"</string>
   <string name="screen_tema_task_reopened">"Task is open again"</string>
+  <string name="screen_tema_widget_label">"TEMA tasks"</string>
+  <string name="screen_tema_widget_description">"Your tasks for the week"</string>
+  <string name="screen_tema_widget_tick">"Mark as done"</string>
+  <string name="screen_tema_widget_today">"Today"</string>
+  <string name="screen_tema_widget_prev">"Previous week"</string>
+  <string name="screen_tema_widget_next">"Next week"</string>
+  <string name="screen_tema_widget_add">"New task"</string>
+  <string name="screen_tema_widget_empty">"No tasks for this day"</string>
+  <string name="screen_tema_widget_open">"Open TEMA → Tasks once to show your tasks"</string>
+  <string name="screen_tema_widget_more">"+%1$d more"</string>
 </resources>

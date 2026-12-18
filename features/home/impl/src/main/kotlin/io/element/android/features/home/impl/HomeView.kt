@@ -40,6 +40,9 @@ import androidx.compose.material3.FabPosition
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -206,6 +209,13 @@ private fun HomeScaffold(
 
     val roomsLazyListState = rememberLazyListState()
 
+    // TEMA: a tap on the «Задачи» widget opens that tab (the planner then opens the day or the task).
+    val widgetRoute by io.element.android.libraries.matrix.ui.tema.TemaWidgetRoute.pending.collectAsState()
+    LaunchedEffect(widgetRoute) {
+        if (widgetRoute != null && state.currentHomeNavigationBarItem != HomeNavigationBarItem.Tasks) {
+            state.eventSink(HomeEvent.SelectHomeNavigationBarItem(HomeNavigationBarItem.Tasks))
+        }
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
