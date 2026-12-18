@@ -9,6 +9,8 @@
 
     <!-- TEMA planner: reminders of its tasks at the exact minute, and again after the phone restarts. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Android 13+: reminders the user set are on time without a separate permission screen. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application>

@@ -149,6 +149,26 @@ object TemaScheduledSender {
             .setInputData(workDataOf(TemaReminderWorker.SESSION_ID_PARAM to item.sessionId))
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork("tema-scheduled-${item.id}", ExistingWorkPolicy.KEEP, request)
+        // The background job alone can come many minutes late when the phone sleeps: an exact alarm wakes it on the minute.
+        bookAlarm(context, item)
+    }
+
+    @android.annotation.SuppressLint("ScheduleExactAlarm")
+    private fun bookAlarm(context: Context, item: ScheduledMessage) {
+        if (item.atMillis <= System.currentTimeMillis()) return
+        val alarmManager = context.getSystemService(android.app.AlarmManager::class.java) ?: return
+        val intent = Intent(context, TemaReminderAlarmReceiver::class.java)
+            .putExtra(TemaReminderWorker.SESSION_ID_PARAM, item.sessionId)
+            .putExtra(TemaReminderAlarmReceiver.EXTRA_ID, item.id)
+        val pending = PendingIntent.getBroadcast(context, item.id.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        runCatching {
+            val exact = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+            if (exact) {
+                alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, item.atMillis, pending)
+            } else {
+                alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, item.atMillis, pending)
+            }
+        }.onFailure { Timber.w(it, "Scheduled messages: alarm not booked") }
     }
 
     /** Returns false if something due could not be sent yet (it will be retried). */
