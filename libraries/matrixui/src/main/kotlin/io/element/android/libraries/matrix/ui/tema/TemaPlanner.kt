@@ -280,26 +280,61 @@ private class PlannerStore(context: Context, sessionId: String) {
     /** Ticks a task; a repeating one moves to its next date instead, until its last date. */
     private fun finish(id: String, done: Boolean) {
         val task = JSONObject(db.getString(id))
-        val unit = task.optString("repeatUnit")
         val date = task.optString("date")
-        if (done && unit.isNotEmpty() && date.isNotEmpty()) {
-            val every = task.optInt("repeatEvery", 1).coerceAtLeast(1)
-            val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            val calendar = Calendar.getInstance().apply { time = format.parse(date) ?: return@apply }
-            when (unit) {
-                "day" -> calendar.add(Calendar.DAY_OF_YEAR, every)
-                "week" -> calendar.add(Calendar.DAY_OF_YEAR, 7 * every)
-                "month" -> calendar.add(Calendar.MONTH, every)
-                else -> calendar.add(Calendar.YEAR, every)
-            }
-            val next = format.format(calendar.time)
+        if (done && task.optString("repeatUnit").isNotEmpty() && date.isNotEmpty()) {
+            val next = nextDate(task, date)
             val until = task.optString("repeatUntil")
-            if (until.isEmpty() || next <= until) {
+            if (next != null && (until.isEmpty() || next <= until)) {
                 db.put(id, task.put("date", next).toString())
                 return
             }
         }
         db.put(id, task.put("done", done).toString())
+    }
+
+    /**
+     * The next day of a repeating task after [date], as Temur's app counts it: every N days; every N weeks on the chosen
+     * weekdays ("024" = пн, ср, пт); every N months or years on the day of its first date (the 31st becomes the 30th…).
+     */
+    private fun nextDate(task: JSONObject, date: String): String? {
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+        val current = runCatching { format.parse(date) }.getOrNull() ?: return null
+        val anchor = runCatching { format.parse(task.optString("repeatAnchor").ifEmpty { date }) }.getOrNull() ?: current
+        val every = task.optInt("repeatEvery", 1).coerceAtLeast(1)
+        val calendar = Calendar.getInstance()
+        fun day(c: Calendar) = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7 // 0 = Monday
+        return when (task.optString("repeatUnit")) {
+            "day" -> {
+                calendar.time = current
+                calendar.add(Calendar.DAY_OF_YEAR, every)
+                format.format(calendar.time)
+            }
+            "week" -> {
+                calendar.time = anchor
+                val anchorMonday = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -day(this)) }
+                val days = task.optString("repeatDays").mapNotNull { it.digitToIntOrNull() }.toSet().ifEmpty { setOf(day(calendar)) }
+                calendar.time = current
+                repeat(7 * every + 7) {
+                    calendar.add(Calendar.DAY_OF_YEAR, 1)
+                    val monday = (calendar.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -day(this)) }
+                    val weeks = Math.round((monday.timeInMillis - anchorMonday.timeInMillis) / (7 * 86_400_000.0))
+                    if (weeks % every == 0L && day(calendar) in days) return format.format(calendar.time)
+                }
+                null
+            }
+            "month", "year" -> {
+                val field = if (task.optString("repeatUnit") == "month") Calendar.MONTH else Calendar.YEAR
+                var step = every
+                while (step < 12_000) {
+                    calendar.time = anchor
+                    calendar.add(field, step)
+                    if (calendar.time.after(current)) return format.format(calendar.time)
+                    step += every
+                }
+                null
+            }
+            else -> null
+        }
     }
 
     /** The chat tasks whose title, date, time, tick or 🔥 was changed in the planner. */
