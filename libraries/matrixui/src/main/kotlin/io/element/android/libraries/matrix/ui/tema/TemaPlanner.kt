@@ -94,6 +94,13 @@ fun TemaPlannerTab(
                 }
                 webChromeClient = object : WebChromeClient() {
                     override fun onJsPrompt(view: WebView, url: String?, message: String?, defaultValue: String?, result: JsPromptResult): Boolean {
+                        if (message == "hideKeyboard") {
+                            // The planner asks for it when no field has the focus any more (after «✓» on the keyboard).
+                            val imm = view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                            imm?.hideSoftInputFromWindow(view.windowToken, 0)
+                            result.confirm("ok")
+                            return true
+                        }
                         val answer = runCatching {
                             store.handle(view.context, message.orEmpty(), defaultValue.orEmpty(), isLight) { changed ->
                                 syncBack(scope, client, me, changed)
@@ -136,6 +143,18 @@ private fun openLink(context: Context, url: String) {
     }
 }
 
+/** Opens the phone's settings for notifications or exact alarms («Уведомления» in the planner's menu). */
+private fun openPermissionSettings(context: Context, kind: String) {
+    val intent = when {
+        kind == "exact" && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+            Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+        kind == "overlay" -> Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))
+        else -> Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
 /** What changed in the planner for a task that came from a chat. */
 private data class PlannerChange(val taskId: String, val title: String, val date: String?, val time: String?, val done: Boolean, val important: Boolean)
 
@@ -144,13 +163,21 @@ private data class PlannerChange(val taskId: String, val title: String, val date
  * Kept on this phone in shared preferences, one entry per session.
  */
 private class PlannerStore(context: Context, sessionId: String) {
-    private val prefs = context.getSharedPreferences("tema_planner_" + sessionId.hashCode(), Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val name = "tema_planner_" + sessionId.hashCode()
+    private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
     private val db: JSONObject = runCatching { JSONObject(prefs.getString(DB, null) ?: "{}") }.getOrElse { JSONObject() }
     private val signatures: JSONObject = runCatching { JSONObject(prefs.getString(SIGS, null) ?: "{}") }.getOrElse { JSONObject() }
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    init {
+        TemaPlannerReminders.registerStore(appContext, name)
+        TemaPlannerReminders.reschedule(appContext, name, db)
+    }
+
     private fun persist() {
-        prefs.edit().putString(DB, db.toString()).putString(SIGS, signatures.toString()).apply()
+        prefs.edit().putString(DB, db.toString()).putString(SIGS, signatures.toString()).commit()
+        TemaPlannerReminders.reschedule(appContext, name, db)
     }
 
     private fun key(task: TemaTask) = CHAT_PREFIX + task.id
@@ -169,6 +196,8 @@ private class PlannerStore(context: Context, sessionId: String) {
             val record = db.optString(k).takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }
                 ?: JSONObject()
                     .put("created", System.currentTimeMillis())
+                    // The chat already brings «ВЫПОЛНИТЕ ЗАДАЧУ:» for it; the planner adds no reminder of its own.
+                    .put("leads", "off")
                     .put("body", buildString {
                         append(task.descPlain())
                         if (task.roomId != null) {
@@ -213,6 +242,15 @@ private class PlannerStore(context: Context, sessionId: String) {
                 "ok"
             }
             command == "resolvedTheme" -> if (isLight) "light" else "dark"
+            command == "reminderStatus" -> JSONObject()
+                .put("notify", androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled())
+                .put("exact", TemaPlannerReminders.canScheduleExact(context))
+                .put("overlay", false)
+                .toString()
+            command == "reminderPermission" -> {
+                openPermissionSettings(context, data)
+                "ok"
+            }
             command == "getAppearance" -> prefs.getString(APPEARANCE, "").orEmpty()
             command == "saveAppearance" -> {
                 prefs.edit().putString(APPEARANCE, data).apply()
@@ -292,7 +330,7 @@ private class PlannerStore(context: Context, sessionId: String) {
         private const val APPEARANCE = "appearance"
         private const val CHAT_PREFIX = "task-tm"
         private val READ_ONLY = setOf(
-            "widgetOptions", "soundSettings", "reminderStatus", "widgetRoute", "doneTone", "soundTitle", "soundImportAvailable", "widgetIme",
+            "widgetOptions", "soundSettings", "widgetRoute", "doneTone", "soundTitle", "soundImportAvailable", "widgetIme",
         )
     }
 }

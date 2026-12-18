@@ -350,7 +350,7 @@ body[data-column-ink] .stageLane :is(.stageHead,.stageCount,.stageAdd,.completeH
 #taskMore #togglePlan[aria-pressed=true] { background:var(--bluewash); }
 #planBadge { display:inline-flex; align-items:center; gap:4px; margin-left:auto; font-size:12px; font-weight:650; white-space:nowrap; color:var(--accent); }
 #planBadge svg, #taskMore .calFoot svg { width:15px; height:15px; }
-#openBackup{display:none!important}</style></head><body>
+#openBackup{display:none!important}label[for=doneTone],#chooseSound,#importSound,#permitOverlay,#permitOverlay+p,#testOverlay,#overlayResult,#openWidgetOptions{display:none!important}</style></head><body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 <symbol id="day" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M4 10h16m-11 6 2 2 4-4"/></symbol>
@@ -2865,4 +2865,12 @@ window.leaveNotebook=()=>{if(!save())return false;closeNote();return true;};
   };
   el('Cancel').onclick=()=>{el('Input').value='';run('cancel');};
 })();
-</script></body></html>
+</script><script>
+/* TEMA: when no field has the focus any more (after «✓» on the keyboard), the keyboard goes away. */
+(function(){
+ const editable=el=>!!el&&(el.isContentEditable||(el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select')));
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!editable(document.activeElement))window.prompt('hideKeyboard','')},80),true);
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches&&e.target.matches('input'))setTimeout(()=>{const a=document.activeElement;if(a===e.target)a.blur();window.prompt('hideKeyboard','')},120)});
+})();
+</script>
+</body></html>

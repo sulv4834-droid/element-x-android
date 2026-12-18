@@ -27,6 +27,7 @@ setupDependencyInjection(generateNodeFactories = false)
 
 dependencies {
     implementation(projects.libraries.di)
+    implementation(libs.androidx.corektx)
     implementation(projects.libraries.architecture)
     implementation(projects.libraries.androidutils)
     implementation(projects.libraries.matrix.api)
