@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
@@ -226,7 +227,17 @@ class HomeFlowNode(
                 loadingJoinedRoomJob.value = AsyncData.Loading(job)
             }
 
+            var addingTask by remember { mutableStateOf(false) }
             CompositionLocalProvider(
+                LocalHomeTasksContent provides { modifier ->
+                    io.element.android.libraries.matrix.ui.tema.TemaTasksTab(
+                        client = matrixClient,
+                        adding = addingTask,
+                        onAddingChange = { addingTask = it },
+                        modifier = modifier,
+                    )
+                },
+                LocalHomeTasksAdd provides { addingTask = true },
                 LocalHomeStoriesContent provides { modifier ->
                     TemaStoriesTab(
                         client = matrixClient,

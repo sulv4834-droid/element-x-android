@@ -183,6 +183,10 @@ private fun AttachmentSourcePickerMenu(
             onCreatePollClick()
         }
         MenuRow(CompoundIcons.Notifications(), R.string.screen_tema_attach_later) { dismissThen(extras.onScheduleClick) }
+        // TEMA: a task for the other person, only in a 1:1 chat.
+        if (extras.isDm) {
+            MenuRow(CompoundIcons.CheckCircle(), io.element.android.libraries.matrix.ui.R.string.screen_tema_task_attach) { dismissThen(extras.onTaskClick) }
+        }
         // TEMA: quick replies open in their own sheet: folders → replies, with editing behind the gear.
         MenuRow(CompoundIcons.ListBulleted(), R.string.screen_tema_attach_quick) { dismissThen(extras.onQuickRepliesClick) }
         Spacer(Modifier.height(8.dp))

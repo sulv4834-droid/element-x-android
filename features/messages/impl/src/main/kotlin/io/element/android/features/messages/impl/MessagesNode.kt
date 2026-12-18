@@ -122,6 +122,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import io.element.android.libraries.matrix.api.tema.TemaTask
+import io.element.android.libraries.matrix.api.tema.TemaTasks
+import io.element.android.libraries.matrix.ui.tema.TemaTaskSheet
+import io.element.android.libraries.matrix.ui.tema.pinnedIn
+import io.element.android.libraries.matrix.ui.R as TaskR
 
 private const val SPOILER_PREFIX = "tema-spoiler:"
 
@@ -362,10 +367,34 @@ class MessagesNode(
         val highlights by remember { chatToolsStore.highlightsFlow(room.roomId.value) }.collectAsState(initial = emptyList())
         val allScheduled by remember { chatToolsStore.scheduledFlow() }.collectAsState(initial = emptyList())
         val reminders = remember(allScheduled) {
-            allScheduled.filter { it.roomId == room.roomId.value && it.sessionId == room.sessionId.value }.sortedBy { it.atMillis }
+            allScheduled.filter {
+                it.roomId == room.roomId.value && it.sessionId == room.sessionId.value && !it.id.startsWith(TemaTasks.SCHEDULE_PREFIX)
+            }.sortedBy { it.atMillis }
         }
         val highlightRequest by TemaHighlightRequests.request.collectAsState()
         val toolsScope = rememberCoroutineScope()
+        // TEMA tasks: only in a 1:1 chat; kept in the room state, so both people see the same pinned tasks.
+        val myUserId = matrixClient.sessionId.value
+        val isDmChat = room.isDm()
+        val allTasks by remember { TemaTasks.flow(myUserId) }.collectAsState(initial = TemaTasks.current(myUserId))
+        val chatTasks = remember(allTasks) { if (isDmChat) allTasks.pinnedIn(room.roomId.value) else emptyList() }
+        var dmMember by remember { mutableStateOf<io.element.android.libraries.matrix.api.room.RoomMember?>(null) }
+        var taskSheetOpen by remember { mutableStateOf(false) }
+        var openedTask by remember { mutableStateOf<TemaTask?>(null) }
+        LaunchedEffect(room.roomId) {
+            if (room.isDm()) {
+                dmMember = room.getDirectRoomMember()
+                TemaTasks.refreshRoom(matrixClient, room.roomId.value)
+            }
+        }
+        val otherName = dmMember?.displayName ?: dmMember?.userId?.value.orEmpty()
+        fun saveTask(task: TemaTask, okText: Int?) {
+            toolsScope.launch {
+                TemaTasks.save(matrixClient, task)
+                    .onSuccess { okText?.let { Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show() } }
+                    .onFailure { Toast.makeText(context, context.getString(TaskR.string.screen_tema_task_failed), Toast.LENGTH_LONG).show() }
+            }
+        }
         val disappearingTimers by remember { disappearingMessagesStore.timersFlow() }.collectAsState(initial = emptyMap())
         val disappearingSeconds = disappearingTimers[room.roomId.value]
         LaunchedEffect(disappearingSeconds) { TemaDisappearing.lifetimeSeconds.value = disappearingSeconds }
@@ -401,6 +430,19 @@ class MessagesNode(
                 showSchedule = true
             },
             onQuickRepliesClick = { showQuickReplies = true },
+            isDm = isDmChat,
+            onTaskClick = {
+                openedTask = null
+                taskSheetOpen = true
+            },
+            tasks = chatTasks,
+            myUserId = myUserId,
+            taskOtherName = otherName,
+            onOpenTask = { task ->
+                openedTask = task
+                taskSheetOpen = true
+            },
+            onUnpinTask = { task -> saveTask(task.copy(pinned = false), TaskR.string.screen_tema_task_unpinned) },
             onCancelReminder = { id ->
                 toolsScope.launch { chatToolsStore.removeScheduled(id) }
                 Toast.makeText(context, context.getString(R.string.screen_tema_reminder_cancelled), Toast.LENGTH_SHORT).show()
@@ -471,6 +513,79 @@ class MessagesNode(
                 onDismiss = {
                     showSchedule = false
                     editingReminder = null
+                },
+            )
+        }
+        if (taskSheetOpen) {
+            val task = openedTask
+            TemaTaskSheet(
+                task = task,
+                subtitle = when {
+                    task == null -> context.getString(TaskR.string.screen_tema_task_for, otherName)
+                    task.from == myUserId -> context.getString(TaskR.string.screen_tema_task_by_me, otherName)
+                    else -> context.getString(TaskR.string.screen_tema_task_set_by, task.fromName ?: otherName)
+                },
+                onSave = { draft ->
+                    taskSheetOpen = false
+                    openedTask = null
+                    if (task != null) {
+                        saveTask(
+                            task.copy(
+                                title = draft.title,
+                                descHtml = draft.descHtml,
+                                date = draft.date,
+                                time = draft.time,
+                                remindMinutes = draft.remindMinutes,
+                                hot = draft.hot,
+                            ),
+                            TaskR.string.screen_tema_task_saved,
+                        )
+                    } else {
+                        toolsScope.launch {
+                            val other = (dmMember ?: room.getDirectRoomMember())?.userId?.value
+                            if (other == null) {
+                                Toast.makeText(context, context.getString(TaskR.string.screen_tema_task_failed), Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
+                            saveTask(
+                                TemaTask(
+                                    id = TemaTasks.newId(),
+                                    roomId = room.roomId.value,
+                                    from = myUserId,
+                                    to = other,
+                                    fromName = null,
+                                    title = draft.title,
+                                    descHtml = draft.descHtml,
+                                    date = draft.date,
+                                    time = draft.time,
+                                    remindMinutes = draft.remindMinutes,
+                                    hot = draft.hot,
+                                    done = false,
+                                    pinned = true,
+                                    updatedAt = System.currentTimeMillis(),
+                                ),
+                                TaskR.string.screen_tema_task_created,
+                            )
+                        }
+                    }
+                },
+                onDoneChange = { done ->
+                    taskSheetOpen = false
+                    openedTask = null
+                    if (task != null) {
+                        saveTask(task.copy(done = done), if (done) TaskR.string.screen_tema_task_done else TaskR.string.screen_tema_task_reopened)
+                    }
+                },
+                onPinChange = { pinned ->
+                    taskSheetOpen = false
+                    openedTask = null
+                    if (task != null) {
+                        saveTask(task.copy(pinned = pinned), if (pinned) TaskR.string.screen_tema_task_pinned else TaskR.string.screen_tema_task_unpinned)
+                    }
+                },
+                onDismiss = {
+                    taskSheetOpen = false
+                    openedTask = null
                 },
             )
         }

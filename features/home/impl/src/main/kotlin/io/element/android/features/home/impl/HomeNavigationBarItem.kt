@@ -27,6 +27,11 @@ enum class HomeNavigationBarItem(
         labelRes = R.string.screen_home_tab_chats
     ),
 
+    /** TEMA: my tasks, from chats and personal ones. */
+    Tasks(
+        labelRes = R.string.screen_tema_home_tab_tasks
+    ),
+
     /** Opens the profile and settings screen instead of switching tab. */
     You(
         labelRes = R.string.screen_tema_home_tab_you
@@ -39,6 +44,7 @@ enum class HomeNavigationBarItem(
         Chats -> if (isSelected) CompoundIcons.ChatSolid() else CompoundIcons.Chat()
         Stories -> CompoundIcons.Circle()
         Calls -> if (isSelected) CompoundIcons.VoiceCallSolid() else CompoundIcons.VoiceCall()
+        Tasks -> if (isSelected) CompoundIcons.CheckCircleSolid() else CompoundIcons.CheckCircle()
         You -> if (isSelected) CompoundIcons.UserProfileSolid() else CompoundIcons.UserProfile()
     }
 

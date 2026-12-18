@@ -535,6 +535,14 @@ interface MatrixClient {
      * This is a snapshot and may be out of date if the sync is running.
      */
     fun totalUnreadCount(): Result<Long>
+
+    /**
+     * TEMA: an authenticated request to the homeserver's client-server API, [path] starting with `/_matrix/`.
+     * Returns the response body, or a failure whose message starts with "HTTP <code>" when the server refuses.
+     * Used for the shared tasks, kept in the room state.
+     */
+    suspend fun temaRawRequest(method: String, path: String, bodyJson: String? = null): Result<String> =
+        Result.failure(UnsupportedOperationException("Not supported"))
 }
 
 /**

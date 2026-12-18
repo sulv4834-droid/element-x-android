@@ -29,6 +29,8 @@ import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.tema.TemaReminder
+import io.element.android.libraries.matrix.api.tema.TemaTask
+import io.element.android.libraries.matrix.api.tema.TemaTasks
 import io.element.android.libraries.preferences.api.store.ChatToolsStore
 import io.element.android.libraries.preferences.api.store.ScheduledMessage
 import kotlinx.coroutines.CancellationException
@@ -69,6 +71,16 @@ class ScheduledMessagesEnforcer(
                         .forEach { TemaScheduledSender.book(context, it) }
                 }
             }
+            // TEMA tasks: «ВЫПОЛНИТЕ ЗАДАЧУ:» of the tasks I set is sent from my phone, at the reminder time.
+            launch {
+                TemaTasks.flow(matrixClient.sessionId.value).collect { tasks -> syncTaskReminders(tasks) }
+            }
+            launch {
+                while (isActive) {
+                    TemaTasks.refresh(matrixClient)
+                    delay(120.seconds)
+                }
+            }
             while (isActive) {
                 try {
                     TemaScheduledSender.sendDue(context, matrixClient, chatToolsStore, deepLinkCreator)
@@ -79,6 +91,42 @@ class ScheduledMessagesEnforcer(
                 }
                 delay(15.seconds)
             }
+        }
+    }
+
+    /** Books the reminder of each open task I set (personal ones too), and drops those no longer wanted. */
+    private suspend fun syncTaskReminders(tasks: List<TemaTask>) {
+        val me = matrixClient.sessionId.value
+        val now = System.currentTimeMillis()
+        val wanted = tasks
+            .filter { it.from == me && !it.done }
+            .mapNotNull { task ->
+                val at = task.remindAtMillis?.takeIf { it > now } ?: return@mapNotNull null
+                "${TemaTasks.SCHEDULE_PREFIX}${task.id}:$at" to (task to at)
+            }
+            .toMap()
+        val known = tasks.map { it.id }.toSet()
+        val existing = chatToolsStore.scheduledFlow().first().filter { it.sessionId == me && it.id.startsWith(TemaTasks.SCHEDULE_PREFIX) }
+        existing
+            .filter { item ->
+                val taskId = item.id.removePrefix(TemaTasks.SCHEDULE_PREFIX).substringBefore(':')
+                item.atMillis > now && taskId in known && item.id !in wanted
+            }
+            .forEach { chatToolsStore.removeScheduled(it.id) }
+        wanted.filterKeys { id -> existing.none { it.id == id } }.forEach { (id, pair) ->
+            val (task, at) = pair
+            chatToolsStore.addScheduled(
+                ScheduledMessage(
+                    id = id,
+                    sessionId = me,
+                    roomId = task.roomId.orEmpty(),
+                    roomName = null,
+                    text = task.title,
+                    atMillis = at,
+                    onlyMe = false,
+                    reminderHtml = null,
+                )
+            )
         }
     }
 
@@ -110,6 +158,38 @@ object TemaScheduledSender {
             .filter { it.sessionId == matrixClient.sessionId.value && it.atMillis <= now }
         var allSent = true
         due.forEach { item ->
+            // A TEMA task: «ВЫПОЛНИТЕ ЗАДАЧУ:» for the person it is for, unless it was done or changed in the meantime.
+            if (item.id.startsWith(TemaTasks.SCHEDULE_PREFIX)) {
+                val taskId = item.id.removePrefix(TemaTasks.SCHEDULE_PREFIX).substringBefore(':')
+                val taskRoomId = item.roomId.ifEmpty { null }
+                val task = TemaTasks.fetchTask(matrixClient, taskRoomId, taskId).getOrElse {
+                    allSent = false
+                    return@forEach
+                }
+                if (task == null || task.done || task.remindAtMillis != item.atMillis) {
+                    chatToolsStore.removeScheduled(item.id)
+                    return@forEach
+                }
+                if (taskRoomId == null) {
+                    showNotification(context, item.id.hashCode(), "ВЫПОЛНИТЕ ЗАДАЧУ:", task.title, deepLinkCreator.create(matrixClient.sessionId, null, null, null))
+                    chatToolsStore.removeScheduled(item.id)
+                    return@forEach
+                }
+                val taskRoom = matrixClient.getJoinedRoom(RoomId(taskRoomId))
+                if (taskRoom == null) {
+                    chatToolsStore.removeScheduled(item.id)
+                    return@forEach
+                }
+                taskRoom.use {
+                    taskRoom.liveTimeline.sendMessage(body = TemaTasks.noteBody(task), htmlBody = TemaTasks.noteHtml(task), intentionalMentions = emptyList())
+                        .onSuccess { chatToolsStore.removeScheduled(item.id) }
+                        .onFailure {
+                            allSent = false
+                            Timber.w(it, "TEMA tasks: reminder not sent, will retry")
+                        }
+                }
+                return@forEach
+            }
             if (item.reminderHtml == null && item.onlyMe) {
                 // An older "remind me" item: only a notification on this phone.
                 showNotification(context, item.id.hashCode(), item.roomName, item.text, deepLinkCreator.create(matrixClient.sessionId, RoomId(item.roomId), null, null))

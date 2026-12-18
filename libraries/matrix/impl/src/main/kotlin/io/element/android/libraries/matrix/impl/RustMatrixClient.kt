@@ -192,6 +192,33 @@ class RustMatrixClient(
             sessionDelegate: RustClientSessionDelegate,
         ): RustMatrixClient
     }
+    override suspend fun temaRawRequest(method: String, path: String, bodyJson: String?): Result<String> =
+        kotlinx.coroutines.withContext(sessionDispatcher) {
+            runCatching {
+                val base = innerClient.homeserver().trimEnd('/')
+                val token = innerClient.session().accessToken
+                val connection = java.net.URL(base + path).openConnection() as java.net.HttpURLConnection
+                try {
+                    connection.requestMethod = method
+                    connection.connectTimeout = 15_000
+                    connection.readTimeout = 20_000
+                    connection.setRequestProperty("Authorization", "Bearer $token")
+                    if (bodyJson != null) {
+                        connection.doOutput = true
+                        connection.setRequestProperty("Content-Type", "application/json")
+                        connection.outputStream.use { it.write(bodyJson.toByteArray(Charsets.UTF_8)) }
+                    }
+                    val code = connection.responseCode
+                    val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                    val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                    if (code !in 200..299) error("HTTP $code $text")
+                    text
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+
     override val sessionId: UserId = UserId(innerClient.userId())
     override val deviceId: DeviceId = DeviceId(innerClient.deviceId())
     override val server: String? = innerClient.server()

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="screen_tema_home_tab_tasks">"Задачи"</string>
   <string name="screen_tema_home_tab_calls">"Звонки"</string>
   <string name="screen_tema_home_tab_stories">"Истории"</string>
   <string name="screen_tema_home_tab_you">"Вы"</string>

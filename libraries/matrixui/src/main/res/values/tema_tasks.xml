@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_task_no_date">"No date"</string>
+  <string name="screen_tema_task_today">"Today"</string>
+  <string name="screen_tema_task_tomorrow">"Tomorrow"</string>
+  <string name="screen_tema_task_yesterday">"Yesterday"</string>
+  <string name="screen_tema_task_empty">"Enter the task name"</string>
+  <string name="screen_tema_task_past">"This time has already passed"</string>
+  <string name="screen_tema_task_need_time">"Choose a time first"</string>
+  <string name="screen_tema_task_new">"New task"</string>
+  <string name="screen_tema_task_title">"Task"</string>
+  <string name="screen_tema_task_name_hint">"Name"</string>
+  <string name="screen_tema_task_desc_hint">"Description"</string>
+  <string name="screen_tema_task_time">"Time"</string>
+  <string name="screen_tema_task_remind_hint">"“DO THE TASK:” comes to the chat only for the person the task is for."</string>
+  <string name="screen_tema_task_remind_none">"No reminder"</string>
+  <string name="screen_tema_task_unpin">"Unpin from chat"</string>
+  <string name="screen_tema_task_pin">"Pin in chat"</string>
+  <string name="screen_tema_task_create">"Create"</string>
+  <string name="screen_tema_task_save">"Save"</string>
+  <string name="screen_tema_task_remind_at">"On time"</string>
+  <string name="screen_tema_task_remind_15m">"15 min before"</string>
+  <string name="screen_tema_task_remind_1h">"1 hour before"</string>
+  <string name="screen_tema_task_remind_1d">"1 day before"</string>
+  <string name="screen_tema_task_for_you">"you"</string>
+  <string name="screen_tema_task_failed">"Could not save the task. Check the internet."</string>
+  <string name="screen_tema_task_done">"Task done ✓"</string>
+  <string name="screen_tema_task_filter_all">"All"</string>
+  <string name="screen_tema_task_filter_overdue">"Overdue"</string>
+  <string name="screen_tema_task_filter_done">"Done"</string>
+  <string name="screen_tema_task_empty_overdue">"No overdue tasks 👍"</string>
+  <string name="screen_tema_task_empty_done">"No done tasks yet"</string>
+  <string name="screen_tema_task_empty_all">"No tasks. Tap “+” to add one"</string>
+  <string name="screen_tema_task_personal">"Personal task · for you"</string>
+  <string name="screen_tema_task_personal_short">"Personal task"</string>
+  <string name="screen_tema_task_from">"from %1$s"</string>
+  <string name="screen_tema_task_for">"For: %1$s · pinned in the chat"</string>
+  <string name="screen_tema_task_by_me">"You set it for %1$s"</string>
+  <string name="screen_tema_task_set_by">"Set by %1$s · for you"</string>
+  <string name="screen_tema_task_attach">"Task"</string>
+  <string name="screen_tema_task_created">"Task set and pinned in the chat"</string>
+  <string name="screen_tema_task_saved">"Task saved"</string>
+  <string name="screen_tema_task_unpinned">"Task unpinned from the chat"</string>
+  <string name="screen_tema_task_pinned">"Task pinned in the chat"</string>
+  <string name="screen_tema_task_reopened">"Task is open again"</string>
+</resources>

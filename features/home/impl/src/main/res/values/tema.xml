@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="screen_tema_home_tab_tasks">"Tasks"</string>
   <string name="screen_tema_home_tab_calls">"Calls"</string>
   <string name="screen_tema_home_tab_stories">"Stories"</string>
   <string name="screen_tema_home_tab_you">"You"</string>

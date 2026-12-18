@@ -11,6 +11,7 @@ package io.element.android.features.messages.impl.timeline.components
 import androidx.compose.runtime.remember
 import io.element.android.features.messages.impl.tema.temaReminder
 import io.element.android.features.messages.impl.tema.temaIsHiddenMessage
+import io.element.android.features.messages.impl.tema.temaIsTaskNote
 import io.element.android.libraries.matrix.api.tema.TemaReminder
 import io.element.android.features.messages.impl.tema.rememberTemaNow
 import io.element.android.features.messages.impl.tema.temaTimerNoticeText
@@ -210,7 +211,8 @@ private fun TimelineItemRowContent(
     // TEMA: an "only me" reminder is seen only by the person who sent it.
     val temaHiddenReminder = remember(timelineItem) {
         (timelineItem as? TimelineItem.Event)?.let {
-            !it.isMine && (it.content.temaReminder() == TemaReminder.ONLY_ME || it.content.temaIsHiddenMessage())
+            (!it.isMine && (it.content.temaReminder() == TemaReminder.ONLY_ME || it.content.temaIsHiddenMessage())) ||
+                (it.isMine && it.content.temaIsTaskNote())
         } == true
     }
     if (temaHiddenReminder) return

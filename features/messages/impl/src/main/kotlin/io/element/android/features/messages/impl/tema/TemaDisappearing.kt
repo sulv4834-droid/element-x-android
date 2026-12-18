@@ -72,6 +72,12 @@ fun TimelineItemEventContent.temaReminder(): String? {
     return TemaReminder.kind(document.html())
 }
 
+/** True for a «ВЫПОЛНИТЕ ЗАДАЧУ:» message: only the person the task is for sees it, not the one whose phone sent it. */
+fun TimelineItemEventContent.temaIsTaskNote(): Boolean {
+    val document = (this as? TimelineItemTextBasedContent)?.htmlDocument ?: return false
+    return TemaExpiry.readMark(document.html(), io.element.android.libraries.matrix.api.tema.TemaTasks.NOTE_MARK) != null
+}
+
 /** The current time, updated every second while [active]. */
 @Composable
 fun rememberTemaNow(active: Boolean, intervalMillis: Long = 1_000): Long {

@@ -59,6 +59,15 @@ data class TemaComposerExtras(
     val onCancelReminder: (String) -> Unit = {},
     val onEditReminder: (io.element.android.libraries.preferences.api.store.ScheduledMessage) -> Unit = {},
     val onQuickRepliesClick: () -> Unit = {},
+    /** TEMA tasks: only in a 1:1 chat. */
+    val isDm: Boolean = false,
+    val onTaskClick: () -> Unit = {},
+    /** The pinned, open tasks of this chat, nearest first. */
+    val tasks: List<io.element.android.libraries.matrix.api.tema.TemaTask> = emptyList(),
+    val myUserId: String = "",
+    val taskOtherName: String? = null,
+    val onOpenTask: (io.element.android.libraries.matrix.api.tema.TemaTask) -> Unit = {},
+    val onUnpinTask: (io.element.android.libraries.matrix.api.tema.TemaTask) -> Unit = {},
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }

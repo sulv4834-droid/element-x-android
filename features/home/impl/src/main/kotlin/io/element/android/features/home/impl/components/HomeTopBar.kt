@@ -136,6 +136,7 @@ fun HomeTopBar(
                     }
                     HomeNavigationBarItem.Stories,
                     HomeNavigationBarItem.Calls,
+                    HomeNavigationBarItem.Tasks,
                     HomeNavigationBarItem.You -> stringResource(selectedNavigationItem.labelRes)
                 }
                 if (displayTitle != null) {

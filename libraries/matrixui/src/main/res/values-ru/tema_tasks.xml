@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen_tema_task_no_date">"Без срока"</string>
+  <string name="screen_tema_task_today">"Сегодня"</string>
+  <string name="screen_tema_task_tomorrow">"Завтра"</string>
+  <string name="screen_tema_task_yesterday">"Вчера"</string>
+  <string name="screen_tema_task_empty">"Введите название задачи"</string>
+  <string name="screen_tema_task_past">"Это время уже прошло"</string>
+  <string name="screen_tema_task_need_time">"Сначала выберите время"</string>
+  <string name="screen_tema_task_new">"Новая задача"</string>
+  <string name="screen_tema_task_title">"Задача"</string>
+  <string name="screen_tema_task_name_hint">"Название"</string>
+  <string name="screen_tema_task_desc_hint">"Описание"</string>
+  <string name="screen_tema_task_time">"Время"</string>
+  <string name="screen_tema_task_remind_hint">"«ВЫПОЛНИТЕ ЗАДАЧУ:» придёт в чат только тому, для кого задача."</string>
+  <string name="screen_tema_task_remind_none">"Не напоминать"</string>
+  <string name="screen_tema_task_unpin">"Открепить от чата"</string>
+  <string name="screen_tema_task_pin">"Закрепить в чате"</string>
+  <string name="screen_tema_task_create">"Создать"</string>
+  <string name="screen_tema_task_save">"Сохранить"</string>
+  <string name="screen_tema_task_remind_at">"В срок"</string>
+  <string name="screen_tema_task_remind_15m">"За 15 мин"</string>
+  <string name="screen_tema_task_remind_1h">"За 1 час"</string>
+  <string name="screen_tema_task_remind_1d">"За 1 день"</string>
+  <string name="screen_tema_task_for_you">"вам"</string>
+  <string name="screen_tema_task_failed">"Не удалось сохранить задачу. Проверьте интернет."</string>
+  <string name="screen_tema_task_done">"Задача выполнена ✓"</string>
+  <string name="screen_tema_task_filter_all">"Все"</string>
+  <string name="screen_tema_task_filter_overdue">"Просроченные"</string>
+  <string name="screen_tema_task_filter_done">"Выполненные"</string>
+  <string name="screen_tema_task_empty_overdue">"Просроченных задач нет 👍"</string>
+  <string name="screen_tema_task_empty_done">"Выполненных задач пока нет"</string>
+  <string name="screen_tema_task_empty_all">"Задач нет. Нажмите «+», чтобы добавить"</string>
+  <string name="screen_tema_task_personal">"Личная задача · для вас"</string>
+  <string name="screen_tema_task_personal_short">"Личная задача"</string>
+  <string name="screen_tema_task_from">"от %1$s"</string>
+  <string name="screen_tema_task_for">"Для: %1$s · закрепится в чате"</string>
+  <string name="screen_tema_task_by_me">"Вы поставили для %1$s"</string>
+  <string name="screen_tema_task_set_by">"Поставил(а) %1$s · для вас"</string>
+  <string name="screen_tema_task_attach">"Задача"</string>
+  <string name="screen_tema_task_created">"Задача поставлена и закреплена в чате"</string>
+  <string name="screen_tema_task_saved">"Задача сохранена"</string>
+  <string name="screen_tema_task_unpinned">"Задача откреплена от чата"</string>
+  <string name="screen_tema_task_pinned">"Задача закреплена в чате"</string>
+  <string name="screen_tema_task_reopened">"Задача снова в работе"</string>
+</resources>

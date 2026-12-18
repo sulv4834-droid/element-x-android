@@ -180,6 +180,8 @@ fun io.element.android.libraries.matrix.api.timeline.item.event.MessageType.tema
     if (body.startsWith("⏱ Исчезающие сообщения в") || body.startsWith("⏱ Disappearing messages are o")) return true
     val html = temaHtml() ?: return false
     if (TemaExpiry.timerSetting(html) != null) return true
+    // «ВЫПОЛНИТЕ ЗАДАЧУ:» is for the person the task is for, not for the one who set it (whose phone sends it).
+    if (isOutgoing && TemaExpiry.readMark(html, TemaTasks.NOTE_MARK) != null) return true
     return !isOutgoing && (TemaReminder.kind(html) == TemaReminder.ONLY_ME || TemaExpiry.readMark(html, TemaExpiry.HIDDEN_MARK) != null)
 }
 

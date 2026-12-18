@@ -342,6 +342,14 @@ fun MessagesView(
                                 onCancel = temaExtras.onCancelReminder,
                                 onEdit = temaExtras.onEditReminder,
                             )
+                            // TEMA: the chat's pinned tasks, seen by both people of the chat.
+                            io.element.android.libraries.matrix.ui.tema.TemaTaskStrip(
+                                tasks = temaExtras.tasks,
+                                myUserId = temaExtras.myUserId,
+                                otherName = temaExtras.taskOtherName,
+                                onOpen = temaExtras.onOpenTask,
+                                onUnpin = temaExtras.onUnpinTask,
+                            )
                         }
                     }
                 },
