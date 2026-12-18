@@ -279,6 +279,8 @@ fun TemaTaskSheet(
                     TimePickerDialog(
                         context,
                         { _, h, min ->
+                            // A time with no reminder chosen yet: «ВЫПОЛНИТЕ ЗАДАЧУ:» comes on time, unless 🔔 says otherwise.
+                            if (time == null && remind == null) remind = 0
                             time = "%02d:%02d".format(h, min)
                             if (date == null) date = today()
                         },
