@@ -101,7 +101,9 @@ class ScheduledMessagesEnforcer(
         val wanted = tasks
             .filter { it.from == me && !it.done }
             .mapNotNull { task ->
-                val at = task.remindAtMillis?.takeIf { it > now } ?: return@mapNotNull null
+                // A reminder whose moment has already passed (the task was set a few minutes ahead) comes at the time itself.
+                val at = task.remindAtMillis?.let { remindAt -> remindAt.takeIf { it > now } ?: task.dueAtMillis?.takeIf { it > now } }
+                    ?: return@mapNotNull null
                 "${TemaTasks.SCHEDULE_PREFIX}${task.id}:$at" to (task to at)
             }
             .toMap()
@@ -186,7 +188,7 @@ object TemaScheduledSender {
                     allSent = false
                     return@forEach
                 }
-                if (task == null || task.done || task.remindAtMillis != item.atMillis) {
+                if (task == null || task.done || task.remindAtMillis == null || item.atMillis !in setOf(task.remindAtMillis, task.dueAtMillis)) {
                     chatToolsStore.removeScheduled(item.id)
                     return@forEach
                 }

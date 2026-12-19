@@ -75,7 +75,10 @@ object TemaPlannerReminders {
             val task = runCatching { JSONObject(db.getString(key)) }.getOrNull() ?: return@forEach
             val due = dueAt(task) ?: return@forEach
             if (task.optBoolean("done")) return@forEach
-            leads(task).forEach { lead ->
+            val wanted = leads(task).toMutableSet()
+            // A lead whose moment has already passed (the task was set a few minutes ahead) rings at the time itself.
+            if (due > now && wanted.any { due - it * 60_000L <= now }) wanted += 0
+            wanted.forEach { lead ->
                 val at = due - lead * 60_000L
                 if (at <= now) return@forEach
                 val request = (storeName + key + lead).hashCode()
@@ -129,7 +132,8 @@ object TemaPlannerReminders {
         val db = runCatching { JSONObject(context.getSharedPreferences(storeName, Context.MODE_PRIVATE).getString("db", null) ?: "{}") }.getOrNull() ?: return
         val task = runCatching { JSONObject(db.getString(key)) }.getOrNull() ?: return
         val due = dueAt(task) ?: return
-        if (task.optBoolean("done") || due - lead * 60_000L != at || lead !in leads(task)) return
+        val chosen = leads(task)
+        if (task.optBoolean("done") || due - lead * 60_000L != at || (lead !in chosen && !(lead == 0 && chosen.isNotEmpty()))) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Задачи", NotificationManager.IMPORTANCE_HIGH))
