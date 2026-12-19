@@ -240,6 +240,11 @@ dialog,.group { background:var(--surface); }
 #allFilters [aria-haspopup]::after { content:''; display:inline-block; width:5px; height:5px; margin:0 1px 3px 8px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
 #allFilters [data-active=true],#allFilters [aria-pressed=true] { color:var(--accent); background:var(--bluewash); box-shadow:inset 0 0 0 1px currentColor; }
 #allFilters #clearTaskFilters { color:var(--accent); background:transparent; box-shadow:none; }
+#allFilters { flex-wrap:nowrap; gap:4px; overflow-x:auto; scrollbar-width:none; padding-left:0; padding-right:0; justify-content:space-between; }
+#allFilters::-webkit-scrollbar { display:none; }
+#allFilters button { flex:none; padding:0 7px; font-size:12px; }
+#allFilters button[hidden] { display:none; }
+#allFilters [aria-haspopup]::after { margin-left:5px; }
 .taskRow .taskMeta.overdue,.taskRow[data-contrast=dark] .taskMeta.overdue { color:#b32636; }
 [data-theme=dark] .taskRow:not([data-contrast]) .taskMeta.overdue,.taskRow[data-contrast=light] .taskMeta.overdue { color:#ff9ca4; }
 
@@ -346,6 +351,11 @@ body[data-column-ink] .stageLane :is(.stageHead,.stageCount,.stageAdd,.completeH
 #quickShift button { min-width:0; min-height:48px; padding:4px 2px; border-radius:14px; background:var(--bluewash); color:var(--accent); font-weight:650; font-size:16px; white-space:nowrap; touch-action:manipulation; }
 #taskMore > button, #taskMore .calFoot button { display:flex; align-items:center; gap:12px; }
 #taskMore > button { min-height:48px; }
+#typesRow { display:flex; align-items:center; }
+#typesRow > #editTypes { flex:1; display:flex; align-items:center; gap:12px; min-height:48px; padding:8px; border-radius:8px; }
+#typesRow > #editTypes > svg { width:20px; height:20px; color:var(--light); }
+#typesGear { width:44px; height:44px; display:grid; place-items:center; padding:0; border-radius:50%; flex:none; }
+#typesGear svg { width:22px; height:22px; color:var(--light); }
 #taskMore > button > svg { width:20px; height:20px; color:var(--light); }
 #taskMore #togglePlan[aria-pressed=true] { background:var(--bluewash); }
 #planBadge { display:inline-flex; align-items:center; gap:4px; margin-left:auto; font-size:12px; font-weight:650; white-space:nowrap; color:var(--accent); }
@@ -393,7 +403,7 @@ body[data-column-ink] .stageLane :is(.stageHead,.stageCount,.stageAdd,.completeH
   </div></div>
 </section>
 <main id="scrollArea"><div id="allFilters" role="group" aria-label="Фильтры задач" hidden>
-<button id="filterTaskTypes" aria-haspopup="dialog"></button><button id="filterTaskTags" aria-haspopup="dialog"></button><button id="filterOverdue" aria-pressed="false">Просроченные</button><button id="clearTaskFilters" hidden>Сбросить</button>
+<button id="filterAll" data-when="" aria-pressed="true">Все</button><button id="filterToday" data-when="today" aria-pressed="false">Сегодня</button><button id="filterOverdue" data-when="overdue" aria-pressed="false">Просроченные</button><button id="filterNoDate" data-when="nodate" aria-pressed="false">Без даты</button><button id="filterTaskTypes" aria-haspopup="dialog"></button><button id="filterTaskTags" aria-haspopup="dialog" hidden></button><button id="clearTaskFilters" hidden>Сбросить</button>
 </div><div id="groups"></div></main>
 <button id="add" class="fab" aria-label="Добавить задачу"><svg><use href="#plus"/></svg></button>
 </div>
@@ -525,7 +535,7 @@ body[data-column-ink] .stageLane :is(.stageHead,.stageCount,.stageAdd,.completeH
 </dialog>
 <dialog id="stageDialog" class="popup" aria-labelledby="stageHeading"><h2 id="stageHeading">Новая колонка</h2><form id="stageForm"><label for="stageName">Название колонки</label><input id="stageName" maxlength="64" autocomplete="off" enterkeyhint="done" required><p id="stageError" role="alert" hidden></p><div class="calFoot"><button type="button" data-close>Отмена</button><button type="submit" id="saveStage">Создать</button></div></form></dialog>
 <dialog id="stagePicker" class="popup choices" aria-labelledby="stagePickHeading"><h2 id="stagePickHeading">Выбрать колонку</h2><div id="stageChoices"></div><div class="calFoot"><button data-close>Отмена</button></div></dialog>
-<dialog id="taskMore" class="popup choices" aria-label="Действия с задачей"><button id="editCardColor"><svg aria-hidden="true"><use href="#palette"/></svg><span>Цвет карточки</span></button><button id="editTypes"><svg aria-hidden="true"><use href="#typeTag"/></svg><span>Тип задачи</span></button><button id="editTags"><svg aria-hidden="true"><use href="#tagHash"/></svg><span>Метки</span></button><button id="pickTaskStage" hidden><svg aria-hidden="true"><use href="#columns"/></svg><span>Колонка</span></button><button id="togglePlan"><svg aria-hidden="true"><use href="#plans"/></svg><span>Добавить в планы</span><span id="planBadge" hidden><svg aria-hidden="true"><use href="#tick"/></svg>В планах</span></button><button id="editRepeat"><svg aria-hidden="true"><use href="#repeat"/></svg><span>Повторять</span></button><button disabled><svg aria-hidden="true"><use href="#attachment"/></svg><span>Прикрепить файл</span></button><div class="calFoot"><button data-close><svg aria-hidden="true"><use href="#close"/></svg><span>Закрыть</span></button></div></dialog>
+<dialog id="taskMore" class="popup choices" aria-label="Действия с задачей"><button id="editCardColor"><svg aria-hidden="true"><use href="#palette"/></svg><span>Цвет карточки</span></button><div id="typesRow"><button id="editTypes"><svg aria-hidden="true"><use href="#typeTag"/></svg><span>Тип задачи</span></button><button id="typesGear" aria-label="Настроить типы"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><button id="editTags"><svg aria-hidden="true"><use href="#tagHash"/></svg><span>Метки</span></button><button id="pickTaskStage" hidden><svg aria-hidden="true"><use href="#columns"/></svg><span>Колонка</span></button><button id="togglePlan"><svg aria-hidden="true"><use href="#plans"/></svg><span>Добавить в планы</span><span id="planBadge" hidden><svg aria-hidden="true"><use href="#tick"/></svg>В планах</span></button><button id="editRepeat"><svg aria-hidden="true"><use href="#repeat"/></svg><span>Повторять</span></button><button disabled><svg aria-hidden="true"><use href="#attachment"/></svg><span>Прикрепить файл</span></button><div class="calFoot"><button data-close><svg aria-hidden="true"><use href="#close"/></svg><span>Закрыть</span></button></div></dialog>
 <dialog id="leadPicker" class="popup choices" aria-labelledby="leadTitle"><h2 id="leadTitle">Когда уведомить</h2><div id="leadOptions"></div><div class="calFoot"><button data-close>Отмена</button><button id="applyLeads">Готово</button></div></dialog>
 <dialog id="repeatPicker" class="popup" aria-labelledby="repeatTitle"><h2 id="repeatTitle">Повторять</h2>
 <label class="ruleField">Период<select id="repeatUnit"><option value="">Без повтора</option><option value="day">По дням</option><option value="week">По неделям</option><option value="month">По месяцам</option><option value="year">По годам</option></select></label>
@@ -1404,7 +1414,7 @@ function writeTask(task){
   if(bridge('put/'+task.id,JSON.stringify(task))!=='ok'){notify('Не удалось сохранить задачу');return false;}
   tasks.set(task.id,task);return true;
 }
-const allFilters={types:[],tags:[],overdue:false};
+const allFilters={types:[],tags:[],when:''};
 function deadline(task){
   if(task.done||!task.date)return NaN;
   if(task.time)return new Date(task.date+'T'+task.time).getTime();
@@ -1413,16 +1423,18 @@ function deadline(task){
   return end.getTime();
 }
 function matchesTaskFilters(task,now){
-  return (!allFilters.overdue||deadline(task)<=now)&&['types','tags'].every(kind=>
+  const w=allFilters.when;
+  const okWhen=!w||(w==='overdue'?deadline(task)<=now:w==='today'?task.date===today():!task.date);
+  return okWhen&&['types','tags'].every(kind=>
     !allFilters[kind].length||allFilters[kind].some(ref=>task[kind]?.includes(ref)));
 }
 function clearTaskFilters(){
-  allFilters.types=[];allFilters.tags=[];allFilters.overdue=false;render();
+  allFilters.types=[];allFilters.tags=[];allFilters.when='';render();
 }
 function updateFilterBar(){
   const bar=byId('allFilters');bar.hidden=screen!=='all';
   if(bar.hidden)return false;
-  for(const [kind,id,label] of [['types','filterTaskTypes','Типы'],['tags','filterTaskTags','Метки']]){
+  for(const [kind,id,label] of [['types','filterTaskTypes','Тип задачи']]){
     const items=assigned(kind,allFilters[kind]);
     allFilters[kind]=items.map(item=>item.ref);
     const chip=byId(id),names=items.map(item=>item.name);
@@ -1433,12 +1445,15 @@ function updateFilterBar(){
       allFilters[kind]=refs;expanded=false;render();
     },kind);
   }
-  byId('filterOverdue').setAttribute('aria-pressed',String(allFilters.overdue));
-  const active=!!(allFilters.overdue||allFilters.types.length||allFilters.tags.length);
-  byId('clearTaskFilters').hidden=!active;
+  for(const b of byId('allFilters').querySelectorAll('[data-when]'))b.setAttribute('aria-pressed',String(b.dataset.when===allFilters.when&&(b.dataset.when!==''||!allFilters.types.length)));
+  const active=!!(allFilters.when||allFilters.types.length||allFilters.tags.length);
+  byId('clearTaskFilters').hidden=true;
   return active;
 }
-byId('filterOverdue').onclick=()=>{allFilters.overdue=!allFilters.overdue;expanded=false;render();};
+for(const b of byId('allFilters').querySelectorAll('[data-when]'))b.onclick=()=>{
+  if(b.dataset.when===''){allFilters.types=[];allFilters.tags=[];}
+  allFilters.when=b.dataset.when;expanded=false;render();
+};
 byId('clearTaskFilters').onclick=clearTaskFilters;
 let deadlineTimer;
 function refreshAtNextDeadline(records,now){
@@ -2181,6 +2196,7 @@ function openDraftCatalog(kind){
 }
 byId('editTypes').onclick=()=>openDraftCatalog('types');
 byId('editTags').onclick=()=>openDraftCatalog('tags');
+byId('typesGear').onclick=()=>{byId('taskMore').close();openCatalog('types');};
 byId('editRepeat').onclick=()=>{byId('taskMore').close();showRule();};
 byId('repeatSummary').onclick=showRule;
 byId('pickTaskStage').onclick=()=>{
