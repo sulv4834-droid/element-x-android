@@ -350,7 +350,7 @@ body[data-column-ink] .stageLane :is(.stageHead,.stageCount,.stageAdd,.completeH
 #taskMore #togglePlan[aria-pressed=true] { background:var(--bluewash); }
 #planBadge { display:inline-flex; align-items:center; gap:4px; margin-left:auto; font-size:12px; font-weight:650; white-space:nowrap; color:var(--accent); }
 #planBadge svg, #taskMore .calFoot svg { width:15px; height:15px; }
-#openBackup{display:none!important}label[for=doneTone],#chooseSound,#importSound,#permitOverlay,#permitOverlay+p,#testOverlay,#overlayResult{display:none!important}</style></head><body>
+#openBackup{display:none!important}#menuKey,#prevWeek,#nextWeek,#togglePlan,#pickTaskStage{display:none!important}#tabs{display:none!important}.bar .month{font-size:20px}.bar #monthKey{margin-left:6px}#modeMenu{position:fixed;z-index:50;min-width:190px;padding:6px;border-radius:16px;background:var(--surface,#272b34);box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}#modeMenu[hidden]{display:none}#modeMenu button{text-align:left;padding:12px 14px;border-radius:11px;font-size:16px;color:inherit}#modeMenu button[aria-checked=true]{color:var(--accent);font-weight:650;background:color-mix(in srgb,var(--accent) 14%,transparent)}.bar #sectionName{display:none!important}label[for=doneTone],#chooseSound,#importSound,#permitOverlay,#permitOverlay+p,#testOverlay,#overlayResult{display:none!important}</style></head><body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 <symbol id="day" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M4 10h16m-11 6 2 2 4-4"/></symbol>
@@ -1290,7 +1290,7 @@ function renderMenu(){
 }
 function openMenu(){renderMenu();byId('drawer').showModal();}
 function renderTabs(){
-  byId('tabs').replaceChildren(...['day','all','plans','notes'].map(key=>{
+  byId('tabs').replaceChildren(...['day','all'].map(key=>{
     const b=button('',titles[key],()=>switchScreen(key));
     b.append(icon(key),node('span','',key==='all'?'По датам':titles[key]));
     b.setAttribute('aria-current',String(screen===key));return b;
@@ -2871,6 +2871,24 @@ window.leaveNotebook=()=>{if(!save())return false;closeNote();return true;};
  const editable=el=>!!el&&(el.isContentEditable||(el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select')));
  document.addEventListener('focusout',()=>setTimeout(()=>{if(!editable(document.activeElement))window.prompt('hideKeyboard','')},80),true);
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches&&e.target.matches('input'))setTimeout(()=>{const a=document.activeElement;if(a===e.target)a.blur();window.prompt('hideKeyboard','')},120)});
+})();
+</script>
+<script>
+/* TEMA: one «Ежедневник ˅» / «Все задачи ˅» choice at the top left (like the month), the month at the top right. */
+(function(){
+ const bar=document.querySelector('#planner .bar'),tabs=document.getElementById('tabs'),month=document.getElementById('monthKey');
+ if(!bar||!tabs||!month)return;
+ const names=['Ежедневник','Все задачи'];
+ const key=document.createElement('button');key.id='modeKey';key.className='month';key.setAttribute('aria-haspopup','menu');
+ key.innerHTML='<span></span><svg><use href="#down"/></svg>';
+ const menu=document.createElement('div');menu.id='modeMenu';menu.setAttribute('role','menu');menu.hidden=true;
+ names.forEach((n,i)=>{const b=document.createElement('button');b.setAttribute('role','menuitemradio');b.textContent=n;b.onclick=()=>{menu.hidden=true;const t=tabs.querySelectorAll('button')[i];t&&t.click()};menu.append(b)});
+ bar.insertBefore(key,bar.firstChild);bar.appendChild(month);document.body.append(menu);
+ const current=()=>{const b=[...tabs.querySelectorAll('button')];const i=Math.max(0,b.findIndex(x=>x.getAttribute('aria-current')==='true'));return i};
+ const paint=()=>{const i=current();key.querySelector('span').textContent=names[i];menu.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-checked',String(k===i)))};
+ key.onclick=e=>{e.stopPropagation();if(!menu.hidden){menu.hidden=true;return}const r=key.getBoundingClientRect();menu.style.left=r.left+'px';menu.style.top=(r.bottom+4)+'px';paint();menu.hidden=false};
+ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==key)menu.hidden=true},true);
+ new MutationObserver(paint).observe(tabs,{childList:true,subtree:true,attributes:true});paint();
 })();
 </script>
 </body></html>
