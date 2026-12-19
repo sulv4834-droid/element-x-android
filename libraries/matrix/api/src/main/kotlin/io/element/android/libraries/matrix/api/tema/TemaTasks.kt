@@ -8,6 +8,7 @@
 package io.element.android.libraries.matrix.api.tema
 
 import io.element.android.libraries.matrix.api.MatrixClient
+import io.element.android.libraries.matrix.api.core.RoomId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -103,6 +104,10 @@ object TemaTasks {
 
     fun noteBody(task: TemaTask): String = "ВЫПОЛНИТЕ ЗАДАЧУ: " + task.title
 
+    fun doneHtml(task: TemaTask): String = "<b>✅ ЗАДАЧА ВЫПОЛНЕНА:</b><br>" + task.title.escapeHtml()
+
+    fun doneBody(task: TemaTask): String = "✅ ЗАДАЧА ВЫПОЛНЕНА: " + task.title
+
     /** Reads every task again: those of my 1:1 chats and my personal ones. */
     suspend fun refresh(client: MatrixClient): Result<Unit> = mutex.withLock {
         runCatching {
@@ -135,7 +140,24 @@ object TemaTasks {
     }
 
     /** Saves a new or changed task: in the chat's state, or in my account data for a personal task. */
-    suspend fun save(client: MatrixClient, task: TemaTask): Result<Unit> = mutex.withLock {
+    suspend fun save(client: MatrixClient, task: TemaTask): Result<Unit> {
+        // A chat task ticked now (and not already done on the server) gets «✅ ЗАДАЧА ВЫПОЛНЕНА:» in its chat.
+        val roomId = task.roomId
+        val justDone = roomId != null && task.done &&
+            fetchTask(client, roomId, task.id).getOrNull()?.done != true
+        val result = store(client, task)
+        if (justDone && roomId != null && result.isSuccess) {
+            runCatching {
+                client.getJoinedRoom(RoomId(roomId))?.use { room ->
+                    room.liveTimeline.sendMessage(body = doneBody(task), htmlBody = doneHtml(task), intentionalMentions = emptyList())
+                        .onFailure { Timber.w(it, "TEMA tasks: done note not sent") }
+                }
+            }.onFailure { Timber.w(it, "TEMA tasks: done note not sent") }
+        }
+        return result
+    }
+
+    private suspend fun store(client: MatrixClient, task: TemaTask): Result<Unit> = mutex.withLock {
         val me = client.sessionId.value
         val saved = task.copy(updatedAt = System.currentTimeMillis())
         val result = if (saved.roomId == null) {
