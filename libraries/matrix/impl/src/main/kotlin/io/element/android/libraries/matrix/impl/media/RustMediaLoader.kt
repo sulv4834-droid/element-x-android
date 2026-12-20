@@ -36,7 +36,7 @@ class RustMediaLoader(
         withContext(mediaDispatcher) {
             runCatchingExceptions {
                 source.toRustMediaSource().use { mediaSource ->
-                    innerClient.getMediaContent(mediaSource)
+                    innerClient.getMediaContent(mediaSource, progressWatcher = null)
                 }
             }.mapFailure { it.mapClientException() }
         }
@@ -75,6 +75,7 @@ class RustMediaLoader(
                         mimeType = mimeType.ensureDefaultSubtype(),
                         useCache = useCache,
                         tempDir = cacheDirectory.path,
+                        progressWatcher = null,
                     )
                     RustMediaFile(mediaFile)
                 }
