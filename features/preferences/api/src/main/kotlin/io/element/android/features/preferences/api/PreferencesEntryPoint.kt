@@ -51,6 +51,9 @@ interface PreferencesEntryPoint : FeatureEntryPoint {
         fun navigateToSecureBackup()
         fun navigateToRoomNotificationSettings(roomId: RoomId)
         fun navigateToEvent(roomId: RoomId, eventId: EventId)
+
+        /** TEMA: opens a room, such as an appeal to the makers of TEMA. */
+        fun navigateToRoom(roomId: RoomId) {}
     }
 
     fun createAppDeveloperSettingsNode(

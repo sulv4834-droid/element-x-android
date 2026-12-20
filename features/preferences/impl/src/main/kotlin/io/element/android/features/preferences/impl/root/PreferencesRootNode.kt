@@ -8,6 +8,9 @@
 
 package io.element.android.features.preferences.impl.root
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
@@ -45,6 +48,7 @@ class PreferencesRootNode(
     private val screenSecurityStore: ScreenSecurityStore,
     private val hiddenRoomsStore: HiddenRoomsStore,
     private val matrixClient: io.element.android.libraries.matrix.api.MatrixClient,
+    private val mediaSenderRoomFactory: io.element.android.libraries.mediaupload.api.MediaSenderRoomFactory,
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : PreferencesAccountCallback, Plugin {
         fun navigateToAddAccount()
@@ -58,6 +62,7 @@ class PreferencesRootNode(
         fun navigateToLocationSettings()
         fun navigateToLabs()
         fun navigateToCallHistory()
+        fun navigateToRoom(roomId: io.element.android.libraries.matrix.api.core.RoomId) {}
     }
 
     private val callback: Callback = callback()
@@ -84,6 +89,15 @@ class PreferencesRootNode(
         val coroutineScope = rememberCoroutineScope()
         val activity = requireNotNull(LocalActivity.current)
         val isDark = ElementTheme.isLightTheme.not()
+        // TEMA: appeals to the makers of TEMA.
+        val isSupport = remember { io.element.android.libraries.matrix.api.tema.TemaAppeals.isSupport(matrixClient) }
+        var appealsDialog by remember { mutableStateOf<String?>(null) }
+        var hasMyAppeals by remember { mutableStateOf(false) }
+        LaunchedEffect(appealsDialog) {
+            if (appealsDialog == null && !isSupport) {
+                hasMyAppeals = io.element.android.libraries.matrix.api.tema.TemaAppeals.list(matrixClient).getOrNull().orEmpty().isNotEmpty()
+            }
+        }
 
         PreferencesRootView(
             state = state,
@@ -116,6 +130,29 @@ class PreferencesRootNode(
             hasHiddenChatsCode = hasHiddenChatsCode,
             onSetHiddenChatsCode = { code -> coroutineScope.launch { hiddenRoomsStore.setSecretCode(code) } },
             temaSearchSettings = { io.element.android.libraries.matrix.ui.tema.TemaSearchSettings(matrixClient) },
+            isSupportAccount = isSupport,
+            hasMyAppeals = hasMyAppeals,
+            onWriteToMakers = { appealsDialog = "form" },
+            onOpenMyAppeals = { appealsDialog = "list" },
+            onOpenSupportAppeals = { appealsDialog = "list" },
         )
+        when (appealsDialog) {
+            "form" -> TemaAppealFormDialog(
+                client = matrixClient,
+                mediaSenderRoomFactory = mediaSenderRoomFactory,
+                version = state.version,
+                onDismiss = { appealsDialog = null },
+                onSent = { appealsDialog = null },
+            )
+            "list" -> TemaAppealListDialog(
+                client = matrixClient,
+                isSupport = isSupport,
+                onOpen = { roomId ->
+                    appealsDialog = null
+                    callback.navigateToRoom(roomId)
+                },
+                onDismiss = { appealsDialog = null },
+            )
+        }
     }
 }

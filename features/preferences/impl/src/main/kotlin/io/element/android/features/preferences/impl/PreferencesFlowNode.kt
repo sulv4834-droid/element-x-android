@@ -194,6 +194,10 @@ class PreferencesFlowNode(
                         backstack.push(NavTarget.CallHistory)
                     }
 
+                    override fun navigateToRoom(roomId: RoomId) {
+                        callback.navigateToRoom(roomId)
+                    }
+
                     override fun navigateToBugReport() {
                         callback.navigateToBugReport()
                     }

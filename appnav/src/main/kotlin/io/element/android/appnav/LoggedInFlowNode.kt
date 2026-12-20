@@ -509,6 +509,16 @@ class LoggedInFlowNode(
                         }
                     }
 
+                    override fun navigateToRoom(roomId: RoomId) {
+                        lifecycleScope.launch {
+                            attachRoom(
+                                roomIdOrAlias = roomId.toRoomIdOrAlias(),
+                                initialElement = RoomNavigationTarget.Root(),
+                                clearBackstack = false
+                            )
+                        }
+                    }
+
                     override fun navigateToEvent(roomId: RoomId, eventId: EventId) {
                         lifecycleScope.launch {
                             attachRoom(

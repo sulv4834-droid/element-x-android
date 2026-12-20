@@ -9,6 +9,12 @@
 package io.element.android.features.preferences.impl.root
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import io.element.android.features.preferences.impl.utils.ShowDeveloperSettingsProvider
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -103,10 +109,45 @@ fun PreferencesRootView(
     hasHiddenChatsCode: Boolean = false,
     onSetHiddenChatsCode: (String?) -> Unit = {},
     temaSearchSettings: @Composable () -> Unit = {},
+    isSupportAccount: Boolean = false,
+    hasMyAppeals: Boolean = false,
+    onWriteToMakers: () -> Unit = {},
+    onOpenMyAppeals: () -> Unit = {},
+    onOpenSupportAppeals: () -> Unit = {},
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
 
-    Box(modifier = modifier) {
+    // TEMA: 5 swipes down on the settings screen, within a few seconds, turn on «Для разработчиков».
+    val swipeTimes = remember { mutableListOf<Long>() }
+    val swipeModifier = if (state.showDeveloperSettings) {
+        Modifier
+    } else {
+        Modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                var last = down.position
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) break
+                    last = change.position
+                }
+                val dy = last.y - down.position.y
+                val dx = kotlin.math.abs(last.x - down.position.x)
+                if (dy > 80.dp.toPx() && dy > dx * 2) {
+                    val now = System.currentTimeMillis()
+                    swipeTimes.removeAll { now - it > 4_000 }
+                    swipeTimes += now
+                    if (swipeTimes.size >= ShowDeveloperSettingsProvider.DEVELOPER_SETTINGS_COUNTER) {
+                        swipeTimes.clear()
+                        state.eventSink(PreferencesRootEvent.OnVersionInfoClick)
+                    }
+                }
+            }
+        }
+    }
+
+    Box(modifier = modifier.then(swipeModifier)) {
         // Include pref from other modules
         PreferencePage(
             onBackClick = onBackClick,
@@ -223,7 +264,30 @@ fun PreferencesRootView(
                 )
             }
 
-            TemaSection(R.string.screen_tema_set_help)
+            // TEMA: «Помощь» opens on a tap.
+            var helpExpanded by rememberSaveable { mutableStateOf(false) }
+            TemaSection(R.string.screen_tema_set_help, expanded = helpExpanded, onClick = { helpExpanded = !helpExpanded })
+            AnimatedVisibility(visible = helpExpanded) {
+            androidx.compose.foundation.layout.Column {
+            ListItem(
+                content = { Text("Написать создателям") },
+                leadingContent = temaSettingIcon(CompoundIcons.Chat(), TemaSettingColor.Help),
+                onClick = onWriteToMakers,
+            )
+            if (hasMyAppeals && !isSupportAccount) {
+                ListItem(
+                    content = { Text("Мои обращения") },
+                    leadingContent = temaSettingIcon(CompoundIcons.ListBulleted(), TemaSettingColor.Help),
+                    onClick = onOpenMyAppeals,
+                )
+            }
+            if (isSupportAccount) {
+                ListItem(
+                    content = { Text("Обращения пользователей") },
+                    leadingContent = temaSettingIcon(CompoundIcons.Admin(), TemaSettingColor.Help),
+                    onClick = onOpenSupportAppeals,
+                )
+            }
             if (account.canReportBug) {
                 ListItem(
                     content = { Text(stringResource(id = CommonStrings.common_report_a_problem)) },
@@ -253,6 +317,8 @@ fun PreferencesRootView(
             AnimatedVisibility(visible = state.showDeveloperSettings) {
                 DeveloperPreferencesView(onOpenDeveloperSettings)
             }
+            }
+            }
 
             // «Remove this device», «Delete account» and «Emergency wipe» at the very bottom, in red.
             HorizontalDivider(
@@ -277,11 +343,7 @@ fun PreferencesRootView(
             // Version
             Footer(
                 version = state.version,
-                onClick = if (!state.showDeveloperSettings) {
-                    { state.eventSink(PreferencesRootEvent.OnVersionInfoClick) }
-                } else {
-                    null
-                }
+                onClick = null
             )
         }
         state.userStatusState?.let {
@@ -573,15 +635,23 @@ private fun TemaLookItems() {
 
 /** TEMA: a small grey section title in the settings list. */
 @Composable
-private fun TemaSection(title: Int) {
+private fun TemaSection(title: Int, expanded: Boolean? = null, onClick: (() -> Unit)? = null) {
     HorizontalDivider(
         thickness = 8.dp,
         color = ElementTheme.colors.bgSubtleSecondary,
     )
+    val text = stringResource(id = title) + when (expanded) {
+        null -> ""
+        true -> "  ˄"
+        false -> "  ˅"
+    }
     Text(
-        text = stringResource(id = title),
+        text = text,
         style = ElementTheme.typography.fontBodySmMedium,
         color = ElementTheme.colors.textSecondary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = if (onClick != null) 14.dp else 4.dp),
     )
 }

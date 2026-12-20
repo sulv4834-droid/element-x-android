@@ -12,6 +12,7 @@ import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.roomlist.RoomSummary
+import io.element.android.libraries.matrix.api.tema.TemaAppeals
 import io.element.android.libraries.matrix.api.tema.TemaInvites
 import io.element.android.libraries.matrix.api.tema.TemaProfile
 import io.element.android.libraries.matrix.api.tema.TemaStories
@@ -88,6 +89,13 @@ class TemaInviteGuard(
                         .onSuccess { matrixClient.notificationSettingsService.muteRoom(summary.roomId) }
                 } else {
                     matrixClient.getRoom(summary.roomId)?.use { room -> room.leave() }
+                }
+            }
+            info.topic == TemaAppeals.TOPIC -> {
+                // An appeal to the makers of TEMA: the support account takes it on its own.
+                if (TemaAppeals.isSupport(matrixClient)) {
+                    Timber.d("TEMA: support account joins appeal ${summary.roomId}")
+                    matrixClient.joinRoom(summary.roomId)
                 }
             }
             info.isDirect -> {

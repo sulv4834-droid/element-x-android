@@ -8,31 +8,34 @@
 
 package io.element.android.features.preferences.impl.utils
 
+import android.content.Context
 import dev.zacsweers.metro.Inject
-import io.element.android.libraries.core.meta.BuildMeta
-import io.element.android.libraries.core.meta.BuildType
-import io.element.android.libraries.ui.utils.MultipleTapToUnlock
+import io.element.android.libraries.di.annotations.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * TEMA: «Для разработчиков» is hidden until the user swipes down 5 times on the settings screen; then it stays.
+ */
 @Inject
 class ShowDeveloperSettingsProvider(
-    buildMeta: BuildMeta,
+    @ApplicationContext context: Context,
 ) {
     companion object {
-        const val DEVELOPER_SETTINGS_COUNTER = 7
+        const val DEVELOPER_SETTINGS_COUNTER = 5
+        private const val PREFS = "tema_developer_mode"
+        private const val KEY = "enabled"
     }
 
-    private val multipleTapToUnlock = MultipleTapToUnlock(DEVELOPER_SETTINGS_COUNTER)
-    private val isDeveloperBuild = buildMeta.buildType != BuildType.RELEASE
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private val _showDeveloperSettings = MutableStateFlow(isDeveloperBuild)
+    private val _showDeveloperSettings = MutableStateFlow(prefs.getBoolean(KEY, false))
     val showDeveloperSettings: StateFlow<Boolean> = _showDeveloperSettings
 
+    @Suppress("UNUSED_PARAMETER")
     fun unlockDeveloperSettings(scope: CoroutineScope) {
-        if (multipleTapToUnlock.unlock(scope)) {
-            _showDeveloperSettings.value = true
-        }
+        prefs.edit().putBoolean(KEY, true).apply()
+        _showDeveloperSettings.value = true
     }
 }

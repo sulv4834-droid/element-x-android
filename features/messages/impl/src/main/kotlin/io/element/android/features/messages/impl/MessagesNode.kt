@@ -443,6 +443,11 @@ class MessagesNode(
                 taskSheetOpen = true
             },
             onUnpinTask = { task -> saveTask(task.copy(pinned = false), TaskR.string.screen_tema_task_unpinned) },
+            appealStrip = if (room.info().topic == io.element.android.libraries.matrix.api.tema.TemaAppeals.TOPIC) {
+                { io.element.android.libraries.matrix.ui.tema.TemaAppealStrip(matrixClient, room.roomId) }
+            } else {
+                null
+            },
             onCancelReminder = { id ->
                 toolsScope.launch { chatToolsStore.removeScheduled(id) }
                 Toast.makeText(context, context.getString(R.string.screen_tema_reminder_cancelled), Toast.LENGTH_SHORT).show()

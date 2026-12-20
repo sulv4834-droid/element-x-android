@@ -350,6 +350,7 @@ fun MessagesView(
                                 onOpen = temaExtras.onOpenTask,
                                 onUnpin = temaExtras.onUnpinTask,
                             )
+                            temaExtras.appealStrip?.invoke()
                         }
                     }
                 },

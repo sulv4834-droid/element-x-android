@@ -68,6 +68,8 @@ data class TemaComposerExtras(
     val taskOtherName: String? = null,
     val onOpenTask: (io.element.android.libraries.matrix.api.tema.TemaTask) -> Unit = {},
     val onUnpinTask: (io.element.android.libraries.matrix.api.tema.TemaTask) -> Unit = {},
+    /** TEMA appeals: the kind and status strip of an appeal to the makers of TEMA. */
+    val appealStrip: (@androidx.compose.runtime.Composable () -> Unit)? = null,
 )
 
 val LocalTemaComposerExtras = staticCompositionLocalOf { TemaComposerExtras() }
